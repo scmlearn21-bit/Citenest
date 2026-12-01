@@ -218,7 +218,7 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()
 /* ---------- state ---------- */
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.papers))S={papers:[],ai:0};
-let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},200)};
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSave=='function')cloudSave()},200)};
 const newPaper=mode=>{const p={id:uid(),title:'',mode,fmt:'mla',indent:0.5,updated:Date.now(),asm:false,head:{name:'',teacher:'',course:'',date:''},docs:'',code:'',boxes:['Abstract','Introduction','Body','Conclusion'].map(k=>({id:uid(),k,v:''})),sources:[],quotes:[]};p.code=codeHead(p)+'\n\n';return p};
 const PHD={name:'[First Name Last Name]',teacher:'[Teacher/Professor]',course:'[Course Name]',title:'[Paper Title]'};
 const phDate=f=>f=='mla'?'[Day Month Year]':'[Month Day, Year]';
@@ -232,15 +232,27 @@ const touch=()=>{if(P)P.updated=Date.now();save()};
 /* ---------- accounts (Supabase) ----------
    To turn on real emails: paste your Supabase Project URL and anon public key below.
    Left blank, Citenest runs in preview mode (no real email is sent). */
-const SUPABASE_URL='',SUPABASE_ANON_KEY='';
+const SUPABASE_URL='https://eocxwmapxzpodifcbndz.supabase.co',SUPABASE_ANON_KEY='sb_publishable_0G45RuhkTt8U9r2Ot3z_sg_17t1wC7L';
 let sb=null,USER=null,AUTH=null;
 if(!SUPABASE_URL&&S.demoUser)USER={email:S.demoUser};
 (async()=>{if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;try{const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');sb=m.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-  const {data}=await sb.auth.getSession();USER=data.session?{email:data.session.user.email}:null;paintAcct();
-  sb.auth.onAuthStateChange((e,s)=>{USER=s?{email:s.user.email}:null;paintAcct()})}catch(e){console.log('[Citenest] Supabase failed to load',e)}})();
+  const {data}=await sb.auth.getSession();USER=data.session?{email:data.session.user.email,id:data.session.user.id}:null;paintAcct();if(USER)cloudLoad();
+  sb.auth.onAuthStateChange((e,s)=>{const was=USER&&USER.id;USER=s?{email:s.user.email,id:s.user.id}:null;paintAcct();if(USER&&USER.id!==was)cloudLoad();
+    if(s&&(e==='SIGNED_IN'||e==='PASSWORD_RECOVERY')){let pend=null;try{pend=JSON.parse(localStorage.getItem('cn.pending'))}catch(_){}
+      if(pend&&Date.now()-pend.t<864e5){localStorage.removeItem('cn.pending');if(/[?&#](code|access_token|token_hash)=/.test(location.href))history.replaceState(null,'',location.pathname);
+        if(!AUTH||AUTH.step!=='password'){AUTH={mode:pend.mode,step:'password',email:s.user.email};setTimeout(renderAuth,0)}}}})}catch(e){console.log('[Citenest] Supabase failed to load',e)}})();
 const PWR=[['10+ characters',p=>p.length>=10],['An uppercase letter',p=>/[A-Z]/.test(p)],['A lowercase letter',p=>/[a-z]/.test(p)],['A number',p=>/\d/.test(p)],['A symbol (! @ # $ …)',p=>/[^A-Za-z0-9\s]/.test(p)],['No spaces',p=>p.length>0&&!/\s/.test(p)],['Not your email name',p=>{const n=String(AUTH&&AUTH.email||'').split('@')[0].toLowerCase();return p.length>0&&!(n.length>=3&&p.toLowerCase().includes(n))}]];
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const demoUsers=()=>{try{return JSON.parse(localStorage.getItem('knowtle.demoUsers'))||{}}catch(e){return{}}};
+/* cloud sync: each account's papers live in the Supabase table user_data (see README for the SQL) */
+let syncT;
+function cloudSave(){if(!sb||!USER||!USER.id)return;clearTimeout(syncT);syncT=setTimeout(async()=>{try{const {error}=await sb.from('user_data').upsert({user_id:USER.id,data:{papers:S.papers,ai:S.ai||0,checks:S.checks||0},updated_at:new Date().toISOString()});if(error)console.log('[Citenest] sync error',error.message)}catch(e){}},1500)}
+async function cloudLoad(){if(!sb||!USER||!USER.id)return;try{const {data,error}=await sb.from('user_data').select('data').eq('user_id',USER.id).maybeSingle();if(error)throw error;
+  if(data&&data.data){const m=new Map();[...(data.data.papers||[]),...S.papers].forEach(p=>{const q=m.get(p.id);if(!q||(p.updated||0)>(q.updated||0))m.set(p.id,p)});
+    S.papers=[...m.values()];S.ai=Math.max(S.ai||0,data.data.ai||0);S.checks=Math.max(S.checks||0,data.data.checks||0);
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!P)route();paintAcct()}
+  cloudSave()}catch(e){console.log('[Citenest] could not load your saved papers',e)}}
+async function afterAuth(email){if(sb){const {data}=await sb.auth.getUser();USER=data&&data.user?{email:data.user.email,id:data.user.id}:{email};cloudLoad()}else USER={email}}
 function paintAcct(){$$('.acct').forEach(a=>{a.innerHTML=USER?`<span class="credits" title="${esc(USER.email)}" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(USER.email)}</span><button class="ghost sm" data-act="logout">Log out</button>`:`<button class="ghost sm" data-act="auth" data-m="login">Log in</button><button class="btn sm" data-act="auth" data-m="signup">Sign up</button>`})}
 function setErr(m){const e=$('#aerr');if(e)e.textContent=m||''}
 function busyBtn(on,label){const b=$('#mbox form .btn');if(!b)return;if(on){b.dataset.lbl=b.textContent;b.textContent=label;b.disabled=true}else{b.textContent=b.dataset.lbl||b.textContent;b.disabled=false}}
@@ -250,7 +262,7 @@ function renderAuth(){const A=AUTH,demo=!sb,em=`<b style="color:var(--ink)">${es
   if(A.step=='email')h+=`<h2>${A.mode=='signup'?'Create your account':'Reset your password'}</h2><p class="mute" style="margin:0">We’ll email you a code to make sure it’s really you.</p>
 <form id="af-email"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required value="${esc(A.email)}"><button class="btn wide">Send me a code</button></form><p class="err" id="aerr"></p>
 <p class="mute sw">${A.mode=='signup'?'Already have an account? <a href="#" data-act="auth" data-m="login">Log in</a>':'<a href="#" data-act="auth" data-m="login">Back to log in</a>'}</p>`;
-  if(A.step=='pin')h+=`<h2>Check your email</h2><p class="mute" style="margin:0">We sent a code to ${em}.${demo?` Preview code: <b style="color:var(--mus)">${A.demoCode}</b>`:''}</p>
+  if(A.step=='pin')h+=`<h2>Check your email</h2><p class="mute" style="margin:0">We sent an email to ${em}. ${demo?'':'Click the link in it (on this device), or type the code if the email has one.'}${demo?` Preview code: <b style="color:var(--mus)">${A.demoCode}</b>`:''}</p>
 <form id="af-pin"><label for="a-pin">Code</label><input id="a-pin" class="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required><button class="btn wide">Verify</button></form><p class="err" id="aerr"></p>
 <p class="mute sw">Didn’t get it? Check spam or <a href="#" data-act="resend">send a new code</a>.<br><a href="#" data-act="auth" data-m="${A.mode}">Use a different email</a></p>`;
   if(A.step=='password')h+=`<h2>${A.mode=='reset'?'Choose a new password':'Create a password'}</h2><p class="mute" style="margin:0">It has to check every box below.</p>
@@ -261,7 +273,7 @@ function renderAuth(){const A=AUTH,demo=!sb,em=`<b style="color:var(--ink)">${es
   if(A.step=='login')h+=`<h2>Welcome back</h2>
 <form id="af-login"><label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required value="${esc(A.email)}"><label for="a-pw">Password</label><div class="pwrow"><input id="a-pw" type="password" autocomplete="current-password" required><button type="button" class="ghost sm" data-act="showpw">Show</button></div><button class="btn wide">Log in</button></form><p class="err" id="aerr"></p>
 <p class="mute sw"><a href="#" data-act="forgot">Forgot password?</a> · New here? <a href="#" data-act="auth" data-m="signup">Sign up</a></p>`;
-  if(A.step=='done')h+=`<h2>You’re all set</h2><p class="mute">Signed in as ${em}.</p><button class="btn wide" data-act="closem">Start researching</button>`;
+  if(A.step=='done')h+=`<h2>You’re all set</h2><p class="mute">Signed in as ${em}.${sb?' Your papers now save to your account, so you can open them on any device.':''}</p><button class="btn wide" data-act="closem">Start researching</button>`;
   $('#mbox').innerHTML=h;$('#modal').hidden=false;if(A.step=='password')pwCheck();const f=$('#mbox input');if(f)f.focus()}
 function pwCheck(){const p=$('#a-pw').value,p2=$('#a-pw2').value,res=PWR.map(([l,f])=>[l,f(p)]),n=res.filter(r=>r[1]).length,all=n==PWR.length;
   $('#pwrules').innerHTML=res.map(([l,ok])=>`<li class="${ok?'ok':''}">${ok?'✓':'○'} ${l}</li>`).join('');
@@ -269,7 +281,7 @@ function pwCheck(){const p=$('#a-pw').value,p2=$('#a-pw2').value,res=PWR.map(([l
   const m=$('#pwmatch');m.textContent=p2?(p===p2?'✓ Passwords match':'Passwords don’t match yet'):'';m.style.color=p2&&p===p2?'var(--ok)':'var(--mute)';
   $('#pwgo').disabled=!(all&&p===p2)}
 async function sendCode(){const A=AUTH;
-  if(sb){const {error}=await sb.auth.signInWithOtp({email:A.email,options:{shouldCreateUser:A.mode=='signup'}});if(error)throw new Error(/signups not allowed|not found/i.test(error.message)?'There’s no account with that email.':error.message);return}
+  if(sb){const {error}=await sb.auth.signInWithOtp({email:A.email,options:{shouldCreateUser:A.mode=='signup',emailRedirectTo:location.origin+location.pathname}});if(!error)try{localStorage.setItem('cn.pending',JSON.stringify({email:A.email,mode:A.mode,t:Date.now()}))}catch(_){}if(error)throw new Error(/signups not allowed|not found/i.test(error.message)?'There’s no account with that email.':error.message);return}
   if(A.mode=='reset'&&!demoUsers()[A.email])throw new Error('There’s no account with that email.');
   A.demoCode=String(Math.floor(100000+Math.random()*900000))}
 async function authSubmit(id){const A=AUTH;setErr('');
@@ -281,12 +293,12 @@ async function authSubmit(id){const A=AUTH;setErr('');
   if(id=='af-pw'){const p=$('#a-pw').value;if(!PWR.every(r=>r[1](p))||p!==$('#a-pw2').value)return;busyBtn(true,'Saving…');
     try{if(sb){const {error}=await sb.auth.updateUser({password:p});if(error)throw error}else{const u=demoUsers();u[A.email]=await sha(p);localStorage.setItem('knowtle.demoUsers',JSON.stringify(u));S.demoUser=A.email;save()}}
     catch(e){busyBtn(false);return setErr(e.message||'Couldn’t save your password.')}
-    USER={email:A.email};A.step='done';paintAcct();return renderAuth()}
+    try{localStorage.removeItem('cn.pending')}catch(_){}await afterAuth(A.email);A.step='done';paintAcct();return renderAuth()}
   if(id=='af-login'){A.email=$('#a-email').value.trim().toLowerCase();const p=$('#a-pw').value;if(!A.email||!p)return setErr('Enter your email and password.');busyBtn(true,'Logging in…');
     try{if(sb){const {error}=await sb.auth.signInWithPassword({email:A.email,password:p});if(error)throw new Error(/invalid/i.test(error.message)?'Wrong email or password.':error.message)}
       else{const u=demoUsers();if(!u[A.email])throw new Error('There’s no account with that email.');if(u[A.email]!==await sha(p))throw new Error('Wrong email or password.');S.demoUser=A.email;save()}}
     catch(e){busyBtn(false);return setErr(e.message)}
-    USER={email:A.email};paintAcct();$('#modal').hidden=true;toast('Logged in')}}
+    try{localStorage.removeItem('cn.pending')}catch(_){}await afterAuth(A.email);paintAcct();$('#modal').hidden=true;toast('Logged in')}}
 
 /* ---------- capabilities ---------- */
 const use=n=>(window.claude&&typeof claude.use==='function')?claude.use(n).catch(()=>null):Promise.resolve(null);
