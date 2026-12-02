@@ -105,6 +105,7 @@ main{padding:20px 24px 60px;min-width:0}
 .page blockquote{margin:0 0 0 .5in}
 .page ul,.page ol{margin:0;padding-left:.5in}
 .page .hd p{text-indent:0}
+.page .hd p.rh{margin-top:-.5in;margin-bottom:calc(.5in - 24pt)}
 .page .ctr{text-align:center;text-indent:0}
 .page .wcite{margin-top:24px;border-top:1px dashed #bbb;padding-top:24px}
 .page .wcite p{text-indent:-.5in;padding-left:.5in}
@@ -117,7 +118,9 @@ main{padding:20px 24px 60px;min-width:0}
 .cheat{font:12px/1.7 'JetBrains Mono',monospace;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .cheat b{color:var(--mus);font-weight:500}
 .prev{background:#2a2a2f;border-radius:10px;padding:14px;max-height:calc(100vh - 110px);overflow:auto;position:sticky;top:12px}
-.prev .page{min-height:640px;padding:48px clamp(16px,7%,64px)}
+.prev{overflow-x:hidden}
+.prev .page{width:816px;max-width:none;min-height:1056px;padding:96px;margin:0;transform-origin:top left}
+.page h2.ctr{text-align:center}
 /* boxes */
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px;margin-bottom:12px}
 .box .bh{display:flex;align-items:center;gap:6px}
@@ -210,7 +213,7 @@ const COLORS=['#efe3c8','#d9a441','#7fb6ee','#a4442f','#3f5f93','#a07a3e','#c9b8
 const DARKC=['#a4442f','#3f5f93','#a07a3e'];
 const FMTN={mla:'MLA',apa:'APA',chicago:'Chicago'};
 const WCN={mla:'Works Cited',apa:'References',chicago:'Bibliography'};
-const MODEN={docs:'Docs style',code:'Code it',boxes:'Fill the boxes'};
+const MODEN={docs:'Docs style',code:'LaTeX',boxes:'Fill the boxes'};
 const TYPEN={website:'Website',journal:'Journal article',book:'Book'};
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
@@ -218,13 +221,16 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()
 /* ---------- state ---------- */
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.papers))S={papers:[],ai:0};
-let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSave=='function')cloudSave()},200)};
-const newPaper=mode=>{const p={id:uid(),title:'',mode,fmt:'mla',indent:0.5,updated:Date.now(),asm:false,head:{name:'',teacher:'',course:'',date:''},docs:'',code:'',boxes:['Abstract','Introduction','Body','Conclusion'].map(k=>({id:uid(),k,v:''})),sources:[],quotes:[]};p.code=codeHead(p)+'\n\n';return p};
+let saveT=null;const save=()=>{if(saveT)return;saveT=setTimeout(()=>{saveT=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSave=='function'&&typeof sb!='undefined'&&sb&&USER&&USER.id)cloudSave();else setSaved('Saved on this device')},40)};
+function flushLocal(){if(saveT){clearTimeout(saveT);saveT=null}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function setSaved(m){const e=document.getElementById('savest');if(e)e.textContent=m}
+const newPaper=mode=>{const p={id:uid(),title:'',mode,fmt:'mla',indent:0.5,updated:Date.now(),asm:false,head:{name:'',teacher:'',course:'',date:''},docs:'',code:'',boxes:['Abstract','Introduction','Body','Conclusion'].map(k=>({id:uid(),k,v:''})),sources:[],quotes:[]};p.code=texTemplate(p);return p};
 const PHD={name:'[First Name Last Name]',teacher:'[Teacher/Professor]',course:'[Course Name]',title:'[Paper Title]'};
 const phDate=f=>f=='mla'?'[Day Month Year]':'[Month Day, Year]';
 const phOf=(k,f)=>k=='date'?phDate(f||(P&&P.fmt)||'mla'):PHD[k];
-const CODEK=[['name','name'],['teacher','teacher'],['class','course'],['date','date'],['title','title']];
-function codeHead(p){return CODEK.map(([c,k])=>{const v=k=='title'?p.title:p.head[k];return`@${c} ${v||phOf(k,p.fmt)}`}).join('\n')}
+const TEXK=[['title','title'],['author','name'],['teacher','teacher'],['course','course'],['date','date']];
+function codeHead(p){return'\\documentclass{article}\n'+TEXK.map(([c,k])=>{const v=k=='title'?p.title:p.head[k];return`\\${c}{${String(v||phOf(k,p.fmt)).replace(/[{}]/g,'')}}`}).join('\n')}
+const texTemplate=p=>codeHead(p)+'\n\n\\begin{document}\n\n\n\n\\end{document}\n';
 const indOf=()=>P&&P.indent!=null?P.indent:0.5;
 let P=null,TAB='write',DR=null,SHSEL=null,SFORM=null,EDR=null,SEL=null;
 const touch=()=>{if(P)P.updated=Date.now();save()};
@@ -245,8 +251,18 @@ const PWR=[['10+ characters',p=>p.length>=10],['An uppercase letter',p=>/[A-Z]/.
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const demoUsers=()=>{try{return JSON.parse(localStorage.getItem('knowtle.demoUsers'))||{}}catch(e){return{}}};
 /* cloud sync: each account's papers live in the Supabase table user_data (see README for the SQL) */
-let syncT;
-function cloudSave(){if(!sb||!USER||!USER.id)return;clearTimeout(syncT);syncT=setTimeout(async()=>{try{const {error}=await sb.from('user_data').upsert({user_id:USER.id,data:{papers:S.papers,ai:S.ai||0,checks:S.checks||0},updated_at:new Date().toISOString()});if(error)console.log('[Citenest] sync error',error.message)}catch(e){}},1500)}
+let cloudT=null,dirty=false,lastCloud=0,pushing=false;
+function cloudSave(){if(!sb||!USER||!USER.id)return;dirty=true;setSaved('Saving…');if(cloudT)return;cloudT=setTimeout(pushCloud,Math.max(0,800-(Date.now()-lastCloud)))}
+async function pushCloud(){cloudT=null;if(!dirty||!sb||!USER||!USER.id)return;if(pushing){cloudT=setTimeout(pushCloud,250);return}
+  dirty=false;pushing=true;lastCloud=Date.now();
+  try{const {error}=await sb.from('user_data').upsert({user_id:USER.id,data:{papers:S.papers,ai:S.ai||0,checks:S.checks||0},updated_at:new Date().toISOString()});
+    if(error)throw error;setSaved(dirty?'Saving…':'Saved to your account')}
+  catch(e){dirty=true;setSaved(navigator.onLine===false?'Offline · saved on this device':'Retrying…');console.log('[Citenest] sync error',e&&e.message);if(!cloudT)cloudT=setTimeout(pushCloud,3000)}
+  pushing=false;if(dirty&&!cloudT)cloudT=setTimeout(pushCloud,800)}
+function flushAll(){flushLocal();if(sb&&USER&&USER.id){dirty=true;if(cloudT){clearTimeout(cloudT);cloudT=null}pushCloud()}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
+addEventListener('pagehide',flushAll);addEventListener('online',()=>{if(sb&&USER&&USER.id){dirty=true;pushCloud()}});
+setInterval(()=>{if(P)flushLocal()},5000);
 async function cloudLoad(){if(!sb||!USER||!USER.id)return;try{const {data,error}=await sb.from('user_data').select('data').eq('user_id',USER.id).maybeSingle();if(error)throw error;
   if(data&&data.data){const m=new Map();[...(data.data.papers||[]),...S.papers].forEach(p=>{const q=m.get(p.id);if(!q||(p.updated||0)>(q.updated||0))m.set(p.id,p)});
     S.papers=[...m.values()];S.ai=Math.max(S.ai||0,data.data.ai||0);S.checks=Math.max(S.checks||0,data.data.checks||0);
@@ -379,25 +395,56 @@ function headHTML(edit){const h=P.head,f=P.fmt;
   const F=k=>edit?`<span class="hf" contenteditable="true" spellcheck="false" data-hf="${k}" data-ph="${esc(phOf(k))}">${esc(val(k)||'')}</span>`:(val(k)?esc(val(k)):gray(phOf(k)));
   const last=(h.name||'').trim().split(/\s+/).pop();
   const L=k=>`<p>${F(k)}</p>`,C=k=>`<p class="ctr">${F(k)}</p>`;
-  if(f=='mla')return`<div class="hd"><p style="text-align:right">${last?esc(last):gray('[Last Name]')} 1</p>${['name','teacher','course','date'].map(L).join('')}${C('title')}</div>`;
-  if(f=='apa')return`<div class="hd"><p style="text-align:right">1</p><p>&nbsp;</p><p>&nbsp;</p><p class="ctr"><b>${F('title')}</b></p><p>&nbsp;</p>${['name','course','teacher','date'].map(C).join('')}<hr class="pb"><p class="ctr"><b>${val('title')?esc(val('title')):gray(phOf('title'))}</b></p></div>`;
+  if(f=='mla')return`<div class="hd"><p class="rh" style="text-align:right">${last?esc(last):gray('[Last Name]')} 1</p>${['name','teacher','course','date'].map(L).join('')}${C('title')}</div>`;
+  if(f=='apa')return`<div class="hd"><p class="rh" style="text-align:right">1</p><p>&nbsp;</p><p>&nbsp;</p><p class="ctr"><b>${F('title')}</b></p><p>&nbsp;</p>${['name','course','teacher','date'].map(C).join('')}<hr class="pb"><p class="ctr"><b>${val('title')?esc(val('title')):gray(phOf('title'))}</b></p></div>`;
   return`<div class="hd"><p class="ctr"><b>${F('title')}</b></p>${['name','course','teacher','date'].map(C).join('')}<p>&nbsp;</p></div>`}
-function parseCodeHead(){for(const m of P.code.matchAll(/^@(name|teacher|class|date|title)[ \t]*(.*)$/gim)){let v=m[2].trim();if(/^\[.*\]$/.test(v))v='';const k=m[1].toLowerCase()=='class'?'course':m[1].toLowerCase();if(k=='title')P.title=v;else P.head[k]=v}syncFields()}
+function parseCodeHead(){for(const m of P.code.matchAll(/\\(author|teacher|course|date|title)\{([^{}]*)\}/g)){let v=m[2].trim();if(/^\[.*\]$/.test(v))v='';const k=m[1]=='author'?'name':m[1];if(k=='title')P.title=v;else P.head[k]=v}syncFields()}
 function syncFields(except){$$('[data-h]').forEach(x=>{if(x!==except&&document.activeElement!==x)x.value=x.dataset.h=='date'?fdate(P.head.date,P.fmt):(P.head[x.dataset.h]||'')});
   ['#d-title','#btitle'].forEach(s=>{const x=$(s);if(x&&x!==except&&document.activeElement!==x)x.value=P.title});const st=$('#sideTitle');if(st)st.textContent=P.title||'Untitled paper'}
-function setCodeField(k,v){if(!P||P.mode!='code')return;const c=k=='course'?'class':k;const line='@'+c+' '+(v||phOf(k));const re=new RegExp('^@'+c+'\\b.*$','im');
-  P.code=re.test(P.code)?P.code.replace(re,()=>line):line+'\n'+P.code;const ce=$('#codeed');if(ce&&document.activeElement!==ce)ce.value=P.code}
+function setCodeField(k,v){if(!P||P.mode!='code')return;const c=k=='name'?'author':k;const line='\\'+c+'{'+String(v||phOf(k)).replace(/[{}]/g,'')+'}';const re=new RegExp('\\\\'+c+'\\{[^{}]*\\}');
+  if(re.test(P.code))P.code=P.code.replace(re,()=>line);else if(/\\documentclass\{[^}]*\}/.test(P.code))P.code=P.code.replace(/(\\documentclass\{[^}]*\}[^\n]*)/,m=>m+'\n'+line);else P.code=line+'\n'+P.code;
+  const ce=$('#codeed');if(ce&&document.activeElement!==ce)ce.value=P.code}
+/* ---------- LaTeX → paper ---------- */
+const TEXESC={'%':'%','&':'&','$':'$','#':'#','_':'_','{':'{','}':'}'};
+function texInline(s){const keep=[];s=s.replace(/\\([%&$#_{}])/g,(m,c)=>{keep.push(c);return'\u0001'+(keep.length-1)+'\u0001'});
+  let h=esc(s);
+  h=h.replace(/\\(?:paren)?cite(?:\[([^\]]*)\])?\{([^}]*)\}/g,(m,pg,n)=>{const c=P.sources[parseInt(n,10)-1];return c?esc(inText(c,pg&&pg.trim().replace(/^p+\.?\s*/,''))):`<span style="color:#b3261e">[no source ${esc(n)}]</span>`});
+  let prev;do{prev=h;h=h.replace(/\\textbf\{([^{}]*)\}/g,'<b>$1</b>').replace(/\\(?:textit|emph)\{([^{}]*)\}/g,'<i>$1</i>').replace(/\\underline\{([^{}]*)\}/g,'<u>$1</u>').replace(/\\(?:textsc|text|mbox)\{([^{}]*)\}/g,'$1')}while(h!==prev);
+  h=h.replace(/\\\\/g,'<br>').replace(/``/g,'“').replace(/&#39;&#39;/g,'”').replace(/---/g,'—').replace(/--/g,'–').replace(/~/g,'&nbsp;').replace(/\\(noindent|maketitle|centering|par)\b\s*/g,'').replace(/\\[a-zA-Z]+\*?/g,'').replace(/[{}]/g,'');
+  return h.replace(/\u0001(\d+)\u0001/g,(m,i)=>esc(keep[+i]))}
+function mkTex(t){t=String(t||'').replace(/(^|[^\\])%.*$/gm,'$1');
+  const bd=t.match(/\\begin\{document\}([\s\S]*?)(\\end\{document\}|$)/);t=bd?bd[1]:t.replace(/^\s*\\(documentclass|usepackage|author|teacher|course|date|title)(\[[^\]]*\])?\{[^}]*\}.*$/gm,'');
+  const blocks=[];const B=h=>{blocks.push(h);return`\n\n\u0002${blocks.length-1}\u0002\n\n`};
+  t=t.replace(/\\begin\{(itemize|enumerate)\}([\s\S]*?)\\end\{\1\}/g,(m,k,b)=>B(`<${k=='itemize'?'ul':'ol'}>${b.split(/\\item\b/).slice(1).map(x=>`<li>${texInline(x.trim().replace(/\s+/g,' '))}</li>`).join('')}</${k=='itemize'?'ul':'ol'}>`));
+  t=t.replace(/\\begin\{(quote|quotation)\}([\s\S]*?)\\end\{\1\}/g,(m,k,b)=>B(`<blockquote>${texInline(b.trim().replace(/\s+/g,' '))}</blockquote>`));
+  t=t.replace(/\\begin\{center\}([\s\S]*?)\\end\{center\}/g,(m,b)=>B(b.trim().split(/\\\\|\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>`<p class="ctr">${texInline(x.replace(/\s+/g,' '))}</p>`).join('')));
+  t=t.replace(/\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}/g,(m,b)=>B(`<h1>Abstract</h1>`+b.trim().split(/\n\s*\n/).map(x=>`<p style="text-indent:0">${texInline(x.replace(/\s+/g,' '))}</p>`).join('')));
+  t=t.replace(/\\section\*\{([^}]*)\}/g,(m,x)=>B(`<h1>${texInline(x)}</h1>`)).replace(/\\section\{([^}]*)\}/g,(m,x)=>B(`<h2${P.fmt!=='mla'?' class="ctr"':''}>${texInline(x)}</h2>`))
+   .replace(/\\subsection\*?\{([^}]*)\}/g,(m,x)=>B(`<h3>${texInline(x)}</h3>`)).replace(/\\(newpage|clearpage|pagebreak)\b/g,()=>B('<hr class="pb">'));
+  return t.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^\u0002(\d+)\u0002$/);if(m)return blocks[+m[1]];
+    const ni=/^\\noindent\b/.test(x);const h=texInline(x.replace(/\s+/g,' '));return h.trim()?`<p${ni?' style="text-indent:0"':''}>${h}</p>`:''}).join('')}
+function texPlain(t){return String(t||'').replace(/(^|[^\\])%.*$/gm,'$1').replace(/\\(documentclass|usepackage|author|teacher|course|date|title|cite|parencite)(\[[^\]]*\])?\{[^}]*\}/g,' ').replace(/\\(begin|end)\{[^}]*\}/g,' ').replace(/\\item\b/g,' ').replace(/\\[a-zA-Z]+\*?/g,'').replace(/[{}]/g,'')}
+function mdToTex(code,p){const lines=String(code||'').split('\n'),out=[];let inList=false;
+  const tx=s=>s.replace(/([%&$#_])/g,'\\$1').replace(/\*\*(.+?)\*\*/g,'\\textbf{$1}').replace(/__(.+?)__/g,'\\underline{$1}').replace(/\*(.+?)\*/g,'\\textit{$1}').replace(/\[cite\s+(\d+)\s*,\s*(?:p+\.?\s*)?([^\]]+)\]/gi,'\\cite[$2]{$1}').replace(/\[cite\s+(\d+)\]/gi,'\\cite{$1}');
+  for(const l of lines){let m;if(/^@(name|teacher|class|date|title)\b/i.test(l.trim()))continue;
+    m=l.match(/^\s*[-*]\s+(.*)/);if(m){if(!inList){out.push('\\begin{itemize}');inList=true}out.push('  \\item '+tx(m[1]));continue}if(inList){out.push('\\end{itemize}');inList=false}
+    if(m=l.match(/^#\s+(.*)/))out.push('\\section*{'+tx(m[1])+'}');else if(m=l.match(/^##\s+(.*)/))out.push('\\section{'+tx(m[1])+'}');else if(m=l.match(/^###\s+(.*)/))out.push('\\subsection{'+tx(m[1])+'}');
+    else if(/^\s*---+\s*$/.test(l))out.push('\\newpage');else if(m=l.match(/^>\s?(.*)/))out.push('\\begin{quote}'+tx(m[1])+'\\end{quote}');else if(m=l.match(/^!center\s+(.*)/i))out.push('\\begin{center}'+tx(m[1])+'\\end{center}');else out.push(tx(l))}
+  if(inList)out.push('\\end{itemize}');return codeHead(p)+'\n\n\\begin{document}\n\n'+out.join('\n').trim()+'\n\n\\end{document}\n'}
 function citedHTML(){const cs=sortedSrc();if(!cs.length)return'';
   return`<div class="wcite"><p class="ctr">${P.fmt=='apa'?'<b>References</b>':WCN[P.fmt]}</p>${cs.map(c=>`<p>${FMT[P.fmt](c)}</p>`).join('')}</div>`}
-function boxesHTML(){return P.boxes.filter(b=>b.v.trim()).map(b=>{const abs=/^\s*abstract\s*$/i.test(b.k);const body=mk(b.v);
-  return(b.k.trim()?(abs?`<h1>${esc(b.k.trim())}</h1>`:`<h2>${esc(b.k.trim())}</h2>`):'')+(abs?body.replace(/<p>/g,'<p style="text-indent:0">'):body)}).join('')}
-const bodyHTML=()=>P.mode=='docs'?P.docs:P.mode=='code'?mk(P.code):boxesHTML();
+const showHeads=()=>P.bheads!=null?P.bheads:P.fmt!=='mla';
+function boxesHTML(){const sh=showHeads();return P.boxes.filter(b=>b.v.trim()).map(b=>{const abs=/^\s*abstract\s*$/i.test(b.k);const body=mk(b.v);
+  return(b.k.trim()?(abs?`<h1>${esc(b.k.trim())}</h1>`:sh?`<h2${P.fmt!=='mla'?' class="ctr"':''}>${esc(b.k.trim())}</h2>`:''):'')+(abs?body.replace(/<p>/g,'<p style="text-indent:0">'):body)}).join('')}
+function fitPrev(){const pv=$('#pv');if(!pv)return;pv.style.transform='';pv.style.marginBottom='';pv.style.marginRight='';const w=pv.parentElement.clientWidth-28,sc=Math.min(1,w/816);pv.style.transform=`scale(${sc})`;pv.style.marginBottom=(-(1-sc)*pv.offsetHeight)+'px';pv.style.marginRight=(-(1-sc)*816)+'px'}
+addEventListener('resize',()=>fitPrev());
+const bodyHTML=()=>P.mode=='docs'?P.docs:P.mode=='code'?mkTex(P.code):boxesHTML();
 const paperInner=()=>headHTML()+`<div class="bd">${bodyHTML()}</div>`+citedHTML();
 function styledPaper(){const d=document.createElement('div');d.innerHTML=paperInner();
   d.querySelectorAll('p').forEach(p=>{p.style.margin='0';if(p.closest('.wcite')){if(!p.classList.contains('ctr')){p.style.paddingLeft='0.5in';p.style.textIndent='-0.5in'}}else if(!p.closest('.hd')&&!p.style.textIndent&&!p.classList.contains('ctr')&&!p.style.textAlign)p.style.textIndent=indOf()+'in'});
   d.querySelectorAll('.ctr').forEach(p=>{p.style.textAlign='center';p.style.textIndent='0'});
   d.querySelectorAll('h1').forEach(h=>h.setAttribute('style','font-size:12pt;font-weight:bold;text-align:center;margin:0'));
-  d.querySelectorAll('h2').forEach(h=>h.setAttribute('style','font-size:12pt;font-weight:bold;margin:0'));
+  d.querySelectorAll('h2').forEach(h=>h.setAttribute('style','font-size:12pt;font-weight:bold;margin:0'+(h.classList.contains('ctr')?';text-align:center':'')));
   d.querySelectorAll('h3').forEach(h=>h.setAttribute('style','font-size:12pt;font-weight:bold;font-style:italic;margin:0'));
   d.querySelectorAll('blockquote').forEach(b=>b.setAttribute('style','margin:0 0 0 0.5in'));
   d.querySelectorAll('ul,ol').forEach(b=>b.setAttribute('style','margin:0'));
@@ -434,7 +481,7 @@ async function doExport(k){const h=styledPaper(),n=fname();
 /* ---------- text + checks ---------- */
 const wcount=s=>(String(s||'').match(/[A-Za-z0-9’'-]+/g)||[]).length;
 function plainText(p=P){if(p.mode=='docs'){const d=document.createElement('div');d.innerHTML=String(p.docs||'').replace(/<\/(p|div|h\d|li|blockquote)>/g,'$&\n');return d.textContent}
-  if(p.mode=='code')return p.code.replace(/^@(name|teacher|class|date|title)\b.*$/gim,'');return[p.title,...p.boxes.map(b=>b.v)].join('\n\n')}
+  if(p.mode=='code')return texPlain(p.code);return[p.title,...p.boxes.map(b=>b.v)].join('\n\n')}
 const SP={teh:'the',recieve:'receive',recieved:'received',seperate:'separate',seperately:'separately',definately:'definitely',occured:'occurred',untill:'until',wich:'which',thier:'their',alot:'a lot',becuase:'because',beleive:'believe',arguement:'argument',enviroment:'environment',goverment:'government',existance:'existence',independant:'independent',occurence:'occurrence',refered:'referred',sucess:'success',succesful:'successful',sucessful:'successful',tommorow:'tomorrow',truely:'truly',wierd:'weird',acheive:'achieve',adress:'address',begining:'beginning',calender:'calendar',comming:'coming',concious:'conscious',dissapear:'disappear',embarass:'embarrass',finaly:'finally',foriegn:'foreign',freind:'friend',happend:'happened',immediatly:'immediately',knowlege:'knowledge',neccessary:'necessary',necesary:'necessary',noticable:'noticeable',occassion:'occasion',posession:'possession',publically:'publicly',reccomend:'recommend',recomend:'recommend',relevent:'relevant',resistence:'resistance',responsability:'responsibility',similiar:'similar',wether:'whether',writting:'writing',dont:"don't",doesnt:"doesn't",didnt:"didn't",isnt:"isn't",wasnt:"wasn't",arent:"aren't",cant:"can't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",ive:"I've",thats:"that's",theyre:"they're",experiance:'experience',buisness:'business',basicly:'basically',accross:'across',agressive:'aggressive',apparantly:'apparently',completly:'completely',diffrent:'different',especialy:'especially',excercise:'exercise',familar:'familiar',intresting:'interesting',interupt:'interrupt',libary:'library',lenght:'length',maintainance:'maintenance',millenium:'millennium',oppurtunity:'opportunity',paralell:'parallel',particulary:'particularly',persue:'pursue',probaly:'probably',realy:'really',scedule:'schedule',sentance:'sentence',significent:'significant',speach:'speech',strenght:'strength',suprise:'surprise',temperture:'temperature',therefor:'therefore',togehter:'together',usualy:'usually',goverments:'governments',enviromental:'environmental',reasearch:'research',reserch:'research',analisys:'analysis',anaylsis:'analysis',conclution:'conclusion',hypothosis:'hypothesis',evidense:'evidence',techology:'technology',technolgy:'technology'};
 const SKIPDOT=['al','e.g','g','i.e','e','etc','vs','p','pp','vol','no','ed','eds','dr','mr','mrs','ms','st','jr','sr','u.s','s'];
 function localCheck(){const t=plainText(),out=[],seen=new Set();
@@ -480,7 +527,7 @@ boxes:'<svg width="64" height="46" viewBox="0 0 64 46" aria-hidden="true"><rect 
 const AL=d=>`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width="1.6"/></svg>`;
 
 /* ---------- views ---------- */
-const HBOOKS=[['#efe3c8',150,'SOURCES','#lib/sources','Find sources'],['#d9a441',118,'MLA','#lib/cite/mla','How to cite in MLA'],['#7fb6ee',178,'DOCS','#lib/write/docs','Docs style'],['#a4442f',134,'CODE','#lib/write/code','Code it'],['#3f5f93',164,'BOXES','#lib/write/boxes','Fill the boxes'],['#c9b8e8',124,'QUOTES','#lib/quotes','Find a quote'],['#e8a07f',140,'CHECK','#lib/check','Originality check'],['#a07a3e',146,'EXPORT','#lib/export','Export and turn in']];
+const HBOOKS=[['#efe3c8',150,'SOURCES','#lib/sources','Find sources'],['#d9a441',118,'MLA','#lib/cite/mla','How to cite in MLA'],['#7fb6ee',178,'DOCS','#lib/write/docs','Docs style'],['#a4442f',134,'LATEX','#lib/write/code','LaTeX'],['#3f5f93',164,'BOXES','#lib/write/boxes','Fill the boxes'],['#c9b8e8',124,'QUOTES','#lib/quotes','Find a quote'],['#e8a07f',140,'CHECK','#lib/check','Originality check'],['#a07a3e',146,'EXPORT','#lib/export','Export and turn in']];
 function renderHome(){const ps=S.papers.slice().sort((a,b)=>b.updated-a.updated);
   root.innerHTML=`<div class="home"><header><a class="logo" href="#">citenest<i>.</i></a><div class="row"><a class="ghost sm" href="#lib/sources">Library</a><span class="credits">${aiLeft()} free AI uses left</span><span class="acct row"></span></div></header>
 <section class="hero2"><div><p class="tag">a quiet place to research</p><h1>Research, write and cite in one place.</h1><p class="lead">Shelve your sources, save the quotes that matter, and write a paper that formats itself in MLA, APA or Chicago.</p><div class="row"><a class="btn" href="#new">Start a paper</a>${ps.length?'<a class="ghost" href="#" data-act="topapers">Your papers ↓</a>':''}</div></div>
@@ -494,7 +541,7 @@ function renderNew(){root.innerHTML=`<div class="home"><header><a class="logo" h
 <h1 style="font-size:clamp(28px,4vw,38px);margin:10px 0 6px">How do you want to write it?</h1><p class="mute" style="margin:0">You can switch anytime. Every option adds your heading and ${'works cited'} for you.</p>
 <div class="modes">
 <button class="mode" data-act="create" data-m="docs">${ICON.docs}<h3>Docs style</h3><p>A real page with a toolbar, like Google Docs. Type and format as you go.</p></button>
-<button class="mode" data-act="create" data-m="code">${ICON.code}<h3>Code it</h3><p>Write with simple marks like # for headings, **bold** and [cite 1], and watch the paper build next to you.</p></button>
+<button class="mode" data-act="create" data-m="code">${ICON.code}<h3>LaTeX</h3><p>Write in real LaTeX, like \\section{} and \\cite{1}, and watch the formatted paper build next to you.</p></button>
 <button class="mode" data-act="create" data-m="boxes">${ICON.boxes}<h3>Fill the boxes</h3><p>Type into boxes for the title, abstract, introduction and more. Citenest puts the paper together.</p></button>
 </div></div>`}
 function renderApp(){const p=P;
@@ -512,13 +559,13 @@ function renderApp(){const p=P;
 <button class="ghost sm" data-act="delpaper" style="margin-top:18px;color:var(--bad);border-color:#4a2c27">Delete paper</button></div></aside><main id="main"></main></div>`;
   ({write:renderWrite,shelf:renderShelf,quotes:renderQuotes,cited:renderCited,export:renderExport})[TAB]();paintAcct()}
 
-function renderWrite(){const p=P;$('#main').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Writing style">${Object.entries(MODEN).map(([k,v])=>`<button data-act="mode" data-m="${k}" aria-pressed="${p.mode==k}">${v}</button>`).join('')}</div><span class="wc" id="wc"></span><span class="sp"></span>
+function renderWrite(){const p=P;$('#main').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Writing style">${Object.entries(MODEN).map(([k,v])=>`<button data-act="mode" data-m="${k}" aria-pressed="${p.mode==k}">${v}</button>`).join('')}</div><span class="wc" id="wc"></span><span class="wc" id="savest" style="color:var(--ok)">${USER&&USER.id?'Saved to your account':'Saved on this device'}</span><span class="sp"></span>
 <button class="ghost sm" data-act="check">Spelling &amp; grammar</button><button class="ghost sm" data-act="improve">Improve wording</button><button class="ghost sm" data-act="orig">Originality check</button>
 <div class="menu"><button class="btn sm" data-act="exmenu" aria-haspopup="true">Export ▾</button><div class="dd" id="dd" hidden>${EXPORTS.map(([k,l])=>`<button data-act="export" data-k="${k}">${l}</button>`).join('')}</div></div></div>
 <div class="work ${DR?'drawer':''}"><div id="editor"></div>${DR?'<aside class="panel" id="drawer"></aside>':''}</div>`;
   renderEditor();if(DR)renderDrawer();updWC()}
 function updWC(){const e=$('#wc');if(e&&P){const n=wcount(plainText());e.textContent=`${n.toLocaleString()} words`}}
-function srcHint(){return`<p class="mute" style="font-size:12.5px;margin:8px 0 0">${P.sources.length?'Your sources: '+P.sources.map((s,i)=>`<b style="color:var(--mus);font-weight:600">[cite ${i+1}]</b> ${esc(shortT(s))}`).join(' · '):'Add sources on your <a href="#p/'+P.id+'/shelf">Shelf</a> to cite them with [cite 1].'}</p>`}
+function srcHint(){return`<p class="mute" style="font-size:12.5px;margin:8px 0 0">${P.sources.length?'Your sources: '+P.sources.map((s,i)=>`<b style="color:var(--mus);font-weight:600">${P.mode=='code'?'\\cite{'+(i+1)+'}':'[cite '+(i+1)+']'}</b> ${esc(shortT(s))}`).join(' · '):'Add sources on your <a href="#p/'+P.id+'/shelf">Shelf</a> to cite them with '+(P.mode=='code'?'\\cite{1}':'[cite 1]')+'.'}</p>`}
 const PH={abstract:'A short summary of your question, method and findings (about 150–250 words).',introduction:'Hook the reader, give background, end with your thesis.',body:'Your main points and evidence. Type [cite 1, 23] to cite source 1, page 23.',conclusion:'Restate your thesis and explain why it matters.',methods:'How you gathered your information or ran your study.',results:'What you found.',discussion:'What your results mean and their limits.'};
 function renderEditor(){const p=P,el=$('#editor');if(!el)return;
   if(p.mode=='docs'){el.innerHTML=`<div class="tb" id="tb">
@@ -530,17 +577,18 @@ function renderEditor(){const p=P,el=$('#editor');if(!el)return;
 <select id="cins" aria-label="Insert citation"><option value="">Insert citation…</option>${p.sources.map((c,i)=>`<option value="${i}">${i+1}. ${esc(shortT(c))}</option>`).join('')}</select></div>
 <div class="canvas"><div class="page"><div id="hdbox"></div><div id="ed" contenteditable="true" spellcheck="true" aria-label="Paper body"></div><div id="wcbox"></div></div></div>`;
     $('#ed').innerHTML=p.docs&&p.docs.trim()?p.docs:'<p><br></p>';EDR=null;refreshPreview()}
-  else if(p.mode=='code'){if(!/^@name\b/im.test(p.code)){p.code=codeHead(p)+'\n\n'+p.code.replace(/^\s+/,'');touch()}el.innerHTML=`<div class="split"><div><div class="cheat"><b>#</b> title (centered) · <b>##</b> heading · <b>**bold**</b> · <b>*italic*</b> · <b>__underline__</b> · <b>&gt;</b> block quote · <b>-</b> list · <b>[cite 1, 23]</b> source 1, page 23 · <b>---</b> new page · <b>!center</b> centered line · blank line = new paragraph</div>
-<textarea class="code" id="codeed" spellcheck="true" aria-label="Paper markup" placeholder="## Introduction&#10;&#10;Start typing your paper here…">${esc(p.code)}</textarea>${srcHint()}
+  else if(p.mode=='code'){if(!/\\(author|title)\{/.test(p.code)){p.code=/^@(name|title)\b/im.test(p.code)?mdToTex(p.code,p):p.code.trim()?codeHead(p)+'\n\n\\begin{document}\n\n'+p.code.trim()+'\n\n\\end{document}\n':texTemplate(p);touch()}el.innerHTML=`<div class="split"><div><div class="cheat"><b>\\section{Intro}</b> heading · <b>\\section*{Abstract}</b> centered title · <b>\\textbf{bold}</b> · <b>\\textit{italic}</b> · <b>\\underline{text}</b> · <b>\\begin{quote}…\\end{quote}</b> block quote · <b>\\begin{itemize} \\item …</b> list · <b>\\cite[23]{1}</b> source 1, page 23 · <b>\\newpage</b> new page · <b>%</b> comment · blank line = new paragraph</div>
+<textarea class="code" id="codeed" spellcheck="true" aria-label="LaTeX source" placeholder="\\begin{document}&#10;&#10;Start typing your paper here…&#10;&#10;\\end{document}">${esc(p.code)}</textarea>${srcHint()}
 <div class="row" style="margin-top:12px"><button class="ghost sm" data-act="todocs">Move this into Docs style</button></div></div><div class="prev"><div class="page" id="pv"></div></div></div>`;refreshPreview()}
   else{el.innerHTML=`<div class="split"><div><div class="box"><div class="bh"><span class="bt">${p.fmt=='mla'?'MLA heading':FMTN[p.fmt]+' heading'}</span></div><div class="g2">${[['name','Your name'],['teacher','Teacher / professor'],['course','Class'],['date','Date']].map(([k,l])=>`<div><label for="bh-${k}">${l}</label><input id="bh-${k}" data-h="${k}" value="${esc(k=='date'?fdate(p.head.date,p.fmt):p.head[k])}" placeholder="${esc(phOf(k))}"></div>`).join('')}</div><label for="btitle">Title</label><input id="btitle" data-p="title" value="${esc(p.title)}" placeholder="${esc(PHD.title)}"></div>
+<label class="row" style="gap:8px;margin:0 0 12px;font-size:13.5px;color:var(--ink);font-weight:500;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="bheads" ${showHeads()?'checked':''} style="width:16px;height:16px;padding:0;flex:none"><span>Show section titles (like “Introduction”) in the paper${p.fmt=='mla'?' <span class="mute">· MLA papers usually don’t</span>':''}</span></label>
 ${p.boxes.map((b,i)=>`<div class="box"><div class="bh"><input data-bk="${i}" value="${esc(b.k)}" aria-label="Section name"><span class="bn">${wcount(b.v)} words</span><button class="x" data-act="bup" data-i="${i}" title="Move up" aria-label="Move up">↑</button><button class="x" data-act="bdel" data-i="${i}" title="Remove section" aria-label="Remove section">×</button></div><textarea data-bv="${i}" spellcheck="true" aria-label="${esc(b.k)}" placeholder="${esc(PH[b.k.trim().toLowerCase()]||'Type this section…')}">${esc(b.v)}</textarea></div>`).join('')}
 <div class="row"><button class="ghost sm" data-act="badd">+ Add a section</button>${['Background','Methods','Results','Discussion','Counterargument'].filter(k=>!p.boxes.some(b=>b.k.trim()==k)).slice(0,3).map(k=>`<button class="chip" data-act="badd" data-k="${k}">+ ${k}</button>`).join('')}</div>
 ${srcHint()}
 <div class="row" style="margin-top:16px"><button class="btn" data-act="assemble">Put my paper together</button><button class="ghost" data-act="todocs">Move into Docs style</button></div></div>
 <div class="prev" id="prevwrap"><div class="page" id="pv"></div></div></div>`;refreshPreview()}}
 function refreshPreview(){if(!P)return;$$('.page').forEach(x=>x.style.setProperty('--ind',indOf()+'in'));const hb=$('#hdbox');if(hb&&!hb.contains(document.activeElement))hb.innerHTML=headHTML(true);const wb=$('#wcbox');if(wb)wb.innerHTML=citedHTML();
-  const pv=$('#pv');if(pv){if(P.mode=='boxes'&&!P.asm)pv.innerHTML=`<div style="text-align:center;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;color:#666;margin-top:160px">Fill in the boxes, then click<br><b style="color:#000">Put my paper together</b></div>`;else pv.innerHTML=paperInner()}}
+  const pv=$('#pv');if(pv){if(P.mode=='boxes'&&!P.asm)pv.innerHTML=`<div style="text-align:center;font-family:'Plus Jakarta Sans',sans-serif;line-height:1.6;color:#666;margin-top:160px">Fill in the boxes, then click<br><b style="color:#000">Put my paper together</b></div>`;else pv.innerHTML=paperInner()}fitPrev()}
 function syncEd(){const ed=$('#ed');if(!ed)return;P.docs=ed.innerHTML;touch();updWC()}
 function restoreSel(){const ed=$('#ed');if(!ed)return;ed.focus();if(EDR){const s=getSelection();s.removeAllRanges();s.addRange(EDR)}}
 
@@ -568,7 +616,7 @@ function renderShelf(){const p=P,sel=p.sources.find(s=>s.id===SHSEL),idx=p.sourc
 <form id="qlink" class="row" style="margin-bottom:20px"><label for="qlin" class="mute" style="position:absolute;left:-9999px">Paste a link</label><input id="qlin" placeholder="Paste a link to shelve it fast — https://…" style="flex:1;min-width:220px"><button class="ghost">Shelve link</button><button type="button" class="btn" data-act="addsrc">+ Add source</button></form>
 ${p.sources.length?`<div class="shelf">${p.sources.map((s,i)=>`<button class="book" data-act="book" data-id="${s.id}" aria-pressed="${s.id===SHSEL}" aria-label="${esc(s.title||'Untitled')}" style="background:${s.color};height:${120+((s.title||'').length*7)%70}px"><span style="color:${ink(s.color)}">${i+1} · ${esc(s.title||'Untitled')}</span></button>`).join('')}</div>`:`<div class="empty">Paste a link above, or click “+ Add source” to add a book or article.</div>`}
 <div id="srcform"></div>
-${!SFORM&&sel?`<div class="card"><div class="row" style="justify-content:space-between"><span class="mute" style="font-size:13px">Source ${idx+1} · ${TYPEN[sel.type]} · cite it with <code>[cite ${idx+1}]</code></span><div class="row"><button class="ghost sm" data-act="editsrc" data-id="${sel.id}">Edit</button><button class="ghost sm" data-act="delsrc" data-id="${sel.id}">Remove</button></div></div>
+${!SFORM&&sel?`<div class="card"><div class="row" style="justify-content:space-between"><span class="mute" style="font-size:13px">Source ${idx+1} · ${TYPEN[sel.type]} · cite it with <code>\\cite{${idx+1}}</code> in LaTeX or <code>[cite ${idx+1}]</code> in boxes</span><div class="row"><button class="ghost sm" data-act="editsrc" data-id="${sel.id}">Edit</button><button class="ghost sm" data-act="delsrc" data-id="${sel.id}">Remove</button></div></div>
 <p class="cit" style="margin:12px 0 6px">${FMT[p.fmt](sel)}</p><p class="mute" style="font-size:13px;margin:0">In-text: ${esc(inText(sel,''))}</p>${sel.note?`<p style="margin:10px 0 0">${esc(sel.note)}</p>`:''}
 <div class="row" style="margin-top:12px">${safe(sel.url)?`<a class="ghost sm" href="${esc(sel.url)}" target="_blank" rel="noopener">Open link ↗</a>`:''}<button class="ghost sm" data-act="copycit" data-id="${sel.id}">Copy citation</button></div></div>`:!SFORM&&p.sources.length?'<div class="card mute">Click a book to see its citation.</div>':''}`;
   if(SFORM)renderSrcForm()}
@@ -672,9 +720,9 @@ ${CG.type!='book'?`<label for="cg-u">Link</label><input id="cg-u" data-cg="url" 
 function updCG(){const o=$('#cgout');if(!o)return;const has=CG.title||CG.authors;o.innerHTML=has?FMT[CF2](CG):'<span style="color:#888">Fill in the boxes and your citation appears here.</span>';$('#cgin').textContent=has?'In-text: '+inText(CG,'',CF2):''}
 
 const WAYS=[['docs','Docs style','Writing straight through, like you would in Google Docs.',['A real page with a toolbar: bold, italics, headings, lists, alignment','Click the bracketed heading lines to fill in your name, teacher, class and date','“Insert citation” drops in (Author page) for you','Your Works Cited fills in at the bottom by itself']],
-['code','Code it','Fast typers and anyone who wants exact control.',['Type simple marks and the finished paper builds beside you','Heading lines like @name and @teacher are already there','[cite 1, 23] becomes the right in-text citation for any format','Switch MLA to APA and every citation updates']],
+['code','LaTeX','Fast typers, coders, and anyone who wants exact control.',['Write in real LaTeX and the formatted paper builds beside you','\\author, \\teacher, \\course, \\date and \\title are already filled in at the top','\\cite[23]{1} becomes the right in-text citation for any format','Switch MLA to APA and every citation updates']],
 ['boxes','Fill the boxes','Outlining first, or papers with set sections like lab reports.',['Boxes for the heading, title, abstract, introduction, body and conclusion','Add, rename or reorder sections','Click “Put my paper together” and it builds the formatted paper','Move it into Docs style anytime to keep editing']]];
-const MARKS=[['## Introduction','A heading'],['# Abstract','A centered title'],['**bold**','Bold'],['*italic*','Italic'],['__underline__','Underline'],['> quoted text','Block quote'],['- item','Bullet list'],['[cite 2, 14]','Source 2, page 14'],['---','New page'],['!center text','A centered line']];
+const MARKS=[['\\section{Introduction}','A heading'],['\\section*{Abstract}','A centered title'],['\\subsection{Background}','A smaller heading'],['\\textbf{bold}','Bold'],['\\textit{italic}','Italic'],['\\underline{text}','Underline'],['\\begin{quote} … \\end{quote}','Block quote'],['\\begin{itemize} \\item … \\end{itemize}','Bullet list'],['\\cite[14]{2}','Source 2, page 14'],['\\newpage','New page'],['\\begin{center} … \\end{center}','Centered text'],['\\% or \\&','A literal % or &'],['% note to self','A hidden comment']];
 function libWrite(m){$('#lib').innerHTML=libHead('the writing room','Ways to write','Three ways to write the same paper. Every one adds your heading, indents and works cited for you, and you can switch anytime.')+
   WAYS.map(([k,t,best,pts])=>`<div class="wcard ${m==k?'on':''}" id="w-${k}">${ICON[k]}<h2>${t}</h2><p class="mute" style="margin:0 0 10px"><b style="color:var(--ink)">Best for:</b> ${best}</p><ul style="margin:0;padding-left:20px">${pts.map(x=>`<li>${x}</li>`).join('')}</ul>
 ${k=='code'?`<table class="tbl" style="margin-top:14px">${MARKS.map(([a,b])=>`<tr><td><code>${esc(a)}</code></td><td style="font-family:inherit;font-size:14px">${b}</td></tr>`).join('')}</table>`:''}
@@ -748,7 +796,7 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('.tb button'))e.pr
 /* ---------- actions ---------- */
 const q=id=>P.quotes.find(x=>x.id===id);
 function addToPaper(plain,codeVer){if(P.mode=='docs')P.docs=(P.docs&&P.docs!=='<p><br></p>'?P.docs:'')+`<p>${esc(plain)}</p>`;
-  else if(P.mode=='code')P.code=(P.code.trim()?P.code.trimEnd()+'\n\n':'')+codeVer;
+  else if(P.mode=='code'){const e=P.code.lastIndexOf('\\end{document}');P.code=e>=0?P.code.slice(0,e).trimEnd()+'\n\n'+codeVer+'\n\n'+P.code.slice(e):(P.code.trim()?P.code.trimEnd()+'\n\n':'')+codeVer}
   else{const b=P.boxes.find(x=>/^body$/i.test(x.k.trim()))||P.boxes[P.boxes.length-1];if(!b){P.boxes.push({id:uid(),k:'Body',v:codeVer})}else b.v=(b.v.trim()?b.v.trimEnd()+'\n\n':'')+codeVer}
   touch();toast('Added to the end of your paper')}
 function confirmBtn(b,msg){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.dataset.old=b.textContent;b.textContent=msg;setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent=b.dataset.old}},3500);return false}return true}
@@ -808,7 +856,7 @@ badd:b=>{P.boxes.push({id:uid(),k:b.dataset.k||'New section',v:''});touch();rend
 bdel:b=>{const i=+b.dataset.i;if(P.boxes[i].v.trim()&&!confirmBtn(b,'?'))return;P.boxes.splice(i,1);touch();renderEditor();updWC()},
 bup:b=>{const i=+b.dataset.i;if(i<1)return;const a=P.boxes;[a[i-1],a[i]]=[a[i],a[i-1]];touch();renderEditor()},
 assemble:()=>{if(!P.boxes.some(b=>b.v.trim())&&!P.title.trim()){toast('Fill in at least one box first');return}P.asm=true;touch();refreshPreview();const w=$('#prevwrap');if(w)w.scrollIntoView({behavior:'smooth',block:'start'});toast('Your paper is put together. Export it when you’re ready.')},
-todocs:b=>{if(P.docs&&P.docs.replace(/<[^>]+>/g,'').trim()&&!confirmBtn(b,'This replaces your Docs draft. Click again'))return;P.docs=P.mode=='code'?mk(P.code):boxesHTML();P.mode='docs';touch();renderWrite();toast('Moved into Docs style')},
+todocs:b=>{if(P.docs&&P.docs.replace(/<[^>]+>/g,'').trim()&&!confirmBtn(b,'This replaces your Docs draft. Click again'))return;P.docs=P.mode=='code'?mkTex(P.code):boxesHTML();P.mode='docs';touch();renderWrite();toast('Moved into Docs style')},
 book:b=>{SHSEL=SHSEL===b.dataset.id?null:b.dataset.id;SFORM=null;renderShelf()},
 addsrc:()=>{SFORM={id:null,d:blankSrc()};renderShelf();$('#srcform').scrollIntoView({behavior:'smooth',block:'start'});$('#f-a')?.focus()},
 editsrc:b=>{const s=P.sources.find(x=>x.id===b.dataset.id);SFORM={id:s.id,d:{...blankSrc(),...s}};renderShelf()},
@@ -820,7 +868,7 @@ savesrc:()=>{const d=SFORM.d;if(!d.title.trim()){toast('Add a title first');$('#
 cancelsrc:()=>{SFORM=null;renderShelf()},
 delsrc:b=>{if(!confirmBtn(b,'Click again to remove'))return;P.sources=P.sources.filter(x=>x.id!==b.dataset.id);P.quotes.forEach(x=>{if(x.src===b.dataset.id)x.src=''});SHSEL=null;touch();renderApp()},
 copycit:b=>{const s=P.sources.find(x=>x.id===b.dataset.id),h=FMT[P.fmt](s);copy(`<p style="font-family:'Times New Roman';font-size:12pt;padding-left:0.5in;text-indent:-0.5in">${h}</p>`,txtOf(h))},
-qadd:b=>{const x=q(b.dataset.id),i=P.sources.findIndex(s=>s.id===x.src),s=P.sources[i];addToPaper(`“${x.text}”${s?' '+inText(s,x.page):''}.`,`“${x.text}”${s?` [cite ${i+1}${x.page?', '+x.page:''}]`:''}.`)},
+qadd:b=>{const x=q(b.dataset.id),i=P.sources.findIndex(s=>s.id===x.src),s=P.sources[i];const texq='``'+x.text.replace(/([%&$#_])/g,'\\$1')+"''"+(s?' \\cite'+(x.page?'['+x.page+']':'')+'{'+(i+1)+'}':'')+'.';addToPaper(`“${x.text}”${s?' '+inText(s,x.page):''}.`,P.mode=='code'?texq:`“${x.text}”${s?` [cite ${i+1}${x.page?', '+x.page:''}]`:''}.`)},
 qcopy:b=>{const x=q(b.dataset.id),s=P.sources.find(y=>y.id===x.src);copy(null,`“${x.text}”${s?' '+inText(s,x.page):''}`)},
 qdel:b=>{P.quotes=P.quotes.filter(x=>x.id!==b.dataset.id);touch();renderApp()},
 setfmt:b=>{P.fmt=b.dataset.k;if(P.fmt=='mla')P.indent=0.5;touch();renderApp()},
@@ -851,6 +899,7 @@ document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
   if(ds.s&&SFORM){SFORM.d[ds.s]=t.value;updPrev();return}
   if(t.id=='imtext'&&DR)DR.text=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(!P)return;
+  if(t.id=='bheads'){P.bheads=t.checked;touch();refreshPreview();return}
   if(t.id=='blk'&&t.value){const v=t.value;restoreSel();document.execCommand('formatBlock',false,'<'+v+'>');t.value='';syncEd()}
   if(t.id=='cins'&&t.value!==''){const s=P.sources[+t.value];restoreSel();document.execCommand('insertText',false,' '+inText(s,'')+' ');t.value='';syncEd()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id&&f.id.startsWith('af-')){authSubmit(f.id);return}
