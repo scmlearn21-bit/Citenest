@@ -241,8 +241,11 @@ dl.tx-list dt{font-weight:bold;margin-top:.3em}dl.tx-list dd{margin-left:1.5em}
 .eqbar input[type=text]{flex:1;min-width:200px;font-family:'JetBrains Mono',monospace}.eqprev{background:#fff;color:#000;border-radius:6px;padding:4px 10px;min-height:32px;min-width:60px}
 .msout{background:#fff;color:#000;border-radius:8px;padding:10px 14px;margin-top:12px;min-height:70px;overflow-x:auto}
 @media print{.tx-slide{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #ccc}}
+.cedwrap{position:relative}.cedwrap .code{display:block}
+.cmirror{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;color:transparent;font:13.5px/1.7 'JetBrains Mono',monospace;padding:9px 11px;border:1px solid transparent;border-radius:8px;box-sizing:border-box}
+.cmirror .gh{color:#8a857c;background:rgba(255,255,255,.05);border-radius:2px}
 .lxbar{border-radius:10px;margin-bottom:8px;position:static}
-.lxbar button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.lxbar button{display:inline-block;line-height:32px;vertical-align:middle;white-space:nowrap}.lxbar button svg{vertical-align:-3px}
 .sympal{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
 .symgrid{display:flex;flex-wrap:wrap;gap:5px;max-height:230px;overflow:auto;margin-top:10px}
 .symb{background:#fff;color:#000;border:1px solid #d6d6d6;border-radius:6px;min-width:42px;height:40px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
@@ -293,8 +296,8 @@ const TEXK=[['title','title'],['author','name'],['teacher','teacher'],['course',
 function codeHead(p){return'\\documentclass{article}\n'+TEXK.map(([c,k])=>{const v=k=='title'?p.title:p.head[k];return`\\${c}{${String(v||phOf(k,p.fmt)).replace(/[{}]/g,'')}}`}).join('\n')}
 const texTemplate=p=>codeHead(p)+'\n\n\\begin{document}\n\n\n\n\\end{document}\n';
 const indOf=()=>P&&P.indent!=null?P.indent:0.5;
-let P=null,TAB='write',DR=null,SHSEL=null,SFORM=null,EDR=null,SEL=null;
-const touch=()=>{if(P)P.updated=Date.now();save()};
+let LASTSENT='';let P=null,TAB='write',DR=null,SHSEL=null,SFORM=null,EDR=null,SEL=null;
+const touch=()=>{if(P)P.updated=Date.now();save();if(DR&&DR.kind=='sugg'&&typeof schedSugg=='function')schedSugg()};
 
 /* ---------- accounts (Supabase) ----------
    To turn on real emails: paste your Supabase Project URL and anon public key below.
@@ -1156,7 +1159,7 @@ function renderApp(){const p=P;
   ({write:renderWrite,shelf:renderShelf,quotes:renderQuotes,cited:renderCited,export:renderExport})[TAB]();paintAcct()}
 
 function renderWrite(){const p=P;$('#main').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Writing style">${Object.entries(MODEN).map(([k,v])=>`<button data-act="mode" data-m="${k}" aria-pressed="${p.mode==k}">${v}</button>`).join('')}</div><span class="wc" id="wc"></span><span class="wc" id="savest" style="color:var(--ok)">${USER&&USER.id?'Saved to your account':'Saved on this device'}</span><span class="sp"></span>
-<button class="ghost sm" data-act="check">Spelling &amp; grammar</button><button class="ghost sm" data-act="improve">Improve wording</button><button class="ghost sm" data-act="orig">Originality check</button>
+<button class="ghost sm" data-act="check">Spelling &amp; grammar</button><button class="ghost sm" data-act="sugg">Suggestions</button><button class="ghost sm" data-act="improve">Improve wording</button><button class="ghost sm" data-act="orig">Originality check</button>
 <div class="menu"><button class="btn sm" data-act="exmenu" aria-haspopup="true">Export ▾</button><div class="dd" id="dd" hidden>${EXPORTS.map(([k,l])=>`<button data-act="export" data-k="${k}">${l}</button>`).join('')}</div></div></div>
 <div class="work ${DR?'drawer':''}"><div id="editor"></div>${DR?'<aside class="panel" id="drawer"></aside>':''}</div>`;
   renderEditor();if(DR)renderDrawer();updWC()}
@@ -1176,7 +1179,7 @@ function renderEditor(){const p=P,el=$('#editor');if(!el)return;
     $('#ed').innerHTML=p.docs&&p.docs.trim()?p.docs:'<p><br></p>';EDR=null;refreshPreview()}
   else if(p.mode=='code'){if(!p.code.trim()){p.code=texTemplate(p);touch()}else if(/^@(name|title)\b/im.test(p.code)&&!/\\documentclass/.test(p.code)){p.code=mdToTex(p.code,p);touch()}el.innerHTML=`<div class="split"><div><div class="row" style="margin-bottom:8px"><label for="ttpl" style="margin:0">Template</label><select id="ttpl" style="width:auto;max-width:260px"><option value="">Start from a template…</option>${Object.entries(TPL).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select>${p.codeUndo!=null?'<button class="ghost sm" data-act="tplundo">Undo template</button>':''}<span class="sp"></span><span class="mute" id="mathst" style="font-size:12.5px">${window.katex?'Math ready':'Loading math…'}</span></div><div class="cheat"><b>$x^2$</b> inline math · <b>\\[ … \\]</b> display math · <b>\\begin{equation}</b> numbered · <b>\\section{}</b> · <b>\\textbf{}</b> · <b>\\begin{itemize}</b> · <b>\\cite[23]{1}</b> shelf source 1, p. 23 · <b>\\label{} \\ref{}</b> cross-refs · <b>\\tableofcontents</b> · <b>%</b> comment</div>
 ${lxBar()}<div id="sympalwrap" hidden></div>
-<textarea class="code" id="codeed" spellcheck="false" aria-label="LaTeX source" placeholder="\\begin{document}&#10;&#10;Start typing your paper here…&#10;&#10;\\end{document}">${esc(p.code)}</textarea><p class="mute" style="font-size:12.5px;margin:6px 0 0">Tip: math goes between <b style="color:var(--mus)">$ $</b> in a sentence, or on its own line. Use <b style="color:var(--mus)">_{}</b> for subscripts and <b style="color:var(--mus)">^{}</b> for superscripts.</p>${srcHint()}
+<div class="cedwrap"><textarea class="code" id="codeed" spellcheck="false" aria-label="LaTeX source" placeholder="\\begin{document}&#10;&#10;Start typing your paper here…&#10;&#10;\\end{document}">${esc(p.code)}</textarea><div class="cmirror" id="cmirror" aria-hidden="true"></div></div><p class="mute" style="font-size:12.5px;margin:6px 0 0">Tip: math goes between <b style="color:var(--mus)">$ $</b> in a sentence, or on its own line. Use <b style="color:var(--mus)">_{}</b> for subscripts and <b style="color:var(--mus)">^{}</b> for superscripts.</p>${srcHint()}
 <div class="row" style="margin-top:12px"><button class="ghost sm" data-act="todocs">Move this into Docs style</button></div></div><div class="prev"><div class="page" id="pv"></div></div></div>`;refreshPreview()}
   else{el.innerHTML=`<div class="split"><div><div class="box"><div class="bh"><span class="bt">${p.fmt=='mla'?'MLA heading':p.fmt=='none'?'Title':FMTN[p.fmt]+' heading'}</span></div><div class="g2">${[['name','Your name'],['teacher','Teacher / professor'],['course','Class'],['date','Date']].map(([k,l])=>`<div><label for="bh-${k}">${l}</label><input id="bh-${k}" data-h="${k}" value="${esc(k=='date'?fdate(p.head.date,p.fmt):p.head[k])}" placeholder="${esc(phOf(k))}"></div>`).join('')}</div><label for="btitle">Title</label><input id="btitle" data-p="title" value="${esc(p.title)}" placeholder="${esc(PHD.title)}"></div>
 <label class="row" style="gap:8px;margin:0 0 12px;font-size:13.5px;color:var(--ink);font-weight:500;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="bheads" ${showHeads()?'checked':''} style="width:16px;height:16px;padding:0;flex:none"><span>Show section titles (like “Introduction”) in the paper${p.fmt=='mla'?' <span class="mute">· MLA papers usually don’t</span>':''}</span></label>
@@ -1191,6 +1194,15 @@ function syncEd(){const ed=$('#ed');if(!ed)return;P.docs=ed.innerHTML;touch();up
 function restoreSel(){const ed=$('#ed');if(!ed)return;ed.focus();if(EDR){const s=getSelection();s.removeAllRanges();s.addRange(EDR)}}
 
 function renderDrawer(){const d=$('#drawer');if(!d||!DR)return;
+  if(DR.kind=='sugg'){const fx=localCheck().filter(x=>!DR.ign.has(x.type+'|'+x.ex)),pl=polishCheck().filter(x=>!DR.ign.has(x.type+'|'+x.ex));DR.items=[...fx,...pl];
+    d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>Suggestions</h3><button class="x" data-act="dclose" aria-label="Close">×</button></div>
+<p class="mute" style="font-size:13px;margin:6px 0 0">Updates as you type. <b style="color:var(--ink)">${fx.length}</b> to fix · <b style="color:var(--ink)">${pl.length}</b> to polish</p>
+${DR.items.filter(x=>x.fix!=null).length>1?'<button class="ghost sm" data-act="sgall" style="margin-top:8px">Apply all</button>':''}
+${DR.items.map((x,i)=>`<div class="iss"><b>${esc(x.type)}</b><q>${x.ex.trim()?esc(x.ex.trim()):'(extra spaces)'}</q>${esc(x.msg)}<div class="row" style="margin-top:8px">${x.fix!=null?`<button class="btn sm" data-act="sgfix" data-i="${i}">${x.fix.trim()?'Change to “'+esc(x.fix.trim())+'”':x.ex.trim()?'Remove it':'Fix'}</button>`:''}<button class="chip" data-act="sgign" data-i="${i}">${x.fix!=null?'Ignore':'Got it'}</button></div></div>`).join('')||'<p style="color:var(--ok);font-size:14px;margin:12px 0 0">✓ Nothing to fix or polish right now.</p>'}
+<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:12px"><b>Rephrase a sentence</b><p class="mute" style="font-size:13px;margin:4px 0 8px">Click inside a sentence or highlight one, then get 3 better ways to say it. Uses 1 of your ${aiLeft()} free AI uses.</p>
+<textarea id="rqtext" rows="3" placeholder="Your sentence">${esc(DR.rq||'')}</textarea><div class="row" style="margin-top:8px"><button class="ghost sm" data-act="rqgrab">Use my current sentence</button><button class="btn sm" data-act="rqgo" ${DR.busy?'disabled':''}>${DR.busy?'Thinking…':'Rephrase'}</button></div>
+${DR.err?`<p class="err">${esc(DR.err)}</p>`:''}${(DR.ropts||[]).map((o,i)=>`<div class="iss"><div style="font:15px/1.5 'Source Serif 4',serif">${esc(o)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="rquse" data-i="${i}">Use this</button><button class="chip" data-act="rqcopy" data-i="${i}">Copy</button></div></div>`).join('')}</div>`;return}
+
   if(DR.kind=='orig'){d.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>Originality check</h3><button class="x" data-act="dclose" aria-label="Close">×</button></div>
 <p class="mute" style="font-size:13px;margin:6px 0 10px">Looks for sentences found in published books, quotes missing citations, and signs of AI writing.</p>
 <button class="btn sm" data-act="runorig">${DR.ran?'Check again':'Run check'} (${checksLeft()} of ${FREE_CHECKS} free left)</button><div id="origout" style="margin-top:10px">${DR.html||''}</div>`;return}
@@ -1395,7 +1407,7 @@ function symPalette(target){return`<div class="sympal" id="sympal-${target}"><di
 function inMath(v,pos){const b=v.slice(0,pos).replace(/(^|[^\\])%.*$/gm,'$1').replace(/\\\$/g,'');if(((b.match(/\$/g)||[]).length)%2)return true;
   if((b.match(/\\\[/g)||[]).length>(b.match(/\\\]/g)||[]).length)return true;if((b.match(/\\\(/g)||[]).length>(b.match(/\\\)/g)||[]).length)return true;
   return(b.match(/\\begin\{(equation|align|gather|multline|eqnarray)\*?\}/g)||[]).length>(b.match(/\\end\{(equation|align|gather|multline|eqnarray)\*?\}/g)||[]).length}
-function codeSet(v,s,e){const ta=$('#codeed');ta.value=v;P.code=v;parseCodeHead();touch();refreshPreview();updWC();ta.focus();ta.selectionStart=s;ta.selectionEnd=e==null?s:e}
+function codeSet(v,s,e){const ta=$('#codeed');ta.value=v;P.code=v;parseCodeHead();touch();refreshPreview();updWC();ta.focus();ta.selectionStart=s;ta.selectionEnd=e==null?s:e;if(typeof updGhost=='function'){GHoff=false;updGhost()}}
 function insCode(txt,mathWrap){const ta=$('#codeed');if(!ta)return;const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;let ins=txt;if(mathWrap&&!inMath(v,s)){ins='$'+txt+'$';if(v[s-1]==='$')ins=' '+ins;if(v[e]==='$')ins+=' '}codeSet(v.slice(0,s)+ins+v.slice(e),s+ins.length)}
 function wrapCode(pre,post,ph){const ta=$('#codeed');if(!ta)return;const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;const sel=v.slice(s,e)||ph;codeSet(v.slice(0,s)+pre+sel+post+v.slice(e),s+pre.length,s+pre.length+sel.length)}
 function blockCode(txt,caretMark){const ta=$('#codeed');if(!ta)return;const v=ta.value;let s=ta.selectionEnd;if(s>0&&v[s-1]!=='\n'){const nl=v.indexOf('\n',s);s=nl<0?v.length:nl}const pre=s>0&&v[s-1]!=='\n'?'\n\n':(s>1&&v[s-2]!=='\n'?'\n':'');const t=pre+txt.replace('§','')+'\n';const k=txt.indexOf('§');codeSet(v.slice(0,s)+t+v.slice(s),s+pre.length+(k>=0?k:txt.length))}
@@ -1422,6 +1434,59 @@ function readImage(file){return new Promise((res,rej)=>{if(!file||!/^image\//.te
   r.onload=()=>{const img=new Image();img.onerror=()=>rej(new Error('Could not open that image'));img.onload=()=>{const M=1400,sc=Math.min(1,M/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
       const x=c.getContext('2d');const png=file.type=='image/png'&&file.size<400000;if(!png){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0,c.width,c.height);res(c.toDataURL(png?'image/png':'image/jpeg',.85))};img.src=r.result};r.readAsDataURL(file)})}
 
+/* ---------- LaTeX autocomplete (gray ghost text, Tab to accept) ---------- */
+const ACMDS=['\\textbf{§}','\\textit{§}','\\frac{§}{}','\\sqrt{§}','\\section{§}','\\subsection{§}','\\subsubsection{§}','\\begin{§}','\\end{§}','\\item §','\\cite{§}','\\label{§}','\\ref{§}','\\eqref{§}','\\sum_{§}^{}','\\int_{§}^{}','\\lim_{§ \\to }','\\left(§ \\right)','\\underline{§}','\\emph{§}','\\footnote{§}','\\includegraphics[width=0.6\\textwidth]{§}','\\caption{§}','\\centering§','\\textcolor{red}{§}','\\fbox{§}','\\boxed{§}','\\mathbb{§}','\\mathrm{§}','\\mathbf{§}','\\text{§}','\\vec{§}','\\hat{§}','\\overline{§}','\\binom{§}{}','\\partial§','\\infty§','\\cdot§','\\times§','\\approx§','\\neq§','\\leq§','\\geq§','\\pm§','\\quad§','\\qquad§','\\ce{§}','\\href{§}{}','\\url{§}','\\hline§','\\tableofcontents§','\\maketitle§','\\newpage§','\\noindent §','\\usepackage{§}','\\documentclass{§}','\\title{§}','\\author{§}','\\date{§}','\\textsuperscript{§}','\\textsubscript{§}','\\rightarrow§','\\Rightarrow§','\\leftarrow§','\\nabla§','\\prod_{§}^{}','\\iint§','\\oint§','\\sin§','\\cos§','\\tan§','\\log§','\\ln§','\\degree§'].concat(SYMS['Greek'].map(g=>g+'§'));
+const AENVS=['equation','equation*','align','align*','itemize','enumerate','description','figure','table','tabular','center','quote','abstract','theorem','lemma','proof','definition','frame','block','columns','column','minipage','cases','pmatrix','bmatrix','vmatrix','document','questions','parts','choices','solution','letter','thebibliography','multicols','verbatim','gather','multline','flushleft','flushright'];
+function envBody(n){if(/^(itemize|enumerate)$/.test(n))return'\n  \\item §\n\\end{'+n+'}';if(n=='description')return'\n  \\item[§] \n\\end{description}';if(/^tabular/.test(n))return'{|l|c|}\n  § & \\\\\n\\end{'+n+'}';
+  if(/^(pmatrix|bmatrix|vmatrix|cases)$/.test(n))return' § \\end{'+n+'}';if(n=='frame')return'{§}\n  \n\\end{frame}';return'\n  §\n\\end{'+n+'}'}
+function ghostFor(v,pos){const b=v.slice(Math.max(0,pos-120),pos),nx=v[pos]||'';if(nx&&!/[\s})\]$]/.test(nx))return null;let m;
+  const mk=t=>{const k=t.indexOf('§');return{text:t.replace('§',''),caret:k<0?t.length:k}};
+  if((m=b.match(/\\begin\{([a-zA-Z]*\*?)$/))){const pre=m[1];if(!pre)return null;const e=AENVS.find(x=>x.startsWith(pre)&&x!==pre);return e?mk(e.slice(pre.length)+'}'+envBody(e)):null}
+  if((m=b.match(/\\begin\{([a-zA-Z*]+)\}$/))){const n=m[1];return v.split('\\begin{'+n+'}').length>v.split('\\end{'+n+'}').length?mk(envBody(n)):null}
+  if((m=b.match(/\\left([(\[|])$/)))return mk('§ \\right'+({'(':')','[':']','|':'|'}[m[1]]));
+  if(/(^|[^\\])\\\[$/.test(b))return mk(' § \\]');if(/(^|[^\\])\\\($/.test(b))return mk(' § \\)');
+  if((m=b.match(/\\([a-zA-Z]{2,})$/))){const pre=m[1];for(const t of ACMDS){const nm=t.match(/^\\([a-zA-Z]+)/)[1];if(nm.startsWith(pre)){const rest=t.slice(1+pre.length);if(rest.replace('§',''))return mk(rest)}}return null}
+  if((m=b.match(/\\(frac|dfrac|tfrac|binom)\{[^{}]*\}$/)))return nx==='{'?null:mk('{§}');
+  const c=b.slice(-1),pairs={'{':'}','(':')','[':']'};
+  if(pairs[c]&&b.slice(-2,-1)!=='\\'){return nx===pairs[c]?null:mk('§'+pairs[c])}
+  if(c==='$'&&b.slice(-2,-1)!=='\\'){const ln=v.slice(v.lastIndexOf('\n',pos-1)+1,pos).replace(/\\\$/g,'');if((ln.match(/\$/g)||[]).length%2===1&&nx!=='$'&&b.slice(-2,-1)!=='$')return mk('§$')}
+  return null}
+let GH=null,GHoff=false;
+function updGhost(){const ta=$('#codeed'),mi=$('#cmirror');if(!ta||!mi)return;GH=null;
+  if(!GHoff&&document.activeElement===ta&&ta.selectionStart===ta.selectionEnd)GH=ghostFor(ta.value,ta.selectionStart);
+  if(!GH){mi.innerHTML='';return}const v=ta.value,p=ta.selectionStart;mi.style.width=(ta.clientWidth+2)+'px';mi.style.height=(ta.clientHeight+2)+'px';
+  mi.innerHTML=esc(v.slice(0,p))+'<span class="gh">'+esc(GH.text)+'</span>'+esc(v.slice(p))+'\n ';mi.scrollTop=ta.scrollTop}
+function acceptGhost(){const ta=$('#codeed');if(!ta||!GH)return false;const p=ta.selectionStart,v=ta.value,g=GH;GH=null;codeSet(v.slice(0,p)+g.text+v.slice(p),p+g.caret);setTimeout(updGhost,0);return true}
+/* ---------- polish suggestions ---------- */
+const POLISH=[[/\bin order to\b/gi,'to','Shorter and clearer.'],[/\bdue to the fact that\b/gi,'because','Shorter and clearer.'],[/\bat this point in time\b/gi,'now','Shorter and clearer.'],[/\bin the event that\b/gi,'if','Shorter and clearer.'],
+[/\bhas the ability to\b/gi,'can','Shorter and clearer.'],[/\beach and every\b/gi,'each','Shorter and clearer.'],[/\bthe reason why\b/gi,'the reason','“Why” is extra here.'],[/\bit is important to note that\s+/gi,'','Get straight to the point.'],
+[/\bin today'?s society\b/gi,'today','Overused phrase.'],[/\ba lot of\b/gi,'many','More precise and formal.'],[/\blots of\b/gi,'many','More precise and formal.'],[/\bvery good\b/gi,'excellent','A stronger word.'],[/\bvery bad\b/gi,'terrible','A stronger word.'],
+[/\bvery big\b/gi,'enormous','A stronger word.'],[/\bvery small\b/gi,'tiny','A stronger word.'],[/\bvery important\b/gi,'crucial','A stronger word.'],[/\bvery hard\b/gi,'challenging','A stronger word.'],[/\bvery fast\b/gi,'rapid','A stronger word.'],
+[/\bvery happy\b/gi,'thrilled','A stronger word.'],[/\bvery sad\b/gi,'heartbroken','A stronger word.'],[/\bvery tired\b/gi,'exhausted','A stronger word.'],[/\bvery clear\b/gi,'obvious','A stronger word.'],[/\bvery different\b/gi,'distinct','A stronger word.'],
+[/\b(really|basically|actually|literally|totally)\s+/gi,'','Filler word. Cutting it makes the sentence stronger.'],[/\b(I think|I believe|I feel|In my opinion,?)\s+/g,'','Academic writing states the claim directly.'],
+[/\bgonna\b/gi,'going to','Too casual for a paper.'],[/\bwanna\b/gi,'want to','Too casual for a paper.'],[/\bkinda\b/gi,'somewhat','Too casual for a paper.'],[/\bsorta\b/gi,'somewhat','Too casual for a paper.'],
+[/\bdon't\b/gi,'do not','Formal papers avoid contractions.'],[/\bdoesn't\b/gi,'does not','Formal papers avoid contractions.'],[/\bdidn't\b/gi,'did not','Formal papers avoid contractions.'],[/\bcan't\b/gi,'cannot','Formal papers avoid contractions.'],
+[/\bwon't\b/gi,'will not','Formal papers avoid contractions.'],[/\bisn't\b/gi,'is not','Formal papers avoid contractions.'],[/\baren't\b/gi,'are not','Formal papers avoid contractions.'],[/\bwasn't\b/gi,'was not','Formal papers avoid contractions.'],
+[/\bit's\b/gi,'it is','Formal papers avoid contractions.'],[/\bthey're\b/gi,'they are','Formal papers avoid contractions.'],[/\bshouldn't\b/gi,'should not','Formal papers avoid contractions.'],[/\bcouldn't\b/gi,'could not','Formal papers avoid contractions.'],[/\bwouldn't\b/gi,'would not','Formal papers avoid contractions.'],
+[/\b(stuff|things?)\b/gi,null,'Vague word. Name the actual thing.'],[/\b(is|are|was|were|been|being)\s+([a-z]+ed)\s+by\b/gi,null,'Passive voice. Try “[who] [did it]” instead.'],[/\b(good|bad|nice)\b/gi,null,'Vague word. Try something more specific.']];
+function polishCheck(){const t=plainText(),out=[],seen=new Set();
+  for(const [re,fix,msg] of POLISH){for(const m of t.matchAll(re)){const ex=m[0];const k=ex.toLowerCase()+'|'+msg;if(seen.has(k))continue;seen.add(k);
+      let f=fix,e2=ex;if(f&&ex[0]!==ex[0].toLowerCase())f=f[0].toUpperCase()+f.slice(1);
+      const before=t.slice(Math.max(0,m.index-3),m.index);
+      if(f===''&&(m.index===0||/[.!?]\s+$|\n\s*$/.test(t.slice(Math.max(0,m.index-4),m.index)))){const w=(t.slice(m.index+ex.length).match(/^\S+/)||[''])[0];if(w){e2=ex+w;f=w[0].toUpperCase()+w.slice(1)}}
+      if(f&&/^[aeiou]/i.test(f)&&/\ba $/i.test(before)){e2=before.slice(-2)+e2;f=(before.slice(-2,-1)=='A'?'An ':'an ')+f}
+      out.push({type:fix==null?'Clarity':/contraction|casual/i.test(msg)?'Tone':'Polish',ex:e2,fix:f,msg})}}
+  return out}
+let suggT;function schedSugg(){clearTimeout(suggT);suggT=setTimeout(()=>{if(DR&&DR.kind=='sugg'){const d=$('#drawer');const st=d?d.scrollTop:0;renderDrawer();const d2=$('#drawer');if(d2)d2.scrollTop=st}},700)}
+function doReplace(o,n,s){let ok=false;
+  if(s&&s.text.trim()===o){if(s.range&&P.mode=='docs'){const ed=$('#ed');if(ed&&ed.contains(s.range.startContainer)){s.range.deleteContents();s.range.insertNode(document.createTextNode(n));syncEd();ok=true}}
+    else if(s.ta!=null){if(s.ta==='code'&&P.mode=='code'&&P.code.slice(s.s,s.e).trim()===o){P.code=P.code.slice(0,s.s)+n+P.code.slice(s.e);ok=true}
+      else if(typeof s.ta=='number'&&P.mode=='boxes'&&P.boxes[s.ta]&&P.boxes[s.ta].v.slice(s.s,s.e).trim()===o){const b=P.boxes[s.ta];b.v=b.v.slice(0,s.s)+n+b.v.slice(s.e);ok=true}}}
+  if(!ok)ok=replaceFirst(o,n);if(ok){touch();SEL=null}return ok}
+function caretSentence(){const a=document.activeElement;let v=null,p=0;if(a&&a.tagName=='TEXTAREA'&&(a.id=='codeed'||a.dataset.bv!=null)){v=a.value;p=a.selectionStart}
+  else{const s=getSelection();if(s.rangeCount&&$('#ed')&&$('#ed').contains(s.anchorNode)&&s.anchorNode.nodeType==3){v=s.anchorNode.data;p=s.anchorOffset}}
+  if(v==null)return'';let st=p,en=p;while(st>0&&!/[.!?\n]/.test(v[st-1]))st--;while(en<v.length&&!/[.!?\n]/.test(v[en]))en++;if(en<v.length&&/[.!?]/.test(v[en]))en++;return v.slice(st,en).trim()}
+
 /* ---------- routing ---------- */
 function route(){const h=location.hash.slice(1).split('/');
   if(h[0]=='lib'){P=null;renderLib(h[1],h[2]);return}
@@ -1433,7 +1498,7 @@ addEventListener('hashchange',()=>{route();paintAcct();scrollTo(0,0)});
 function trackSel(){const a=document.activeElement,ed=$('#ed');
   if(ed&&a===ed){const s=getSelection();if(s.rangeCount){const r=s.getRangeAt(0);if(ed.contains(r.commonAncestorContainer)){EDR=r.cloneRange();const tx=s.toString();if(tx.trim())SEL={text:tx,range:r.cloneRange()}}}}
   else if(a&&a.tagName=='TEXTAREA'&&(a.id=='codeed'||a.dataset.bv!=null)){const tx=a.value.slice(a.selectionStart,a.selectionEnd);if(tx.trim())SEL={text:tx,ta:a.id=='codeed'?'code':+a.dataset.bv,s:a.selectionStart,e:a.selectionEnd}}}
-document.addEventListener('selectionchange',trackSel);document.addEventListener('mouseup',trackSel);document.addEventListener('keyup',trackSel);
+document.addEventListener('selectionchange',()=>{trackSel();const a=document.activeElement,ed=$('#ed');if(a&&(a===ed||a.id=='codeed'||(a.dataset&&a.dataset.bv!=null))){const c=caretSentence();if(c)LASTSENT=c}});document.addEventListener('mouseup',trackSel);document.addEventListener('keyup',trackSel);
 document.addEventListener('mousedown',e=>{if(e.target.closest('.tb button'))e.preventDefault()});
 
 /* ---------- actions ---------- */
@@ -1475,6 +1540,16 @@ sym:b=>{const t=SYMS[SYMCAT][+b.dataset.i];if(b.dataset.t=='code'){const w=$('#s
 eqsym:()=>{const w=$('#sympalwrap-eq');if(!w)return;w.hidden=!w.hidden;if(!w.hidden)w.innerHTML=symPalette('eq')},
 dimg:()=>{const f=$('#imgpick');f.dataset.t='docs';f.value='';f.click()},
 dbox:()=>{restoreSel();const s=getSelection();let h='boxed text';if(s.rangeCount&&!s.isCollapsed){const d=document.createElement('div');d.appendChild(s.getRangeAt(0).cloneContents());h=d.innerHTML}document.execCommand('insertHTML',false,`<span style="border:1px solid currentColor;padding:1px 5px">${h}</span>&nbsp;`);syncEd()},
+sugg:()=>{DR={kind:'sugg',ign:new Set(),rq:(SEL&&SEL.text)||LASTSENT||''};renderWrite()},
+sgfix:b=>{const x=DR.items[+b.dataset.i];if(!x)return;const ok=replaceFirst(x.ex,x.fix);if(!ok){DR.ign.add(x.type+'|'+x.ex);toast('That text already changed')}renderWrite()},
+sgign:b=>{const x=DR.items[+b.dataset.i];if(x)DR.ign.add(x.type+'|'+x.ex);renderDrawer()},
+sgall:()=>{let n=0;DR.items.forEach(x=>{if(x.fix!=null&&replaceFirst(x.ex,x.fix))n++});toast(`Applied ${n} change${n==1?'':'s'}`);renderWrite()},
+rqgrab:()=>{const t=(SEL&&SEL.text)||LASTSENT;if(!t){toast('Click inside a sentence in your paper first');return}DR.rq=t.trim();DR.rsel=SEL;renderDrawer()},
+rqgo:async()=>{const t=$('#rqtext').value.trim();if(wcount(t)<3){toast('Pick a full sentence first');return}DR.rq=t;DR.busy=true;DR.err='';DR.ropts=null;renderDrawer();
+  try{const j=await ai(`Rewrite this sentence from a student's paper in 3 different improved ways. Fix any grammar, make it clear and polished, keep the meaning, keep any citations, LaTeX commands or math exactly as written, and do not add new facts. Reply with ONLY JSON: {"options":["","",""]}\n\nSentence:\n"""${t.slice(0,1500)}"""`);
+    if(j){DR.ropts=(j.options||[]).map(String).filter(Boolean).slice(0,3);DR.rorig=t}}catch(e){DR.err=aiErr(e)}DR.busy=false;if(DR&&DR.kind=='sugg')renderDrawer()},
+rquse:b=>{const n=DR.ropts[+b.dataset.i];if(doReplace(DR.rorig,n,DR.rsel)){DR.ropts=null;DR.rq='';toast('Sentence updated');renderWrite()}else toast('Couldn’t find that exact sentence. Use Copy instead.')},
+rqcopy:b=>copy(null,DR.ropts[+b.dataset.i]),
 topapers:()=>{$('#papers')?.scrollIntoView({behavior:'smooth'})},
 create:b=>{const p=newPaper(b.dataset.m);S.papers.push(p);save();location.hash=`p/${p.id}/write`},
 delpaper:b=>{if(!confirmBtn(b,'Click again to delete'))return;S.papers=S.papers.filter(x=>x!==P);save();location.hash=''},
@@ -1534,8 +1609,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
   if(!e.target.closest('.menu')){const d=$('#dd');if(d)d.hidden=true}
   if(b&&ACT[b.dataset.act]){e.preventDefault();ACT[b.dataset.act](b,e);return}
   if(e.target.id=='modal')$('#modal').hidden=true});
-document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.hf)setTimeout(refreshPreview,0)});
-document.addEventListener('keydown',e=>{if(e.target.dataset&&e.target.dataset.hf&&e.key=='Enter'){e.preventDefault();e.target.blur();return}if(e.key=='Escape'){$('#modal').hidden=true;const d=$('#dd');if(d)d.hidden=true}});
+document.addEventListener('keyup',e=>{if(e.target&&e.target.id==='codeed'&&e.key!=='Tab')updGhost()});document.addEventListener('mouseup',e=>{if(e.target&&e.target.id==='codeed')setTimeout(updGhost,0)});
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='codeed'){const mi=$('#cmirror');if(mi)mi.scrollTop=e.target.scrollTop}},true);
+document.addEventListener('focusout',e=>{if(e.target&&e.target.id==='codeed'){const mi=$('#cmirror');if(mi)mi.innerHTML='';GH=null}if(e.target.dataset&&e.target.dataset.hf)setTimeout(refreshPreview,0)});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='codeed'){if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(!acceptGhost()){const ta=e.target,st=ta.selectionStart;codeSet(ta.value.slice(0,st)+'  '+ta.value.slice(ta.selectionEnd),st+2)}return}if(e.key==='Escape'&&GH){GHoff=true;updGhost();return}}
+  if(e.target.dataset&&e.target.dataset.hf&&e.key=='Enter'){e.preventDefault();e.target.blur();return}if(e.key=='Escape'){$('#modal').hidden=true;const d=$('#dd');if(d)d.hidden=true}});
 document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
   if(t.id=='a-pw'||t.id=='a-pw2'){if(AUTH&&AUTH.step=='password')pwCheck();return}
   if(t.id=='msin'){MS=t.value;updMS();return}
@@ -1550,10 +1628,11 @@ document.addEventListener('input',e=>{const t=e.target,ds=t.dataset;
   if(ds.h){P.head[ds.h]=t.value;touch();syncFields(t);setCodeField(ds.h,t.value);refreshPreview();return}
   if(ds.hf){const k=ds.hf,v=t.textContent.replace(/\s+/g,' ').trim();if(k=='title')P.title=v;else P.head[k]=v;touch();syncFields();refreshPreview();updWC();return}
   if(t.id=='ed'){syncEd();return}
-  if(t.id=='codeed'){P.code=t.value;parseCodeHead();touch();refreshPreview();updWC();return}
+  if(t.id=='codeed'){P.code=t.value;parseCodeHead();touch();refreshPreview();updWC();GHoff=false;updGhost();return}
   if(ds.bv!=null){P.boxes[+ds.bv].v=t.value;touch();refreshPreview();updWC();const bn=t.closest('.box').querySelector('.bn');if(bn)bn.textContent=wcount(t.value)+' words';return}
   if(ds.bk!=null){P.boxes[+ds.bk].k=t.value;touch();refreshPreview();return}
   if(ds.s&&SFORM){SFORM.d[ds.s]=t.value;updPrev();return}
+  if(t.id=='rqtext'&&DR){DR.rq=t.value;return}
   if(t.id=='imtext'&&DR)DR.text=t.value});
 document.addEventListener('change',e=>{const t=e.target;if(!P)return;
   if(t.id=='imgpick'&&t.files&&t.files[0]){const tgt=t.dataset.t,file=t.files[0];readImage(file).then(data=>{
