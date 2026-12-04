@@ -1407,7 +1407,7 @@ function symPalette(target){return`<div class="sympal" id="sympal-${target}"><di
 function inMath(v,pos){const b=v.slice(0,pos).replace(/(^|[^\\])%.*$/gm,'$1').replace(/\\\$/g,'');if(((b.match(/\$/g)||[]).length)%2)return true;
   if((b.match(/\\\[/g)||[]).length>(b.match(/\\\]/g)||[]).length)return true;if((b.match(/\\\(/g)||[]).length>(b.match(/\\\)/g)||[]).length)return true;
   return(b.match(/\\begin\{(equation|align|gather|multline|eqnarray)\*?\}/g)||[]).length>(b.match(/\\end\{(equation|align|gather|multline|eqnarray)\*?\}/g)||[]).length}
-function codeSet(v,s,e){const ta=$('#codeed');ta.value=v;P.code=v;parseCodeHead();touch();refreshPreview();updWC();ta.focus();ta.selectionStart=s;ta.selectionEnd=e==null?s:e;if(typeof updGhost=='function'){GHoff=false;updGhost()}}
+function codeSet(v,s,e){const ta=$('#codeed');ta.value=v;P.code=v;parseCodeHead();touch();refreshPreview();updWC();ta.focus();ta.selectionStart=s;ta.selectionEnd=e==null?s:e;if(typeof updGhost=='function'&&!GHoff)updGhost()}
 function insCode(txt,mathWrap){const ta=$('#codeed');if(!ta)return;const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;let ins=txt;if(mathWrap&&!inMath(v,s)){ins='$'+txt+'$';if(v[s-1]==='$')ins=' '+ins;if(v[e]==='$')ins+=' '}codeSet(v.slice(0,s)+ins+v.slice(e),s+ins.length)}
 function wrapCode(pre,post,ph){const ta=$('#codeed');if(!ta)return;const s=ta.selectionStart,e=ta.selectionEnd,v=ta.value;const sel=v.slice(s,e)||ph;codeSet(v.slice(0,s)+pre+sel+post+v.slice(e),s+pre.length,s+pre.length+sel.length)}
 function blockCode(txt,caretMark){const ta=$('#codeed');if(!ta)return;const v=ta.value;let s=ta.selectionEnd;if(s>0&&v[s-1]!=='\n'){const nl=v.indexOf('\n',s);s=nl<0?v.length:nl}const pre=s>0&&v[s-1]!=='\n'?'\n\n':(s>1&&v[s-2]!=='\n'?'\n':'');const t=pre+txt.replace('§','')+'\n';const k=txt.indexOf('§');codeSet(v.slice(0,s)+t+v.slice(s),s+pre.length+(k>=0?k:txt.length))}
@@ -1456,7 +1456,7 @@ function updGhost(){const ta=$('#codeed'),mi=$('#cmirror');if(!ta||!mi)return;GH
   if(!GHoff&&document.activeElement===ta&&ta.selectionStart===ta.selectionEnd)GH=ghostFor(ta.value,ta.selectionStart);
   if(!GH){mi.innerHTML='';return}const v=ta.value,p=ta.selectionStart;mi.style.width=(ta.clientWidth+2)+'px';mi.style.height=(ta.clientHeight+2)+'px';
   mi.innerHTML=esc(v.slice(0,p))+'<span class="gh">'+esc(GH.text)+'</span>'+esc(v.slice(p))+'\n ';mi.scrollTop=ta.scrollTop}
-function acceptGhost(){const ta=$('#codeed');if(!ta||!GH)return false;const p=ta.selectionStart,v=ta.value,g=GH;GH=null;codeSet(v.slice(0,p)+g.text+v.slice(p),p+g.caret);setTimeout(updGhost,0);return true}
+function acceptGhost(){const ta=$('#codeed');if(!ta||!GH)return false;const p=ta.selectionStart,v=ta.value,g=GH;GH=null;const nv=v.slice(0,p)+g.text+v.slice(p);let c=p+g.caret;const nl=nv.indexOf('\n',c);c=nl<0?nv.length:nl;GHoff=true;codeSet(nv,c);GHoff=true;const mi=$('#cmirror');if(mi)mi.innerHTML='';return true}
 /* ---------- polish suggestions ---------- */
 const POLISH=[[/\bin order to\b/gi,'to','Shorter and clearer.'],[/\bdue to the fact that\b/gi,'because','Shorter and clearer.'],[/\bat this point in time\b/gi,'now','Shorter and clearer.'],[/\bin the event that\b/gi,'if','Shorter and clearer.'],
 [/\bhas the ability to\b/gi,'can','Shorter and clearer.'],[/\beach and every\b/gi,'each','Shorter and clearer.'],[/\bthe reason why\b/gi,'the reason','“Why” is extra here.'],[/\bit is important to note that\s+/gi,'','Get straight to the point.'],
