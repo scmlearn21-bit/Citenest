@@ -118,6 +118,8 @@ async function authSubmit(id){const A=AUTH;setErr('');
 /* ---------- capabilities ---------- */
 const use=n=>(window.claude&&typeof claude.use==='function')?claude.use(n).catch(()=>null):Promise.resolve(null);
 const sampP=use('sample'),dlP=use('downloads');
+// AI features stay hidden until AI works here. Set AI_SERVER to true after you deploy the "ai" Supabase Edge Function.
+const AI_SERVER=false;let AIOK=AI_SERVER;sampP.then(s=>{if(s&&!AIOK){AIOK=true;if(DR)renderDrawer()}}).catch(()=>{});
 async function saveFile(name,blob){const d=await dlP;
   if(d){try{await d.save({filename:name,data:blob});toast('Saved '+name)}catch(e){toast('Download cancelled')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}catch(e){toast('Downloads are blocked here')}}
@@ -1028,16 +1030,16 @@ function locateText(t){t=String(t||'').trim();if(!t)return false;
     if(P.mode=='code'){codeDeco();const n=ta.value.slice(0,i).split('\n').length;const d=$('#cback').children[n-1];if(d){d.scrollIntoView({block:'center',behavior:'smooth'});d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),1200)}}
     else{const lh=parseFloat(getComputedStyle(ta).lineHeight)||22;const pre=document.createElement('textarea');pre.style.cssText=getComputedStyle(ta).cssText;pre.style.height='0';pre.style.position='absolute';pre.style.visibility='hidden';pre.value=ta.value.slice(0,i);document.body.appendChild(pre);const y=pre.scrollHeight;pre.remove();ta.scrollTop=Math.max(0,y-ta.clientHeight/2);ta.scrollIntoView({block:'center',behavior:'smooth'});ta.classList.add('flashb');setTimeout(()=>ta.classList.remove('flashb'),1200)}
     return true}return false}
-const DRT=[['sugg','Fix & polish'],['improve','Rewrite'],['orig','Originality']];
-function openReview(k){DR={kind:k||'sugg',ign:new Set(),aiItems:[],goals:['grammar','clear'],text:((SEL&&SEL.text)||LASTSENT||'').trim(),sel:SEL,rsel:SEL,out:null,ropts:null}}
+const DRT_ALL=[['sugg','Fix & polish'],['improve','Rewrite'],['orig','Originality']];const DRT_=()=>DRT_ALL.filter(x=>AIOK||x[0]!='improve');
+function openReview(k){if(k=='improve'&&!AIOK)k='sugg';DR={kind:k||'sugg',ign:new Set(),aiItems:[],goals:['grammar','clear'],text:((SEL&&SEL.text)||LASTSENT||'').trim(),sel:SEL,rsel:SEL,out:null,ropts:null}}
 function renderDrawer(){const d=$('#drawer');if(!d||!DR)return;
-  const head=`<div class="drh"><div class="seg" role="tablist" aria-label="Review">${DRT.map(([k,l])=>`<button role="tab" data-act="drpane" data-k="${k}" aria-pressed="${DR.kind==k}" aria-selected="${DR.kind==k}">${esc(l)}</button>`).join('')}</div><button class="x" data-act="dclose" aria-label="Close review" title="Close">×</button></div>`;
+  const head=`<div class="drh"><div class="seg" role="tablist" aria-label="Review">${DRT_().map(([k,l])=>`<button role="tab" data-act="drpane" data-k="${k}" aria-pressed="${DR.kind==k}" aria-selected="${DR.kind==k}">${esc(l)}</button>`).join('')}</div><button class="x" data-act="dclose" aria-label="Close review" title="Close">×</button></div>`;
   if(DR.kind=='sugg'){const ig=x=>!DR.ign.has(x.type+'|'+x.ex);const ai=(DR.aiItems||[]).filter(ig),fx=localCheck().filter(ig),pl=polishCheck().filter(ig);DR.items=[...ai,...fx,...pl];const nfix=ai.length+fx.length;
     d.innerHTML=head+`<p class="mute" style="font-size:13px;margin:12px 0 0">Updates as you type. <b style="color:var(--ink)">${nfix}</b> to fix · <b style="color:var(--ink)">${pl.length}</b> to polish</p>
 ${DR.items.filter(x=>x.fix!=null).length>1?'<button class="ghost sm" data-act="sgall" style="margin-top:8px">Apply all</button>':''}
 ${DR.items.map((x,i)=>`<div class="iss loc" data-act="sgloc" data-i="${i}" tabindex="0" title="Show me where"><b>${esc(x.type)}</b><q>${x.ex.trim()?esc(x.ex.trim()):'(extra spaces)'}</q>${esc(x.msg)}<div class="row" style="margin-top:8px">${x.fix!=null?`<button class="btn sm" data-act="sgfix" data-i="${i}">${x.fix.trim()?'Change to “'+esc(x.fix.trim())+'”':x.ex.trim()?'Remove it':'Fix'}</button>`:''}<button class="chip" data-act="sgign" data-i="${i}">${x.fix!=null?'Ignore':'Got it'}</button></div></div>`).join('')||'<p style="color:var(--ok);font-size:14px;margin:12px 0 0">✓ Nothing to fix or polish right now.</p>'}
-<div class="drsub"><b>Want a closer look?</b><p class="mute" style="font-size:13px;margin:4px 0 8px">AI reads the whole paper for grammar, word choice and awkward sentences the quick check misses.</p>
-<button class="ghost sm" data-act="aicheck" ${DR.busy?'disabled':''}>${DR.busy?'Reading your paper…':'Run a deeper check'}</button>${DR.err?`<p class="err">${esc(DR.err)}</p>`:''}</div>`;return}
+${AIOK?`<div class="drsub"><b>Want a closer look?</b><p class="mute" style="font-size:13px;margin:4px 0 8px">AI reads the whole paper for grammar, word choice and awkward sentences the quick check misses.</p>
+<button class="ghost sm" data-act="aicheck" ${DR.busy?'disabled':''}>${DR.busy?'Reading your paper…':'Run a deeper check'}</button>${DR.err?`<p class="err">${esc(DR.err)}</p>`:''}</div>`:''}`;return}
   if(DR.kind=='orig'){d.innerHTML=head+`<p class="mute" style="font-size:13px;margin:12px 0 10px">Looks for sentences found in published books, quotes missing citations, and signs of AI writing.</p>
 <button class="btn sm" data-act="runorig">${DR.ran?'Check again':'Run check'}</button><div id="origout" style="margin-top:10px">${DR.html||''}</div>`;return}
   d.innerHTML=head+`<p class="mute" style="font-size:13px;margin:12px 0 0">Highlight text or click inside a sentence in your paper, then pull it in here.</p>
@@ -1531,7 +1533,7 @@ function pdfSel(){const b=$('#pdfsave');if(!b)return;const s=getSelection();cons
 /* ---------- tour, legal pages, feedback ---------- */
 const TOUR=[['Shelve your sources','Paste a link, DOI or ISBN and Citenest fills in the citation for you. Search books and articles in the Library.','#7fb6ee'],
  ['Write your way','Pick Docs style, LaTeX or Fill the boxes. It’s one draft, so switch any time. Your heading, spacing and works cited follow MLA, APA or Chicago. Open several papers at once in tabs.','#d9a441'],
- ['Check it and hand it in','Click Review to fix grammar, polish and rewrite sentences, and run an originality check. Then export to Google Docs, Word or PDF.','#a4442f']];
+ ['Check it and hand it in','Click Review to fix spelling and grammar, polish your wording and run an originality check. Then export to Google Docs, Word or PDF.','#a4442f']];
 function tour(i=0){const [t,d,c]=TOUR[i];$('#mbox').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="logo" style="font-size:22px">citenest<i>.</i></span><button class="x" data-act="tourend" aria-label="Close">×</button></div>
 <div style="width:46px;height:46px;border-radius:${i==1?'50%':'8px'};background:${c};margin:18px 0 12px;${i==2?'clip-path:polygon(50% 0,100% 100%,0 100%);border-radius:0':''}"></div><p class="tag" style="margin:0">step ${i+1} of 3</p><h2 style="font-size:26px;margin:4px 0 8px">${t}</h2><p class="mute" style="margin:0">${d}</p>
 <div class="row" style="margin-top:20px;justify-content:space-between"><button class="ghost sm" data-act="tourend">Skip</button><div class="row">${i?`<button class="ghost sm" data-act="tourgo" data-i="${i-1}">Back</button>`:''}<button class="btn sm" data-act="${i<2?'tourgo':'tourend'}" data-i="${i+1}">${i<2?'Next':'Start writing'}</button></div></div>`;$('#modal').hidden=false}
@@ -2418,7 +2420,7 @@ tplpick:b=>{const t=tplById(b.dataset.id);if(TLCTX=='new'){WZ.tpl=t?t.id:null;if
 delpaper:b=>{if(!confirmBtn(b,'Click again to delete'))return;S.papers=S.papers.filter(x=>x!==P);S.tabs=(S.tabs||[]).filter(t=>t!==P.id);save();location.hash=''},
 mode:b=>{const to=b.dataset.m;if(to===P.mode)return;if(P.mode=='docs'){const ed=$('#ed');if(ed)P.docs=ed.innerHTML}markFresh(P);const r=bringUp(P,to);P.mode=to;if(to=='code'){const ok=hsh(P.code)===P.sig.code;syncCodeHead(P);if(ok)P.sig.code=hsh(P.code)}touch();renderWrite();if(r==2)toast('Same draft, now in '+MODEN[to]+'. Your older '+MODEN[to]+' draft is in Versions.');else if(r)toast('Same draft, now in '+MODEN[to])},
 review:()=>{if(DR)DR=null;else openReview('sugg');renderWrite()},
-drpane:b=>{const k=b.dataset.k;if(!DR)openReview(k);DR.kind=k;DR.err='';if(k=='improve'&&!DR.text){DR.text=((SEL&&SEL.text)||LASTSENT||'').trim();DR.sel=DR.rsel=SEL}renderDrawer()},
+drpane:b=>{const k=b.dataset.k=='improve'&&!AIOK?'sugg':b.dataset.k;if(!DR)openReview(k);DR.kind=k;DR.err='';if(k=='improve'&&!DR.text){DR.text=((SEL&&SEL.text)||LASTSENT||'').trim();DR.sel=DR.rsel=SEL}renderDrawer()},
 tabclose:b=>closeTab(b.dataset.id),
 smpkeep:()=>{P.sample=false;save();renderWrite()},
 smpclear:b=>{if(!confirmBtn(b,'Click again to clear'))return;maybeSnap(true);const t=tplById(P.tpl);P.boxes.forEach((x,i)=>{x.v='';if(t&&t.s[i]&&!x.h)x.h=t.s[i][1]});P.docs='';P.md='';if(P.mode=='code'){const c=String(P.code);const a=c.search(/\\begin\s*\{document\}/);if(a>=0)P.code=c.slice(0,a)+'\\begin{document}\n\n\\end{document}\n'}syncInit(P);P.rev++;P.mrev.boxes=P.rev;P.sig.boxes=hsh(modeSrc(P,'boxes'));if(P.mode!='boxes')bringUp(P,P.mode);P.sample=false;touch();renderWrite();toast('Example text cleared. Your old version is in Versions.')},
