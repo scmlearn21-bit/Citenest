@@ -908,10 +908,10 @@ function renderHome(){const ps=S.papers.slice().sort((a,b)=>b.updated-a.updated)
   const card=p=>`<a class="pcard" href="#p/${p.id}/${p.lastTab||'write'}"><div class="spine" style="background:${pcolor(p)}"></div><h3>${esc(pname(p))}</h3><span class="mute" style="font-size:13px">${FMTN[p.fmt]} · ${wcount(plainText(p)).toLocaleString()} words</span><span class="mute" style="font-size:12px;margin-top:auto">${p.sources.length} source${p.sources.length==1?'':'s'} · edited ${ago(p.updated)}</span></a>`;
   const shelf=`<div class="deco"><div class="dshelf" role="group" aria-label="Library">${HBOOKS.map(([c,h,t,u,l])=>`<a class="db" href="${u}" aria-label="${esc(l)}" title="${esc(l)}" style="background:${c};height:${h}px"><i style="color:${ink(c)}">${t}</i></a>`).join('')}<span class="stack" aria-hidden="true"><b style="background:#efe3c8;width:72px"></b><b style="background:#3f5f93;width:64px"></b><b style="background:#d9a441;width:78px"></b></span></div><p class="shcap">pull a book off the shelf to browse the library</p></div>`;
   root.innerHTML=`<div class="home"><header><a class="logo" href="#">citenest<i>.</i></a><span class="acct row"></span></header>
-${has?`<section class="hwel"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="tag">welcome back</p><h1>Your papers</h1></div>${ps.length>6?`<input id="pfind" type="search" placeholder="Search your papers" aria-label="Search your papers" style="max-width:260px">`:''}</div>
-<div class="cards" id="pcards"><a class="pcard newc" href="#new"><span style="font-size:26px;line-height:1">+</span>New paper</a>${ps.map(card).join('')}</div></section>
-<div id="sharedw"></div>
-<section class="hlib"><div><p class="tag">the library</p><h2>Help for every step</h2><p class="mute" style="margin:6px 0 0;max-width:40ch">Find sources, learn how to cite them, pull quotes, check originality and turn it in.</p></div>${shelf}</section>`
+${has?`<section class="hlib top"><div><p class="tag">the library</p><h2>Help for every step</h2><p class="mute" style="margin:6px 0 0;max-width:40ch">Find sources, learn how to cite them, pull quotes, check originality and turn it in.</p></div>${shelf}</section>
+<section class="hwel"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><p class="tag">welcome back</p><h1>Your papers</h1></div>${ps.length>6?`<input id="pfind" type="search" placeholder="Search your papers" aria-label="Search your papers" style="max-width:260px">`:''}</div>
+<div class="cards" id="pcards"><a class="pcard newc" href="#new"><span style="font-size:26px;line-height:1">+</span>New paper</a><button class="pcard newc" data-act="importpick"><span style="font-size:22px;line-height:1">⇪</span>Upload a PDF or Word file</button>${ps.map(card).join('')}</div></section>
+<div id="sharedw"></div>`
 :`<section class="hero2"><div><p class="tag">a quiet place to research</p><h1>Research, write and cite in one place.</h1><p class="lead">Shelve your sources, save the quotes that matter, and write a paper that formats itself in MLA, APA or Chicago.</p><a class="btn" href="#new">Start a paper</a></div>${shelf}</section>
 <div class="feat"><div class="fc"><div class="ic" style="background:#7fb6ee"></div><h3>Shelve your sources</h3><p>Paste a link, DOI or ISBN. The citation is written for you.</p></div>
 <div class="fc"><div class="ic" style="background:#d9a441;border-radius:50%"></div><h3>Write your way</h3><p>Type like Google Docs, write LaTeX, or fill in boxes. It’s one draft, so switch any time.</p></div>
@@ -1002,7 +1002,7 @@ ${DR.items.map((x,i)=>`<div class="iss loc" data-act="sgloc" data-i="${i}" tabin
 <div class="row" style="margin-top:14px"><button class="btn sm" data-act="aiimprove" ${DR.busy?'disabled':''}>${DR.busy=='im'?'Working…':'Rewrite it'}</button><button class="ghost sm" data-act="rqgo" ${DR.busy?'disabled':''}>${DR.busy=='rq'?'Thinking…':'Show 3 options'}</button><span class="credits">${aiLeft()} free left</span></div>
 ${DR.err?`<p class="err">${esc(DR.err)}</p>`:''}
 ${DR.out?`<div class="out">${esc(DR.out.improved)}</div>${(DR.out.changes||[]).length?`<ul style="font-size:13px;color:var(--mute);padding-left:18px;margin:10px 0 0">${DR.out.changes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}<div class="row" style="margin-top:10px"><button class="btn sm" data-act="imreplace">Replace in my paper</button><button class="ghost sm" data-act="imcopy">Copy</button></div>`:''}
-${(DR.ropts||[]).map((o,i)=>`<div class="iss"><div style="font:15px/1.5 'Source Serif 4',serif">${esc(o)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="rquse" data-i="${i}">Use this</button><button class="chip" data-act="rqcopy" data-i="${i}">Copy</button></div></div>`).join('')}`}
+${(DR.ropts||[]).map((o,i)=>`<div class="iss"><div style="font:15px/1.55 var(--fb)">${esc(o)}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="rquse" data-i="${i}">Use this</button><button class="chip" data-act="rqcopy" data-i="${i}">Copy</button></div></div>`).join('')}`}
 
 function renderShelf(){const p=P,sel=p.sources.find(s=>s.id===SHSEL),idx=p.sources.indexOf(sel);
   $('#main').innerHTML=`<p class="tag">your shelf</p><div class="vh"><h1>${p.sources.length?`${p.sources.length} source${p.sources.length>1?'s':''} on your shelf`:'Your shelf is empty'}</h1><p class="mute" style="margin:0">Every link, article and book you use. Click a book to see its citation.</p></div>
@@ -1162,7 +1162,7 @@ ${r.quoteHits.map(q=>`<div class="iss"><b>Saved quote, no quotation marks</b><q>
 ${r.uncited.map(q=>`<div class="iss"><b>Quote without a citation</b><q>“${esc(q)}…”</q>Add an in-text citation right after the closing quotation mark.</div>`).join('')}
 ${!r.matches.length&&!r.quoteHits.length&&!r.uncited.length&&r.checked?'<p style="color:var(--ok);font-size:14px;margin:10px 0 0">✓ No copied passages or missing citations found.</p>':''}
 ${r.err?'<p class="mute" style="font-size:13px">Part of the book search didn’t respond, so some sentences weren’t checked.</p>':''}
-<div class="iss" style="margin-top:14px;border-color:${r.ai.sig>=3?'var(--bad)':r.ai.sig?'var(--mus)':'var(--ok)'}"><b>AI-writing signals</b><p style="font:700 20px 'Source Serif 4',serif;margin:4px 0">${r.ai.level}</p>${r.ai.notes.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">${r.ai.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute" style="font-size:13px">Nothing stood out.</span>'}</div>
+<div class="iss" style="margin-top:14px;border-color:${r.ai.sig>=3?'var(--bad)':r.ai.sig?'var(--mus)':'var(--ok)'}"><b>AI-writing signals</b><p style="font:800 20px var(--fh);margin:4px 0">${r.ai.level}</p>${r.ai.notes.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px">${r.ai.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="mute" style="font-size:13px">Nothing stood out.</span>'}</div>
 <p class="mute" style="font-size:12px;margin:10px 0 0">This compares your sentences with millions of books and your own saved quotes. It doesn’t search websites or other students’ papers. No tool, this one included, can prove whether AI wrote something, so use the signals to fix robotic-sounding writing, not as proof.</p>`}
 function checkWall(){$('#mbox').innerHTML=`<h2 style="font-size:26px">You’ve used your 10 free checks</h2><p class="mute">Spell check, citations, all three writing styles and every export stay free. Citenest Pro adds unlimited originality checks and AI help.</p><p style="font-family:'JetBrains Mono',monospace;font-size:26px;margin:10px 0">$4.99<span class="mute" style="font-size:14px"> / month</span></p><div class="row"><button class="btn" disabled>Coming soon</button><button class="ghost" data-act="closem">Close</button></div>`;$('#modal').hidden=false}
 async function doCheck(text,quotes,out,btn){if(checksLeft()<=0){checkWall();return null}if(wcount(text)<40){toast('Write at least 40 words to check');return null}
@@ -1708,7 +1708,7 @@ let TL={q:'',cat:'all'};
 function tplCard(t){return`<button class="tcard" data-act="tplpick" data-id="${t.id}"><span class="tsk" aria-hidden="true">${t.s.slice(0,5).map(([k],i)=>`<i style="width:${[78,92,64,86,70][i]}%"></i>`).join('')}</span><b>${esc(t.name)}</b><span class="mute">${esc(t.desc)}</span><span class="tmeta">${t.fmt=='none'?'No format':FMTN[t.fmt]} · ${t.s.length} sections</span></button>`}
 function tplGrid(blank){const q=nrm(TL.q),list=TEMPLATES.filter(t=>(TL.cat=='all'||t.cat==TL.cat)&&(!q||nrm(t.name+' '+t.desc+' '+t.s.map(x=>x[0]).join(' ')+' '+TCATS.find(c=>c[0]==t.cat)[1]).includes(q)));
   const by=TL.cat=='all'&&!q?TCATS.map(([c,l])=>`<h3 class="tcat">${l}</h3><div class="tgrid">${list.filter(t=>t.cat==c).map(tplCard).join('')}</div>`).join(''):`<div class="tgrid">${list.map(tplCard).join('')||'<p class="mute">No templates match that. Try another word.</p>'}</div>`;
-  return(blank?`<div class="tgrid" style="margin-top:4px"><button class="tcard tblank" data-act="tplpick" data-id=""><span style="font-size:26px;line-height:1">+</span><b>Blank paper</b><span class="mute">Start from nothing.</span></button></div>`:'')+by}
+  return(blank?`<div class="tgrid" style="margin-top:4px"><button class="tcard tblank" data-act="tplpick" data-id=""><span style="font-size:26px;line-height:1">+</span><b>Blank paper</b><span class="mute">Start from nothing.</span></button><button class="tcard tblank timp" data-act="importpick"><span style="font-size:22px;line-height:1">⇪</span><b>Upload a file</b><span class="mute">Open a PDF or Word doc and edit it here. Or drop it on this page.</span></button></div>`:'')+by}
 function tplLibHTML(blank){return`<div class="tlib"><div class="row tfil"><input id="tlq" type="search" placeholder="Search templates (lab report, DBQ, resume…)" value="${esc(TL.q)}" aria-label="Search templates"><div class="chips" role="group" aria-label="Template type"><button class="chip" data-act="tlcat" data-c="all" aria-pressed="${TL.cat=='all'}">All</button>${TCATS.map(([c,l])=>`<button class="chip" data-act="tlcat" data-c="${c}" aria-pressed="${TL.cat==c}">${l}</button>`).join('')}</div></div><div id="tlgrid">${tplGrid(blank)}</div></div>`}
 let TLCTX='new';
 function tplModal(){TLCTX='change';TL={q:'',cat:'all'};const t=tplById(P.tpl);$('#mbox').classList.add('wide');$('#mbox').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div><h2 style="font-size:26px;margin:0">Change template</h2><p class="mute" style="margin:4px 0 0;font-size:14px">${t?'Now using <b style="color:var(--ink)">'+esc(t.name)+'</b>. ':''}Your writing moves into the new sections. Nothing gets deleted, and your current version is saved in Versions.</p></div><button class="x" data-act="closem" aria-label="Close">×</button></div>${tplLibHTML(false)}`;$('#modal').hidden=false}
@@ -1727,7 +1727,7 @@ const fontWarn=p=>{p=p||P;if(!['mla','apa','chicago'].includes(p.fmt))return'';c
 
 /* ---------- settings + theme ---------- */
 const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
-function applyTheme(){const t=(S.ui&&S.ui.theme)||'dark';const r=t=='system'?(mqDark&&mqDark.matches?'light':'dark'):t;document.documentElement.dataset.theme=r;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=r=='light'?'#f6f1e6':'#141416'}
+function applyTheme(){const t=(S.ui&&S.ui.theme)||'dark';const r=t=='system'?(mqDark&&mqDark.matches?'light':'dark'):t;document.documentElement.dataset.theme=r;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=r=='light'?'#f7f7f8':'#0e1220'}
 if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',()=>{if(S.ui&&S.ui.theme=='system')applyTheme()});
 const sw=(k,on,label,desc)=>`<label class="sset"><span><b>${label}</b>${desc?`<span class="mute">${desc}</span>`:''}</span><input type="checkbox" class="tog" data-ui="${k}" ${on?'checked':''}></label>`;
 const ssel=(k,label,desc,opts,val)=>`<div class="sset"><span><b>${label}</b>${desc?`<span class="mute">${desc}</span>`:''}</span><select data-ui="${k}" aria-label="${esc(label)}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)==String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`;
@@ -1855,6 +1855,66 @@ async function chInsert(){const c=CH,svg=chartSVG(c);let png;try{png=await svgTo
   else{let ta=CHSEL&&CHSEL.ta&&document.body.contains(CHSEL.ta)?CHSEL.ta:null;let i=ta?+ta.dataset.bv:P.boxes.findIndex(b=>/body|result|data|evidence/i.test(b.k));if(i<0)i=Math.max(0,P.boxes.length-1);const b=P.boxes[i];const pos=ta?CHSEL.s:b.v.length;b.v=(b.v.slice(0,pos).replace(/\s*$/,'')+'\n\n![]('+nm+')\n\n'+b.v.slice(pos).replace(/^\s*/,'')).trim();touch();renderEditor()}
   toast('Chart added')}
 
+/* ---------- import a PDF, Word, text or LaTeX file ---------- */
+const IMP_ACCEPT='.docx,.pdf,.txt,.md,.markdown,.tex,.html,.htm';
+function loadMammoth(){if(window.mammoth)return Promise.resolve(window.mammoth);return new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';s.onload=()=>window.mammoth?res(window.mammoth):rej(new Error('Couldn’t load the Word reader'));s.onerror=()=>rej(new Error('Couldn’t load the Word reader. Check your internet and try again.'));document.head.appendChild(s)})}
+const KEEPT=new Set(['P','H1','H2','H3','H4','B','STRONG','I','EM','U','UL','OL','LI','BLOCKQUOTE','IMG','BR','TABLE','THEAD','TBODY','TR','TD','TH','SUP','SUB','A','SPAN','HR']);
+function cleanHTML(html){const d=document.createElement('div');d.innerHTML=html;
+  const walk=el=>{[...el.children].forEach(c=>{const t=c.tagName;if(/^(SCRIPT|STYLE|META|LINK|IFRAME|OBJECT|EMBED|FORM|INPUT|BUTTON|SVG|NOSCRIPT|TITLE|HEAD)$/.test(t)){c.remove();return}walk(c);
+    if(!KEEPT.has(t)){if(/^(DIV|SECTION|ARTICLE|MAIN|HEADER|FOOTER|FIGURE)$/.test(t)&&c.textContent.trim()&&![...c.children].some(x=>/^(P|H\d|UL|OL|TABLE|BLOCKQUOTE|DIV)$/.test(x.tagName))){const p=document.createElement('p');while(c.firstChild)p.appendChild(c.firstChild);c.replaceWith(p)}else c.replaceWith(...c.childNodes);return}
+    const al=(c.getAttribute('style')||'').match(/text-align:\s*center/);const src=c.getAttribute('src'),href=c.getAttribute('href'),cs=c.getAttribute('colspan');[...c.attributes].forEach(a=>c.removeAttribute(a.name));
+    if(t=='IMG'){if(src&&/^(data:image\/|https:)/.test(src)){c.setAttribute('src',src);c.className='dimg'}else c.remove()}if(t=='A'&&href&&/^https?:/.test(href))c.setAttribute('href',href);if(cs)c.setAttribute('colspan',cs);if(al&&/^(P|H\d)$/.test(t))c.setAttribute('style','text-align: center;');
+    if(t=='SPAN')c.replaceWith(...c.childNodes);if(t=='H4'){const h=document.createElement('h3');while(c.firstChild)h.appendChild(c.firstChild);c.replaceWith(h)}})};
+  walk(d);d.querySelectorAll('p,li,h1,h2,h3').forEach(p=>{if(!p.textContent.trim()&&!p.querySelector('img'))p.remove()});return d.innerHTML}
+async function docxToHTML(buf){const m=await loadMammoth();const r=await m.convertToHtml({arrayBuffer:buf},{styleMap:["p[style-name='Title'] => h1:fresh","p[style-name='Subtitle'] => h3:fresh","p[style-name='Heading 1'] => h2:fresh","p[style-name='Heading 2'] => h3:fresh","p[style-name='Quote'] => blockquote:fresh"],convertImage:m.images.imgElement(im=>im.read('base64').then(b=>({src:'data:'+im.contentType+';base64,'+b})))});return cleanHTML(r.value)}
+async function pdfToHTML(buf,onProg){const lib=await loadPdfLib();const doc=await lib.getDocument({data:buf}).promise;const N=Math.min(doc.numPages,150);const L=[];
+  for(let n=1;n<=N;n++){if(onProg)onProg(n,N);const pg=await doc.getPage(n);const vp=pg.getViewport({scale:1});const tc=await pg.getTextContent();let fonts={};try{await pg.getOperatorList();tc.items.forEach(it=>{if(it.fontName&&!(it.fontName in fonts)){let nm='';try{nm=pg.commonObjs.get(it.fontName).name||''}catch(_){}fonts[it.fontName]=nm}})}catch(_){}
+    const its=tc.items.filter(it=>it.str!=null).map(it=>{const tr=it.transform;return{s:it.str,x:tr[4],y:tr[5],h:Math.abs(tr[3])||Math.hypot(tr[2],tr[3])||10,w:it.width||0,b:/bold|black|heavy|semibold/i.test(fonts[it.fontName]||''),i:/italic|oblique/i.test(fonts[it.fontName]||''),eol:it.hasEOL}});
+    its.sort((a,b)=>b.y-a.y||a.x-b.x);let cur=null;
+    its.forEach(it=>{if(!it.s.trim()&&!cur)return;if(cur&&Math.abs(it.y-cur.y)<=Math.max(2,cur.h*.45)){cur.parts.push(it)}else{cur={y:it.y,h:it.h,parts:[it],page:n,pw:vp.width,ph:vp.height};L.push(cur)}});}
+  if(!L.length)throw new Error('This PDF has no text in it (it’s probably a scan), so there’s nothing to edit.');
+  L.forEach(l=>{l.parts.sort((a,b)=>a.x-b.x);let t='',lastEnd=null;l.parts.forEach(p=>{if(lastEnd!=null&&p.x-lastEnd>p.h*.18&&!/\s$/.test(t)&&!/^\s/.test(p.s))t+=' ';let s=esc(p.s);if(p.b&&p.s.trim())s='<b>'+s+'</b>';if(p.i&&p.s.trim())s='<i>'+s+'</i>';t+=s;lastEnd=p.x+p.w});l.html=t.replace(/<\/b><b>|<\/i><i>/g,'').trim();l.text=l.parts.map(p=>p.s).join('').replace(/\s+/g,' ').trim();l.x0=l.parts[0].x;const lp=l.parts[l.parts.length-1];l.x1=lp.x+lp.w;l.h=Math.max(...l.parts.map(p=>p.h));l.bold=l.parts.filter(p=>p.s.trim()).every(p=>p.b)});
+  const keyOf=t=>t.replace(/\d+/g,'#').toLowerCase();const edge=L.filter(l=>l.y>l.ph-60||l.y<55);const cnt={};edge.forEach(l=>{cnt[keyOf(l.text)]=(cnt[keyOf(l.text)]||0)+1});
+  const body=L.filter(l=>l.text&&!(((l.y>l.ph-60)||(l.y<55))&&(/^\d+$/.test(l.text)||/^[\w.'’-]+\s+\d+$/.test(l.text)||(N>2&&cnt[keyOf(l.text)]>=Math.min(3,N-1)))));
+  const sizes=body.flatMap(l=>Array(Math.max(1,Math.min(l.text.length,200))).fill(Math.round(l.h*2)/2)).sort((a,b)=>a-b);const bh=sizes[Math.floor(sizes.length/2)]||11;
+  const xs={};body.filter(l=>Math.abs(l.h-bh)<.6).forEach(l=>{const k=Math.round(l.x0/2)*2;xs[k]=(xs[k]||0)+l.text.length});const left=+Object.entries(xs).sort((a,b)=>b[1]-a[1])[0]?.[0]||72;
+  const rights=body.filter(l=>Math.abs(l.h-bh)<.6).map(l=>l.x1).sort((a,b)=>a-b);const right=rights[Math.floor(rights.length*.9)]||540;
+  const out=[];let para=null,prev=null;
+  const flush=()=>{if(para){out.push(para.tag=='p'?`<p${para.c?' style="text-align: center;"':''}>${para.h}</p>`:`<${para.tag}>${para.h}</${para.tag}>`);para=null}};
+  body.forEach(l=>{const big=l.h>bh*1.18,mid=(l.x0+l.x1)/2,pw=l.pw,center=Math.abs(mid-pw/2)<18&&l.x0>left+25&&(l.x1-l.x0)<(right-left)*.8;
+    const gap=prev&&prev.page==l.page?prev.y-l.y:null,lh=bh*1.25;const indented=l.x0>left+12&&!center;
+    const head=(big||(l.bold&&l.text.length<90&&!/[.,;:]$/.test(l.text)));const tag=big?(l.h>bh*1.6?'h1':'h2'):head?'h3':'p';
+    const prevShort=prev&&prev.x1<right-35;const bigGap=gap!=null&&gap>Math.max(lh*1.55,(prev&&prev.lsp||lh)*1.35);
+    const newPara=!para||tag!='p'||para.tag!='p'||indented||center!=para.c||bigGap||(prev&&prev.x1<right-Math.max(80,(right-left)*.22))||(prevShort&&/[.!?:"”’)]$/.test(prev.text))||(prev&&prev.page!=l.page&&prevShort);
+    if(prev&&gap!=null&&gap>0&&gap<lh*3)l.lsp=gap;else l.lsp=prev&&prev.lsp;
+    if(newPara){flush();para={tag,h:l.html,c:center}}else{const joinHy=/[A-Za-z]-$/.test(para.h)&&/^[a-z]/.test(l.text);para.h=joinHy?para.h.slice(0,-1)+l.html:para.h+' '+l.html}
+    if(tag!='p'){flush()}prev=l});flush();return{html:out.join(''),pages:doc.numPages}}
+function txtToHTML(t){return String(t).replace(/\r/g,'').split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\n/g,' ')}</p>`).join('')}
+function pullHeading(p,html){const d=document.createElement('div');d.innerHTML=html;const ps=[...d.children].filter(x=>x.textContent.trim());const tx=x=>x.textContent.replace(/\s+/g,' ').trim();
+  const dateRe=/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}\b|\b\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{4}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/i;
+  if(ps.length>=5&&ps.slice(0,4).every(x=>tx(x).length<70&&x.tagName=='P')&&dateRe.test(tx(ps[3]))){p.head={name:tx(ps[0]),teacher:tx(ps[1]),course:tx(ps[2]),date:tx(ps[3])};ps.slice(0,4).forEach(x=>x.remove());const t=ps[4];if(t&&tx(t).length<140&&((t.getAttribute('style')||'').includes('center')||/^H[12]$/.test(t.tagName)||!/[.!?]$/.test(tx(t)))){p.title=tx(t);t.remove()}p.fmt='mla';return d.innerHTML}
+  const f=ps[0];if(f&&(/^H1$/.test(f.tagName)||((f.getAttribute('style')||'').includes('center')&&tx(f).length<140))){p.title=tx(f);f.remove()}return d.innerHTML}
+function importPick(){const i=document.createElement('input');i.type='file';i.accept=IMP_ACCEPT;i.onchange=()=>{if(i.files[0])importFile(i.files[0])};i.click()}
+async function importFile(file){const nm=file.name||'file',ext=(nm.match(/\.([a-z0-9]+)$/i)||[])[1]?.toLowerCase()||'';
+  if(ext=='doc')return toast('Old .doc files can’t be read. In Word, choose File → Save As → .docx, then upload that.');
+  if(!['docx','pdf','txt','md','markdown','tex','html','htm'].includes(ext))return toast('Upload a PDF, Word (.docx), text, Markdown, LaTeX or HTML file.');
+  if(file.size>40*1024*1024)return toast('That file is over 40 MB. Try a smaller one.');
+  const box=$('#mbox');box.innerHTML=`<h2 style="font-size:22px;margin:0 0 8px">Opening ${esc(nm)}…</h2><p class="mute" id="impst" style="margin:0">Reading your file. This stays on your device.</p><div class="impbar"><i id="impfill"></i></div>`;$('#modal').hidden=false;
+  try{const p=newPaper('docs');p.name=nm.replace(/\.[a-z0-9]+$/i,'');p.boxes=[];let html='';
+    if(ext=='tex'){p.mode='code';p.code=await file.text();P=p;parseCodeHead();P=null}
+    else if(ext=='docx')html=await docxToHTML(await file.arrayBuffer());
+    else if(ext=='pdf'){const r=await pdfToHTML(await file.arrayBuffer(),(n,N)=>{const s=$('#impst'),f=$('#impfill');if(s)s.textContent=`Reading page ${n} of ${N}…`;if(f)f.style.width=Math.round(n/N*100)+'%'});html=r.html}
+    else if(ext=='md'||ext=='markdown')html=blocksHTML(mdBlocks(await file.text()),p);
+    else if(ext=='html'||ext=='htm')html=cleanHTML(await file.text());
+    else html=txtToHTML(await file.text());
+    if(p.mode=='docs'){if(!html.replace(/<[^>]+>/g,'').trim()&&!/<img/.test(html))throw new Error('Couldn’t find any text in that file.');html=pullHeading(p,html);p.docs=html;p.boxes=[{id:uid(),k:'Body',v:''}]}
+    p.tpl='';syncAll(p);p.rev=1;p.mrev[p.mode]=1;p.sig[p.mode]=hsh(modeSrc(p,p.mode));p.updated=Date.now();S.papers.push(p);save();$('#modal').hidden=true;location.hash=`p/${p.id}/write`;
+    setTimeout(()=>toast(ext=='pdf'?'Imported. PDFs don’t store paragraphs, so check the spacing and headings.':'Imported. It’s all editable now.'),400)}
+  catch(e){console.error(e);box.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="font-size:22px;margin:0">Couldn’t open ${esc(nm)}</h2><button class="x" data-act="closem" aria-label="Close">×</button></div><p class="mute">${esc(e.message||'Something went wrong reading that file.')}</p><button class="btn sm" data-act="importpick">Try another file</button>`}}
+document.addEventListener('dragover',e=>{const h=location.hash.slice(1);if((h===''||h==='new')&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();document.body.classList.add('dropping')}});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dropping')});
+document.addEventListener('drop',e=>{const h=location.hash.slice(1);document.body.classList.remove('dropping');if((h===''||h==='new')&&e.dataTransfer&&e.dataTransfer.files[0]){e.preventDefault();importFile(e.dataTransfer.files[0])}});
+
 /* ---------- routing ---------- */
 function route(){const h=location.hash.slice(1).split('/');
   if(h[0]=='lib'){P=null;renderLib(h[1],h[2]);return}
@@ -1967,6 +2027,7 @@ mode:b=>{const to=b.dataset.m;if(to===P.mode)return;if(P.mode=='docs'){const ed=
 review:()=>{if(DR)DR=null;else openReview('sugg');renderWrite()},
 drpane:b=>{const k=b.dataset.k;if(!DR)openReview(k);DR.kind=k;DR.err='';if(k=='improve'&&!DR.text){DR.text=((SEL&&SEL.text)||LASTSENT||'').trim();DR.sel=DR.rsel=SEL}renderDrawer()},
 tabclose:b=>closeTab(b.dataset.id),
+importpick:()=>importPick(),
 chartnew:()=>chartModal(null),
 chtype:b=>{CH.type=b.dataset.k;paintChart(true)},
 chaddrow:()=>{CH.rows.push(Array(CH.series.length+1).fill(''));$('.chgridwrap').innerHTML=chGridHTML()},
