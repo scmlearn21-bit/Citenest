@@ -1179,3 +1179,15 @@ header:has(.htabs) .acct .hlink{display:none}
 .wthumb em{position:absolute;top:10px;left:10px;font:500 11px var(--fm);background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
 .wdue{position:absolute;top:10px;right:10px;font-size:11px;font-weight:600;background:var(--mus);color:var(--onacc);border-radius:5px;padding:1px 7px}
 .wpt{display:block;font-weight:600;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpm{color:var(--mute);font-size:13px}
+/* homepage: plain background (no graph paper) */
+.nh-grid{background-image:none}
+/* ↑↑↓↓←→←→BA topples the new shelf too */
+.nh-shelf.topple .nh-book{animation:topple 2.4s ease-in-out both;transform-origin:bottom right}
+.nh-shelf.topple .nh-book:nth-child(2){animation-delay:.08s}.nh-shelf.topple .nh-book:nth-child(3){animation-delay:.16s}.nh-shelf.topple .nh-book:nth-child(4){animation-delay:.24s}.nh-shelf.topple .nh-book:nth-child(5){animation-delay:.32s}.nh-shelf.topple .nh-book:nth-child(6){animation-delay:.4s}.nh-shelf.topple .nh-book:nth-child(7){animation-delay:.48s}.nh-shelf.topple .nh-book:nth-child(8){animation-delay:.56s}.nh-shelf.topple .nh-book:nth-child(9){animation-delay:.64s}.nh-shelf.topple .nh-book:nth-child(10){animation-delay:.72s}
+@media(prefers-reduced-motion:reduce){.nh-shelf.topple .nh-book{animation:none}}
+/* one page look everywhere: LaTeX preview follows the paper's font, spacing, indent and paragraph gap */
+.page.pnative{font-family:var(--txff,KaTeX_Main,'Latin Modern Roman','CMU Serif','Computer Modern Serif',Cambria,Georgia,serif);line-height:var(--txlh,1.2)}
+.page.pnative .tx p{text-indent:var(--txind,1.5em);margin-bottom:var(--txpsk,0)}
+.page.pnative .tx p.ni{text-indent:0}
+/* "No format" papers in Docs/Markdown/boxes use the same side margins as the LaTeX version */
+.page.fnone{padding-left:min(var(--pmx,96px),20%);padding-right:min(var(--pmx,96px),20%)}
