@@ -38,7 +38,8 @@ const texTemplate=p=>codeHead(p)+'\n\n\\begin{document}\n\n\n\n\\end{document}\n
 const pname=p=>String((p&&(p.name||p.title))||'').trim()||'Untitled paper';
 const indOf=()=>P&&P.indent!=null?P.indent:0.5;
 let LASTSENT='';let P=null,TAB='write',DR=null,SHSEL=null,SFORM=null,EDR=null,SEL=null;
-const touch=()=>{if(P&&typeof LIVE!='undefined'&&LIVE&&LIVE.pid===P.id&&!LIVE.applying)try{lvPush()}catch(e){console.warn(e)}if(P){P.updated=Date.now();if(typeof maybeSnap=='function')maybeSnap();if(P.shareId&&typeof schedShareSync=='function')schedShareSync()}save();if(DR&&DR.kind=='sugg'&&typeof schedSugg=='function')schedSugg()};
+document.addEventListener('beforeinput',e=>{try{if(P&&e.target&&e.target.closest&&e.target.closest('#ed,#codeed,#mded,[data-bv],[data-bk]'))noteEd(meWho())}catch(_){}},true);
+const touch=()=>{if(P&&typeof LIVE!='undefined'&&LIVE&&LIVE.pid===P.id&&!LIVE.applying)try{lvPush()}catch(e){console.warn(e)}if(P){P.updated=Date.now();if(!(typeof LIVE!='undefined'&&LIVE&&LIVE.applying))try{noteEd(meWho())}catch(_){}if(typeof maybeSnap=='function')maybeSnap();if(P.shareId&&typeof schedShareSync=='function')schedShareSync()}save();if(DR&&DR.kind=='sugg'&&typeof schedSugg=='function')schedSugg()};
 
 /* ---------- accounts (Supabase) ----------
    To turn on real emails: paste your Supabase Project URL and anon public key below.
@@ -1464,9 +1465,11 @@ async function lookupSource(q){q=String(q||'').trim();let m;if(!q)throw new Erro
     catch(e){const g=guessFromUrl(u);g._partial=true;return g}}
   const j=await getJSON('https://api.crossref.org/works?rows=1&select=title,author,container-title,issued,volume,issue,page,DOI,type,publisher&query.bibliographic='+encodeURIComponent(q));const x=(j.message.items||[])[0];if(!x)throw new Error('Nothing found. Try the link or DOI instead.');return crossToSrc(x)}
 /* ---------- version history ---------- */
-const snapOf=p=>({t:Date.now(),mode:p.mode,title:p.title,head:{...p.head},docs:p.docs,code:p.code,boxes:p.boxes.map(b=>({...b}))});
-const snapKey=p=>p.mode+'|'+p.title+'|'+(p.mode=='docs'?p.docs:p.mode=='code'?p.code:p.boxes.map(b=>b.k+':'+b.v).join('\u0001'));
-function maybeSnap(force){if(!P)return;const h=P.history=P.history||[];const last=h[0];if(!force&&last&&Date.now()-last.t<3*60*1000)return;const k=snapKey(P);if(last&&last.key===k)return;if(!plainText().trim()&&!force)return;const s=snapOf(P);s.key=k;h.unshift(s);
+const snapOf=p=>({t:Date.now(),mode:p.mode,title:p.title,head:{...p.head},docs:p.docs,code:p.code,md:p.md||'',boxes:p.boxes.map(b=>({...b}))});
+const EDS={};const meWho=()=>{if(typeof LIVE!='undefined'&&LIVE&&LIVE.me)return{uid:LIVE.me.uid,name:LIVE.me.name,color:LIVE.me.color};const id=(USER&&USER.id)||'me';return{uid:id,name:myName(),color:colorFor(id)}};
+function noteEd(w){if(!P||!w||!w.uid)return;const m=EDS[P.id]=EDS[P.id]||{};if(m[w.uid]){m[w.uid]=w;return}const last=(P.history||[])[0];if(Object.keys(m).length&&(!last||Date.now()-last.t>60000)){maybeSnap(true);EDS[P.id]={}}EDS[P.id][w.uid]={uid:w.uid,name:w.name,color:w.color}}
+const snapKey=p=>p.mode+'|'+p.title+'|'+(p.mode=='docs'?p.docs:p.mode=='code'?p.code:p.mode=='md'?p.md:p.boxes.map(b=>b.k+':'+b.v).join('\u0001'));
+function maybeSnap(force){if(!P)return;const h=P.history=P.history||[];const last=h[0];if(!force&&last&&Date.now()-last.t<3*60*1000)return;const k=snapKey(P);if(last&&last.key===k)return;if(!plainText().trim()&&!force)return;const s=snapOf(P);s.key=k;const eds=Object.values(EDS[P.id]||{});s.by=eds.length?eds:[meWho()];EDS[P.id]={};h.unshift(s);
   while(h.length>30||(h.length>3&&JSON.stringify(h).length>1500000)){let k=h.length-1;while(k>0&&h[k].name)k--;if(k<=0)k=h.length-1;h.splice(k,1)}}
 /* ---------- edit history viewer ---------- */
 let HV={i:-1,cmp:'prev',show:true,pid:null};
@@ -1486,21 +1489,55 @@ function textDiff(oldT,newT){const a=paras(oldT),b=paras(newT),ops=lcsOps(a,b,(x
   return{html:out.join(''),add,del}}
 const vWhen=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function vDay(t){const d=new Date(t),n=new Date();const k=x=>x.toDateString();if(k(d)==k(n))return'Today';const y=new Date(n);y.setDate(n.getDate()-1);if(k(d)==k(y))return'Yesterday';return d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric',...(d.getFullYear()!=n.getFullYear()?{year:'numeric'}:{})})}
+/* rendered version + rich diff */
+function verPaper(p,i){const v=i<0?p:{...p,...p.history[i],history:[],mrev:{...(p.mrev||{})},sig:{...(p.sig||{})},rev:p.rev};const was=P;P=v;try{const nat=isNative(),kd=nat?texKind(texClass(P.code).cls):'';try{loadFont(fontOf()[0])}catch(_){}
+  return{html:paperInner(),style:`--ind:${indOf()}in;--pf:${fontOf()[2]};--ps:${fsizeOf()}pt;--pl:${lhOf()}`,cls:(P.fmt=='none'&&!nat?' fnone':'')+(nat?' pnative':'')+(kd=='slides'||kd=='poster'?' k-'+kd:'')}}catch(e){console.warn(e);return{html:paras(verText(p,i)).map(x=>`<p>${esc(x)}</p>`).join(''),style:'',cls:''}}finally{P=was}}
+const HVATOM='table,figure,hr,img,pre,.katex-display,.eqn,.rawtex>pre';
+const HVBLK='p,h1,h2,h3,h4,h5,h6,li,div,blockquote,table,figure,pre,hr,ul,ol,section,article,header,footer,dl,dt,dd,.katex-display,.eqn.d,img';
+function hvKey(el){const c=el.cloneNode(true);c.querySelectorAll('.katex').forEach(k=>{const a=k.querySelector('annotation');k.replaceWith(document.createTextNode(' $'+(a?a.textContent:k.textContent)+'$ '))});return(el.tagName+'|'+c.textContent.replace(/\s+/g,' ').trim()+(el.tagName=='IMG'?el.getAttribute('src'):''))}
+function hvUnits(root){const out=[];const isBlk=n=>n.nodeType==1&&(n.matches(HVATOM)||n.matches(HVBLK)||!!n.querySelector(HVBLK));
+  const walk=el=>{const kids=[...el.childNodes];const mixed=kids.some(isBlk)&&kids.some(n=>!isBlk(n)&&(n.nodeType==3?n.nodeValue.trim():n.nodeType==1&&n.textContent.trim()));
+    let run=[];const flush=()=>{if(run.length&&run.some(n=>n.textContent.trim()||(n.querySelector&&n.querySelector('img')))){if(mixed){const w=document.createElement('span');w.className='hvrun';run[0].before(w);run.forEach(n=>w.appendChild(n));out.push(w)}}run=[]};
+    kids.forEach(c=>{if(c.nodeType==1&&c.matches(HVATOM)){flush();out.push(c);return}if(isBlk(c)){flush();if(c.querySelector(HVBLK))walk(c);else if(c.textContent.trim()||c.querySelector('img'))out.push(c);return}
+      if(mixed){if(c.nodeType==3||c.nodeType==1)run.push(c);return}if(c.nodeType==1&&(c.textContent.trim()||c.querySelector('img')))out.push(c)});flush()};walk(root);return out}
+function hvToks(el){const T=[];const go=(n,o,cl)=>{[...n.childNodes].forEach(c=>{if(c.nodeType==3){c.nodeValue.split(/(\s+)/).filter(Boolean).forEach(w=>T.push({k:w,h:o+esc(w)+cl,ws:!/\S/.test(w)}))}else if(c.nodeType==1){if(c.matches('.katex,.katex-display,.eqn,img,br,svg,sup.fn,.cite')){T.push({k:c.tagName=='BR'?'\n':hvKey(c),h:o+c.outerHTML+cl,ws:c.tagName=='BR'})}else{const sh=c.cloneNode(false).outerHTML;const op=sh.replace(/<\/[\w-]+>$/,'');const cs=`</${c.tagName.toLowerCase()}>`;go(c,o+op,cs+cl)}}})};go(el,'','');return T}
+function hvInline(oldEl,newEl){const A=hvToks(oldEl),B=hvToks(newEl);let add=0,del=0,h='';
+  lcsOps(A,B,(x,y)=>x.k===y.k).forEach(o=>{if(o[0]=='='){h+=o[2].h}else if(o[0]=='+'){const t=o[1];h+=t.ws?t.h:`<ins>${t.h}</ins>`;if(!t.ws)add++}else{const t=o[1];if(!t.ws){h+=`<del>${t.h}</del>`;del++}}});
+  newEl.innerHTML=h.replace(/<\/ins>(\s*)<ins>/g,'$1').replace(/<\/del>(\s*)<del>/g,'$1');newEl.classList.add('hv-chg');return{add,del}}
+function hvDiff(oldHTML,newHTML){const O=document.createElement('div'),N=document.createElement('div');O.innerHTML=oldHTML;N.innerHTML=newHTML;
+  const ou=hvUnits(O),nu=hvUnits(N),ok=ou.map(hvKey),nk=nu.map(hvKey);const idx=a=>a.map((k,i)=>({k,i}));
+  const ops=lcsOps(idx(ok),idx(nk),(x,y)=>x.k===y.k);let add=0,del=0,anchor=null,k=0;
+  const wc=el=>wcount(el.textContent);
+  const putRem=el=>{const c=el.cloneNode(true);c.classList.add('hv-rem');c.querySelectorAll('.katex-mathml').forEach(m=>m.remove());if(anchor)anchor.after(c);else if(nu[0])nu[0].before(c);else N.appendChild(c);anchor=c;del+=wc(el)};
+  while(k<ops.length){if(ops[k][0]=='='){anchor=nu[ops[k][2].i];k++;continue}
+    const D=[],I=[];while(k<ops.length&&ops[k][0]!='='){(ops[k][0]=='-'?D:I).push(ops[k][1].i);k++}
+    const ws=x=>new Set(x.toLowerCase().split(/\s+/).filter(Boolean)),sim=(a,b)=>{const A=ws(a),B=ws(b);if(!A.size&&!B.size)return 1;let c=0;A.forEach(w=>{if(B.has(w))c++});return c/Math.max(1,A.size+B.size-c)};
+    const putAdd=ne=>{ne.classList.add('hv-add');add+=wc(ne);anchor=ne};let j=0;
+    D.forEach(di=>{const od=ou[di];let best=-1,bs=.3;if(!od.matches(HVATOM))for(let q=j;q<I.length;q++){const ne=nu[I[q]];if(ne.matches(HVATOM)||ne.tagName!=od.tagName)continue;const v=sim(ok[di],nk[I[q]]);if(v>bs){bs=v;best=q}}
+      if(best<0){putRem(od);return}while(j<best)putAdd(nu[I[j++]]);const ne=nu[I[j++]];const r=hvInline(od,ne);add+=r.add;del+=r.del;anchor=ne});
+    while(j<I.length)putAdd(nu[I[j++]])}
+  return{html:N.innerHTML,add,del}}
+const vFull=t=>{const d=new Date(t),n=new Date();return d.toLocaleString([],{month:'long',day:'numeric',...(d.getFullYear()!=n.getFullYear()?{year:'numeric'}:{}),hour:'numeric',minute:'2-digit'})};
+function vWho(list,big){const me=meWho().uid;list=list&&list.length?list:[meWho()];return`<span class="vwho${big?' big':''}">${list.map(w=>`<span class="vwn"><i style="background:${esc(w.color||'#888')}"></i>${esc(w.name||'Someone')}${w.uid===me?' <small>(you)</small>':''}</span>`).join('')}</span>`}
 function renderHistory(){const p=P,h=p.history||[];if(HV.pid!==p.id)HV={i:-1,cmp:'prev',show:true,pid:p.id};if(HV.i<0)HV.naming=false;if(HV.i>=h.length)HV.i=-1;
-  const sum=i=>{const older=i+1<h.length?verText(p,i+1):'';const d=textDiff(older,verText(p,i));return d};
-  let lastDay='',items=`<button class="vi${HV.i<0?' on':''}" data-act="hvsel" data-i="-1"><b>Current draft</b><span>${MODEN[p.mode]} · ${wcount(plainText(p)).toLocaleString()} words</span></button>`;
+  const sum=i=>textDiff(i+1<h.length?verText(p,i+1):'',verText(p,i));
+  const pend=h[0]&&h[0].key===snapKey(p)?[]:Object.values(EDS[p.id]||{});
+  let lastDay='',items=`<button class="vi${HV.i<0?' on':''}" data-act="hvsel" data-i="-1"><b>Current version</b><span class="vmeta">${wcount(plainText(p)).toLocaleString()} words · ${MODEN[p.mode]}</span>${pend.length?vWho(pend):''}</button>`;
   h.forEach((s,i)=>{const day=vDay(s.t);if(day!==lastDay){items+=`<p class="vday">${day}</p>`;lastDay=day}const d=sum(i);
-    items+=`<button class="vi${HV.i===i?' on':''}" data-act="hvsel" data-i="${i}"><b>${s.name?esc(s.name):vWhen(s.t)}</b><span>${s.name?vWhen(s.t)+' · ':''}${i==h.length-1?'first saved version':`${d.add?`<em class="va">+${d.add}</em> `:''}${d.del?`<em class="vd">−${d.del}</em> `:''}${!d.add&&!d.del?'no text changes':'words'}`}</span></button>`});
-  const i=HV.i,cur=verText(p,i),baseIdx=HV.cmp=='current'?-1:i+1,base=HV.cmp=='current'?plainText(p):(baseIdx<h.length?verText(p,baseIdx):''),s=i<0?null:h[i];
-  const d=HV.show&&!(HV.cmp=='current'&&i<0)?(HV.cmp=='current'?textDiff(cur,base):textDiff(base,cur)):null;
-  const title=i<0?'Current draft':(s.name||new Date(s.t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}));
-  const body=d?d.html:paras(cur).map(x=>`<p>${esc(x)}</p>`).join('');
-  $('#main').innerHTML=`<p class="tag">every draft, saved</p><div class="vh"><h1>Version history</h1><p class="mute" style="margin:0">A snapshot saves every few minutes while you write. Click one to see exactly what changed.</p></div>
+    items+=`<button class="vi${HV.i===i?' on':''}" data-act="hvsel" data-i="${i}">${s.name?`<b class="vname">${esc(s.name)}</b>`:''}<b>${vFull(s.t)}</b><span class="vmeta">${i==h.length-1?'First version':`${d.add?`<em class="va">+${d.add}</em> `:''}${d.del?`<em class="vd">−${d.del}</em> `:''}${!d.add&&!d.del?'No text changes':'words'}`}</span>${vWho(s.by)}</button>`});
+  const i=HV.i,s=i<0?null:h[i],baseIdx=HV.cmp=='current'?-1:i+1;
+  const V=verPaper(p,i);let body=V.html,d=null,ac='var(--mus)';
+  if(HV.show&&!(HV.cmp=='current'&&i<0)){
+    if(HV.cmp=='current'){d=hvDiff(V.html,verPaper(p,-1).html);const W=verPaper(p,-1);body=d.html;V.style=W.style;V.cls=W.cls}
+    else{d=hvDiff(baseIdx<h.length?verPaper(p,baseIdx).html:'',V.html);body=d.html;const by=i<0?pend:(s.by||[]);if(by.length===1&&by[0].color)ac=by[0].color}}
+  const title=i<0?'Current version':(s.name||vFull(s.t));
+  const who=i<0?(pend.length?pend:null):s.by;
+  $('#main').innerHTML=`<p class="tag">every draft, saved</p><div class="vh"><h1>Version history</h1><p class="mute" style="margin:0">A version saves every few minutes, and whenever someone else starts editing. Click one to see what changed and who changed it.</p></div>
 <div class="hv"><aside class="hvl"><button class="ghost sm" data-act="snapnow" style="width:100%;margin-bottom:8px">Save a version now</button>${items}${h.length?'':'<p class="mute" style="font-size:13px;margin:10px 4px">No older versions yet. They show up as you write.</p>'}</aside>
-<section class="hvr"><div class="hvbar"><div><h2>${esc(title)}</h2><span class="mute" style="font-size:13px">${i<0?MODEN[p.mode]:MODEN[s.mode]+' · '+ago(s.t)} · ${wcount(cur).toLocaleString()} words${d&&(d.add||d.del)?` · <em class="va">+${d.add}</em> <em class="vd">−${d.del}</em>`:''}</span></div>
+<section class="hvr"><div class="hvbar"><div><h2>${esc(title)}</h2><span class="mute" style="font-size:13px">${s&&s.name?vFull(s.t)+' · ':''}${i<0?MODEN[p.mode]:MODEN[s.mode]+' · '+ago(s.t)} · ${wcount(verText(p,i)).toLocaleString()} words${d&&(d.add||d.del)?` · <em class="va">+${d.add}</em> <em class="vd">−${d.del}</em>`:''}</span>${who&&who.length?`<div class="vby">Edited by ${vWho(who,true)}</div>`:''}</div>
 ${HV.naming&&s?`<form class="row" data-act="hvnsave" onsubmit="return false"><input id="hvn" value="${esc(s.name||'')}" placeholder="Like “Draft 1” or “Before peer edit”" maxlength="60" style="width:260px"><button class="btn sm" data-act="hvnsave">Save name</button><button type="button" class="ghost sm" data-act="hvncancel">Cancel</button></form>`:`<div class="row">${i>=0?`<button class="btn sm" data-act="snaprestore" data-i="${i}">Restore this version</button><button class="ghost sm" data-act="hvname">${s.name?'Rename':'Name this version'}</button>`:''}<button class="ghost sm" data-act="hvcopy">Copy text</button></div>`}</div>
-<div class="hvopts"><label class="row" style="gap:7px;margin:0;font-weight:600;color:var(--ink)"><input type="checkbox" id="hvshow" ${HV.show?'checked':''} style="width:auto"> Show changes</label>${HV.show?`<select id="hvcmp" aria-label="Compare with" style="width:auto;padding:5px 8px;font-size:13px"><option value="prev" ${HV.cmp=='prev'?'selected':''}>compared with the version before</option>${i>=0?`<option value="current" ${HV.cmp=='current'?'selected':''}>compared with your current draft</option>`:''}</select>${d?`<span class="mute" style="font-size:12.5px"><ins>added</ins> <del>removed</del></span>`:''}`:''}</div>
-<article class="hvdoc">${body||'<p class="mute">This version is empty.</p>'}</article></section></div>`}
+<div class="hvopts"><label class="row" style="gap:7px;margin:0;font-weight:600;color:var(--ink)"><input type="checkbox" id="hvshow" ${HV.show?'checked':''} style="width:auto"> Show changes</label>${HV.show?`<select id="hvcmp" aria-label="Compare with" style="width:auto;padding:5px 8px;font-size:13px"><option value="prev" ${HV.cmp=='prev'?'selected':''}>compared with the version before</option>${i>=0?`<option value="current" ${HV.cmp=='current'?'selected':''}>compared with the current version</option>`:''}</select>${d?`<span class="mute hvleg" style="--ac:${ac}"><ins>added</ins> <del>removed</del></span>`:''}`:''}</div>
+<div class="hvscroll"><div class="page hvpage${V.cls}" style="${V.style};--ac:${ac}">${body||'<p class="mute">This version is empty.</p>'}</div></div></section></div>`}
 /* ---------- sharing ---------- */
 const shareUrl=id=>location.origin+location.pathname+'#view/'+id;
 const noSetup=m=>/relation|schema|does not exist|column/i.test(m||'');
@@ -2510,7 +2547,7 @@ function lvTransport(sid,onMsg,onPresence){const test=/[?&]collabtest=/.test(loc
   return{send:(k,d)=>ch.send({type:'broadcast',event:k,payload:d}),track:d=>ready.then(()=>ch.track(d)),close:()=>{try{ch.untrack();sb.removeChannel(ch)}catch(_){}},ready}}
 /* chunked update sending (Realtime messages have a size cap) */
 function lvSendUpdate(u){if(!LIVE)return;const s=b64e(u);const CH=60000;if(s.length<=CH){LIVE.t.send('y',{u:s,from:LIVE.uid});return}const id=uid();const n=Math.ceil(s.length/CH);for(let i=0;i<n;i++)LIVE.t.send('y',{id,i,n,c:s.slice(i*CH,(i+1)*CH),from:LIVE.uid})}
-function lvOnY(d){if(!LIVE||d.from===LIVE.uid)return;let s=d.u;if(d.id){const b=LIVE.parts[d.id]=LIVE.parts[d.id]||[];b[d.i]=d.c;if(b.filter(Boolean).length<d.n)return;s=b.join('');delete LIVE.parts[d.id]}try{Y.applyUpdate(LIVE.doc,b64d(s),'remote')}catch(e){console.warn('live update failed',e)}}
+function lvOnY(d){if(!LIVE||d.from===LIVE.uid)return;try{const pr=LIVE.peers[d.from];if(P&&P.id===LIVE.pid)noteEd(pr?{uid:pr.uid,name:pr.name,color:pr.color}:{uid:d.from,name:'Someone',color:colorFor(d.from)})}catch(_){}let s=d.u;if(d.id){const b=LIVE.parts[d.id]=LIVE.parts[d.id]||[];b[d.i]=d.c;if(b.filter(Boolean).length<d.n)return;s=b.join('');delete LIVE.parts[d.id]}try{Y.applyUpdate(LIVE.doc,b64d(s),'remote')}catch(e){console.warn('live update failed',e)}}
 /* Y <-> paper */
 function lvSeed(p){const d=LIVE.doc,m=d.getMap('meta');d.transact(()=>{d.getText('docs').insert(0,p.docs||'');d.getText('code').insert(0,p.code||'');d.getText('md').insert(0,p.md||'');
   p.boxes.forEach(b=>{d.getText('b:'+b.id).insert(0,b.v||'')});m.set('boxes',JSON.stringify(p.boxes.map(b=>({id:b.id,k:b.k,h:b.h||''}))));
