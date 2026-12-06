@@ -192,7 +192,7 @@ const FMT={mla,apa,chicago:chi,harvard:harv,ieee,ama,acs};
 function plainCite(c){const a=pa(c.authors).map(FL).join(', ');return[a&&esc(a),c.title&&(c.type=='book'?I(c.title):esc(c.title)),c.container&&I(c.container),c.publisher&&esc(c.publisher),c.year&&esc(c.year),c.url&&esc(c.url)].filter(Boolean).join('. ').replace(/\.\./g,'.')+'.'}
 FMT.none=plainCite;
 const texKind=cls=>cls=='beamer'?'slides':/poster/.test(cls)?'poster':cls=='letter'?'letter':cls=='moderncv'?'cv':cls=='exam'?'exam':(cls=='report'||cls=='book')?'book':'article';
-window.__kx=()=>{if(P&&TAB=='write'){refreshPreview();const r=document.getElementById('mathst');if(r)r.textContent='Math ready'}if(document.getElementById('msout'))updMS()};
+window.__kx=()=>{if(P&&TAB=='write'){if(P.mode=='docs'){const ed=$('#ed');if(ed&&healEqs(ed))syncEd()}refreshPreview();const r=document.getElementById('mathst');if(r)r.textContent='Math ready'}if(document.getElementById('msout'))updMS()};
 const SYM=[['\\frac{a}{b}','a/b'],['x^{2}','x²'],['x_{i}','xᵢ'],['\\sqrt{x}','√x'],['\\sum_{i=1}^{n}','Σ'],['\\int_{a}^{b}','∫'],['\\lim_{x \\to 0}','lim'],['\\infty','∞'],['\\pi','π'],['\\theta','θ'],['\\alpha','α'],['\\Delta','Δ'],['\\pm','±'],['\\neq','≠'],['\\leq','≤'],['\\geq','≥'],['\\approx','≈'],['\\cdot','·'],['\\times','×'],['\\rightarrow','→'],['\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}','matrix'],['\\vec{v}','vector'],['\\ce{H2O}','H₂O']];
 let MS='x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}';
 function libMath(){$('#lib').innerHTML=libHead('the math corner','Math snippets','Type LaTeX math, see it right away, then copy it into notes, Markdown, Notion, Discord, Overleaf or anywhere that shows math.')+
@@ -271,7 +271,7 @@ function txLen(w){w=String(w||'').trim();let m;if((m=w.match(/^([\d.]*)\s*\\(tex
 const fdateLong=s=>{const x=acc(s);return x&&x.m?`${MF[x.m-1]} ${x.d}, ${x.y}`:s};
 const unp=h=>{const m=String(h).trim().match(/^<p(?: class="[^"]*")?>([\s\S]*)<\/p>$/);return m&&!/<p[ >]/.test(m[1])?m[1]:h};
 const prefixFirst=(h,pre)=>/^\s*<p[^>]*>/.test(h)?h.replace(/^(\s*<p[^>]*>)/,'$1'+pre):pre+h;
-const kx=(t,d,macros)=>{if(window.katex){try{return katex.renderToString(t,{displayMode:!!d,throwOnError:false,strict:'ignore',macros:macros||{}})}catch(e){}}return d?`<div class="tx-rawm">${esc(t)}</div>`:`<code>${esc(t)}</code>`};
+const kx=(t,d,macros)=>{if(window.katex){try{return katex.renderToString(t,{displayMode:!!d,throwOnError:false,strict:'ignore',macros:macros||{}})}catch(e){}}return d?`<span class="tx-rawm">${esc(t)}</span>`:`<code>${esc(t)}</code>`};
 const MATHENV='equation\\*?|align\\*?|gather\\*?|multline\\*?|eqnarray\\*?|alignat\\*?|flalign\\*?|displaymath|math';
 function mathPass(s,C){
   s=s.replace(new RegExp('\\\\begin\\{('+MATHENV+')\\}(\\{[^}]*\\})?([\\s\\S]*?)\\\\end\\{\\1\\}','g'),(m,env,x,body)=>{const body0=body;
@@ -897,7 +897,7 @@ async function doExport(k){const h=styledPaper(),n=fname();
 
 /* ---------- text + checks ---------- */
 const wcount=s=>(String(s||'').match(/[A-Za-z0-9’'-]+/g)||[]).length;
-function plainText(p=P){if(p.mode=='docs'){const d=document.createElement('div');d.innerHTML=sugClean(String(p.docs||'')).replace(/<\/(p|div|h\d|li|blockquote)>/g,'$&\n');return d.textContent}
+function plainText(p=P){if(p.mode=='docs'){const d=document.createElement('div');d.innerHTML=sugClean(String(p.docs||'')).replace(/<\/(p|div|h\d|li|blockquote)>/g,'$&\n');d.querySelectorAll('.eqn,.katex,.katex-display,.tx-rawm').forEach(e=>e.replaceWith(' '));return d.textContent}
   if(p.mode=='code')return texPlain(p.code);if(p.mode=='md')return[p.title,mdPlain(p.md)].join('\n\n');return[p.title,...p.boxes.map(b=>b.v)].join('\n\n')}
 const SP={teh:'the',recieve:'receive',recieved:'received',seperate:'separate',seperately:'separately',definately:'definitely',occured:'occurred',untill:'until',wich:'which',thier:'their',alot:'a lot',becuase:'because',beleive:'believe',arguement:'argument',enviroment:'environment',goverment:'government',existance:'existence',independant:'independent',occurence:'occurrence',refered:'referred',sucess:'success',succesful:'successful',sucessful:'successful',tommorow:'tomorrow',truely:'truly',wierd:'weird',acheive:'achieve',adress:'address',begining:'beginning',calender:'calendar',comming:'coming',concious:'conscious',dissapear:'disappear',embarass:'embarrass',finaly:'finally',foriegn:'foreign',freind:'friend',happend:'happened',immediatly:'immediately',knowlege:'knowledge',neccessary:'necessary',necesary:'necessary',noticable:'noticeable',occassion:'occasion',posession:'possession',publically:'publicly',reccomend:'recommend',recomend:'recommend',relevent:'relevant',resistence:'resistance',responsability:'responsibility',similiar:'similar',wether:'whether',writting:'writing',dont:"don't",doesnt:"doesn't",didnt:"didn't",isnt:"isn't",wasnt:"wasn't",arent:"aren't",cant:"can't",couldnt:"couldn't",shouldnt:"shouldn't",wouldnt:"wouldn't",ive:"I've",thats:"that's",theyre:"they're",experiance:'experience',buisness:'business',basicly:'basically',accross:'across',agressive:'aggressive',apparantly:'apparently',completly:'completely',diffrent:'different',especialy:'especially',excercise:'exercise',familar:'familiar',intresting:'interesting',interupt:'interrupt',libary:'library',lenght:'length',maintainance:'maintenance',millenium:'millennium',oppurtunity:'opportunity',paralell:'parallel',particulary:'particularly',persue:'pursue',probaly:'probably',realy:'really',scedule:'schedule',sentance:'sentence',significent:'significant',speach:'speech',strenght:'strength',suprise:'surprise',temperture:'temperature',therefor:'therefore',togehter:'together',usualy:'usually',goverments:'governments',enviromental:'environmental',reasearch:'research',reserch:'research',analisys:'analysis',anaylsis:'analysis',conclution:'conclusion',hypothosis:'hypothesis',evidense:'evidence',techology:'technology',technolgy:'technology'};
 const SKIPDOT=['al','e.g','g','i.e','e','etc','vs','p','pp','vol','no','ed','eds','dr','mr','mrs','ms','st','jr','sr','u.s','s'];
@@ -1413,7 +1413,7 @@ function eqInline(v){const ed=$('#ed'),s=getSelection();let r=s.rangeCount?s.get
 function eqClose(){const b=$('#eqbar');if(b)b.hidden=true;$$('#ed .eqn.editing').forEach(x=>x.classList.remove('editing'));EQEDIT=null;const mf=$('#eqmf');try{if(mf)mf.value=''}catch(_){}const i=$('#eqin');if(i)i.value='';const pv=$('#eqprev');if(pv)pv.innerHTML='';try{window.mathVirtualKeyboard&&mathVirtualKeyboard.hide()}catch(_){}}
 document.addEventListener('click',e=>{const sp=e.target.closest&&e.target.closest('#ed .eqn');if(!sp||!P||P.mode!=='docs')return;e.preventDefault();trackSel&&trackSel();eqOpen(sp)});
 document.addEventListener('keydown',e=>{if(e.target&&(e.target.id==='eqmf'||e.target.id==='eqin')){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ACT.eqins()}else if(e.key==='Escape'){e.preventDefault();eqClose()}}},true);
-function syncEd(){const ed=$('#ed');if(!ed)return;P.docs=ed.innerHTML;touch();updWC();schedPaginate();clearTimeout(syncEd.ct);syncEd.ct=setTimeout(cmtPaint,250)}
+function syncEd(){const ed=$('#ed');if(!ed)return;P.docs=edHTML(ed);touch();updWC();schedPaginate();clearTimeout(syncEd.ct);syncEd.ct=setTimeout(cmtPaint,250)}
 function restoreSel(){const ed=$('#ed');if(!ed)return;ed.focus();if(EDR){const s=getSelection();s.removeAllRanges();s.addRange(EDR)}}
 
 function locateText(t){t=String(t||'').trim();if(!t)return false;
@@ -2203,7 +2203,8 @@ function freshFrom(p){syncInit(p);markFresh(p);return MODES.find(k=>p.mrev[k]===
 function bringUp(p,m){syncInit(p);if((p.mrev[m]||0)>=p.rev)return 0;const from=MODES.find(k=>p.mrev[k]===p.rev);if(!from||from===m)return 0;
   let kept=0;if(modeHas(p,m)&&hsh(modeSrc(p,m))!==p.sig[m]){const was=p.mode;p.mode=m;maybeSnap(true);p.mode=was;kept=1}
   convertInto(p,from,m);p.mrev[m]=p.rev;p.sig[m]=hsh(modeSrc(p,m));return kept?2:1}
-function syncCodeHead(p){TEXK.forEach(([c,k])=>{const v=k=='title'?p.title:p.head[k];const re=new RegExp('\\\\'+c+'\\{([^{}]*)\\}');const m=p.code.match(re);if(!m)return;if(!v&&(!m[1].trim()||/^\[.*\]$/.test(m[1].trim())||/\\today/.test(m[1])))return;const val=v;p.code=p.code.replace(re,()=>'\\'+c+'{'+String(val||phOf(k,p.fmt)).replace(/[{}]/g,'')+'}')})}
+function syncCodeHead(p){{const tm=String(p.code||'').match(/\\title\s*(?:\[[^\]]*\])?\s*\{/);if(tm){const at=tm.index+tm[0].length-1,a=rArg(p.code,at);if(a){const cur=texInlMd(a[0]).replace(/[*_]{1,2}|\$/g,'').replace(/\\[a-zA-Z]+\*?/g,'').replace(/[{}]/g,'').replace(/\s+/g,' ').trim();const v=String(p.title||'').trim();if(v&&v!==cur&&!/^\[.*\]$/.test(v)){const wrap=a[0].match(/^\s*\\(textbf|textit|emph|textsc)\s*\{[\s\S]*\}\s*$/);const inner=v.replace(/[{}]/g,'');p.code=p.code.slice(0,at)+'{'+(wrap?'\\'+wrap[1]+'{'+inner+'}':inner)+'}'+p.code.slice(a[1])}}}}
+  TEXK.filter(([c,k])=>k!='title').forEach(([c,k])=>{const v=k=='title'?p.title:p.head[k];const re=new RegExp('\\\\'+c+'\\{([^{}]*)\\}');const m=p.code.match(re);if(!m)return;if(!v&&(!m[1].trim()||/^\[.*\]$/.test(m[1].trim())||/\\today/.test(m[1])))return;const val=v;p.code=p.code.replace(re,()=>'\\'+c+'{'+String(val||phOf(k,p.fmt)).replace(/[{}]/g,'')+'}')})}
 const isSpecialTex=c=>TXSPECIAL.includes(texClass(c).cls);
 function toBlocks(p,m){if(m=='md')return mdDocBlocks(p.md);if(m=='docs')return htmlBlocks(p.docs,p);if(m=='code')return isSpecialTex(p.code)?htmlBlocks(texRender(p.code,p.fmt).html,p):texBlocks(codeBody(p.code),p);return boxBlocks(p.boxes)}
 function convertInto(p,from,to){const bl=toBlocks(p,from);
@@ -2374,7 +2375,7 @@ function blocksTex(bl,p){const o=[],sc=p.texNum?'section':'section*',ssc=p.texNu
     else if(b.t=='hr')o.push('\\newpage');
     else if(b.t=='raw')o.push(b.tex)});
   return o.map((x,i)=>(i?(glue[i]?'\n':'\n\n'):'')+x).join('')}
-function refreshDocCites(){const ed=$('#ed');if(!ed||!P)return;let ch=false;ed.querySelectorAll('.cite[data-c]').forEach(s=>{const c=P.sources[+s.dataset.c-1];const t=c?inText(c,s.dataset.pg||''):'[no source '+s.dataset.c+']';if(s.textContent!==t){s.textContent=t;ch=true}});if(ch){P.docs=ed.innerHTML;save()}}
+function refreshDocCites(){const ed=$('#ed');if(!ed||!P)return;let ch=false;ed.querySelectorAll('.cite[data-c]').forEach(s=>{const c=P.sources[+s.dataset.c-1];const t=c?inText(c,s.dataset.pg||''):'[no source '+s.dataset.c+']';if(s.textContent!==t){s.textContent=t;ch=true}});if(ch){P.docs=edHTML(ed);save()}}
 
 /* ---------- Markdown writing style ---------- */
 function mdDocBlocks(t){const L=String(t||'').replace(/\r/g,'').split('\n'),out=[];let buf=[];const fl=()=>{if(buf.length){out.push(...mdBlocks(buf.join('\n')));buf=[]}};
@@ -2623,7 +2624,7 @@ function applyTheme(){const t=(S.ui&&S.ui.theme)||'dark';const r=t=='system'?(mq
 if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',()=>{if(S.ui&&S.ui.theme=='system')applyTheme()});
 const sw=(k,on,label,desc)=>`<label class="sset"><span><b>${label}</b>${desc?`<span class="mute">${desc}</span>`:''}</span><input type="checkbox" class="tog" data-ui="${k}" ${on?'checked':''}></label>`;
 const ssel=(k,label,desc,opts,val)=>`<div class="sset"><span><b>${label}</b>${desc?`<span class="mute">${desc}</span>`:''}</span><select data-ui="${k}" aria-label="${esc(label)}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)==String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`;
-function applyPrefs(){applyTheme();const u=UI();document.documentElement.style.setProperty('--cfs',(u.cfs||13.5)+'px');$$('#ed,[data-bv]').forEach(x=>x.spellcheck=u.spell!==false);if($('.app'))applyLayout();if($('#codeed')){const w=$('.cedwrap');if(w)w.classList.toggle('nolnum',!lnOn());runLint(true)}}
+function applyPrefs(){applyTheme();const u=UI();document.documentElement.style.setProperty('--cfs',(u.cfs||13.5)+'px');spellAll();if($('.app'))applyLayout();if($('#codeed')){const w=$('.cedwrap');if(w)w.classList.toggle('nolnum',!lnOn());runLint(true)}}
 function renderSettings(){const u=UI(),th=u.theme||'dark';
   root.innerHTML=`<div class="home setpage"><header><a class="logo" href="#" aria-label="Citenest home">${LOGO}</a><span class="acct row"></span></header><a class="back" href="#">← All papers</a>
 <h1 style="font-size:clamp(28px,4vw,38px);margin:10px 0 4px">Settings</h1><p class="mute" style="margin:0 0 10px">Changes save right away.</p>
@@ -2673,10 +2674,20 @@ function paginate(page){if(!page)return;const fl0=page.querySelector(':scope > .
   const want=P.fmt=='none'?'':P.fmt=='mla'?lastNameOf()+' ':'';page.querySelectorAll(':scope > .pgn').forEach(x=>x.remove());
   if(P.fmt!='none')for(let k=1;k<n;k++){const s=document.createElement('span');s.className='pgn';s.setAttribute('aria-hidden','true');s.contentEditable='false';s.style.top=(k*(PGH+PGG)+48)+'px';s.textContent=want+(k+1);page.appendChild(s)}
   const lab=page.closest('.prev,.canvas');if(lab){let c=lab.parentElement.querySelector('.pgcount');if(!c){const db=lab.parentElement.querySelector('.docbar .zoomc');if(db){c=document.createElement('span');c.className='pgcount';db.after(c)}}if(c)c.textContent=n+' page'+(n>1?'s':'')}}
+/* Docs page breaks are floats. A line of display math can't wrap, so when it lands on a page gap the browser can shove it
+   off the right edge instead of moving it down. After layout we push any such equation below the gap; the push is
+   display-only and is stripped before the HTML is saved. */
+function edHTML(ed){if(!ed)return'';if(!ed.querySelector('[data-pgpush]'))return ed.innerHTML;const c=ed.cloneNode(true);c.querySelectorAll('[data-pgpush]').forEach(e=>{e.style.paddingTop='';e.removeAttribute('data-pgpush');if(!e.getAttribute('style'))e.removeAttribute('style')});return c.innerHTML}
+function pgPush(page){if(!page||!page.classList.contains('paged'))return false;page.querySelectorAll('[data-pgpush]').forEach(e=>{e.style.paddingTop='';e.removeAttribute('data-pgpush');if(!e.getAttribute('style'))e.removeAttribute('style')});
+  const gaps=[...page.querySelectorAll(':scope > .pgf > .pb')];if(!gaps.length)return false;let pushed=false;
+  const pr=page.getBoundingClientRect(),cs=getComputedStyle(page),cr=pr.right-parseFloat(cs.paddingRight);
+  page.querySelectorAll('.katex-display').forEach(d=>{if(d.closest('.pgf'))return;const r=d.getBoundingClientRect();if(!r.height)return;const b0=d.querySelector('.katex-html > .base');const shoved=b0&&b0.getBoundingClientRect().left>cr-4;
+    for(const g of gaps){const q=g.getBoundingClientRect();if((r.top<q.bottom+2&&r.bottom>q.top+1)||(shoved&&q.bottom>r.top)){let pad=Math.ceil(q.bottom-r.top)+6;d.setAttribute('data-pgpush','1');for(let k=0;k<3;k++){d.style.paddingTop=pad+'px';const t=d.getBoundingClientRect().top+pad;if(t>=q.bottom+4)break;pad+=Math.ceil(q.bottom+4-t)}pushed=true;break}}});
+  return pushed}
 function fitEqs(root){if(!root)return;root.querySelectorAll('.eqn.d .katex-display,.tx-dmw .katex-display,.tx .katex-display').forEach(el=>{el.style.fontSize='';const cw=el.clientWidth;if(!cw)return;
   const tag=el.querySelector('.tag');let need=el.scrollWidth;if(tag){const tw=tag.offsetWidth;let eq=0;el.querySelectorAll('.katex-html > .base').forEach(b=>eq+=b.offsetWidth);need=Math.max(need,eq+2*tw+16)}
   if(need>cw+1)el.style.fontSize=Math.max(.5,(cw-2)/need).toFixed(3)+'em'})}
-let PGT=0;function schedPaginate(){cancelAnimationFrame(PGT);PGT=requestAnimationFrame(()=>{$$('#ed,#pv').forEach(fitEqs);$$('.canvas .page,#pv').forEach(paginate);if(typeof fitPrev=='function')fitPrev()})}
+let PGT=0;function schedPaginate(){cancelAnimationFrame(PGT);PGT=requestAnimationFrame(()=>{$$('#ed,#pv').forEach(fitEqs);$$('.canvas .page,#pv').forEach(pg=>{paginate(pg);if(pgPush(pg))paginate(pg)});if(typeof fitPrev=='function')fitPrev()})}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',schedPaginate);
 
 /* ---------- chart & graph maker (sheets-style studio) ---------- */
@@ -3324,7 +3335,7 @@ function lvApplyRemote(events){if(!LIVE||!P||P.id!==LIVE.pid)return;setTimeout((
     lvToPaper(P);save();
     if(P.mode!==modeBefore){renderWrite();toast('Switched to '+MODEN[P.mode]+' with everyone');return}
     if(TAB!=='write'){return}
-    if(P.mode=='docs'){const ed=$('#ed');if(ed&&ed.innerHTML!==P.docs){const oldT=ed.textContent;ed.innerHTML=P.docs||'<p><br></p>';const dd=strDiff(oldT,ed.textContent),mp=k=>k<=dd.at?k:Math.max(dd.at,k+dd.ins.length-dd.del);if(docCaret)edCaretSet({a:mp(docCaret.a),f:mp(docCaret.f)});Object.values(LIVE.carets).forEach(c=>{if(c&&c.m=='docs'){c.a=mp(c.a);c.f=mp(c.f)}});LIVE.lastDocs=ed.innerHTML;schedPaginate();updWC()}refreshPreview()}
+    if(P.mode=='docs'){const ed=$('#ed');if(ed&&edHTML(ed)!==P.docs){const oldT=ed.textContent;ed.innerHTML=P.docs||'<p><br></p>';const dd=strDiff(oldT,ed.textContent),mp=k=>k<=dd.at?k:Math.max(dd.at,k+dd.ins.length-dd.del);if(docCaret)edCaretSet({a:mp(docCaret.a),f:mp(docCaret.f)});Object.values(LIVE.carets).forEach(c=>{if(c&&c.m=='docs'){c.a=mp(c.a);c.f=mp(c.f)}});LIVE.lastDocs=edHTML(ed);schedPaginate();updWC()}refreshPreview()}
     else if(P.mode=='code'){const t=$('#codeed');if(t&&t.value!==P.code){t.value=P.code;if(caretFix&&caretFix.ta===t)t.setSelectionRange(caretFix.s,caretFix.e);parseCodeHead();refreshPreview();updWC();codeDeco();runLint()}}
     else if(P.mode=='md'){const t=$('#mded');if(t&&t.value!==P.md){t.value=P.md;if(caretFix&&caretFix.ta===t)t.setSelectionRange(caretFix.s,caretFix.e);refreshPreview();updWC();mdDeco()}}
     else{const tas=$$('[data-bv]');const ids=tas.map(x=>(P.boxes[+x.dataset.bv]||{}).id);const sameShape=tas.length===P.boxes.length;
@@ -3467,7 +3478,7 @@ function route(){const h=location.hash.slice(1).split('/');document.title='Citen
   if(!h[0]&&typeof USER!='undefined'&&USER){location.replace('#work');return}
   if(h[0]=='work'){P=null;if(!homeCard){renderHome()}WMENU=WMOVE=null;WEDIT=null;renderWork();return}
   if(h[0]!=='new')WZ=null;
-  if(h[0]=='p'){const p=S.papers.find(x=>x.id===h[1]);if(p){if(P!==p){DR=null;SHSEL=null;SFORM=null;SEL=null}P=p;TAB=['write','shelf','quotes','reader','cited','history','export'].includes(h[2])?h[2]:'write';if(TAB!='shelf')SFORM=null;openTab(p.id);if(p.lastTab!==TAB){p.lastTab=TAB;save()}renderApp();if(p.collab||(p.shareId&&(USER||/[?&]collabtest=/.test(location.search))))lvStart(p);else if(LIVE)lvStop();return}}
+  if(h[0]=='p'){const p=S.papers.find(x=>x.id===h[1]);if(p){if(p.docs&&window.katex){const fx=healDocsHTML(p.docs);if(fx!==p.docs){p.docs=fx;save()}}if(P!==p){DR=null;SHSEL=null;SFORM=null;SEL=null}P=p;if(!String(P.title||'').trim()&&/\\title\s*[\[{]/.test(String(P.code||''))){const keep={...P.head};try{parseCodeHead()}catch(_){}P.head=keep;if(P.title)save()}TAB=['write','shelf','quotes','reader','cited','history','export'].includes(h[2])?h[2]:'write';if(TAB!='shelf')SFORM=null;openTab(p.id);if(p.lastTab!==TAB){p.lastTab=TAB;save()}renderApp();if(p.collab||(p.shareId&&(USER||/[?&]collabtest=/.test(location.search))))lvStart(p);else if(LIVE)lvStop();return}}
   P=null;if(h[0]=='new')renderNew();else if(h[0]&&!['papers','p'].includes(h[0]))render404();else renderHome()}
 function render404(){document.title='Not found · Citenest';root.innerHTML=`<div class="home nf"><header><a class="logo" href="#" aria-label="Citenest home">${LOGO}</a><span class="acct row"></span></header><div class="nfcard"><div class="nfstamp">NOT FOUND</div><p class="nfnum">404</p><h1>${V('This page doesn’t exist. Like you, cuz you’ve never touched grass lol.','We couldn’t find that page.')}</h1><p class="mute">The link might be old, or there’s a typo in it.</p><a class="hbtn pri" href="#">Take me home</a></div>${footHTML()}</div>`;paintAcct()}
 addEventListener('hashchange',()=>{route();paintAcct();scrollTo(0,0)});
@@ -3518,6 +3529,25 @@ addEventListener('hashchange',()=>setTimeout(()=>{if(!P||TAB!=='write'||!P.due||
 const bxKey=(b,i)=>(P?P.id:'')+':'+(b&&String(b.k||'').trim().toLowerCase()||i);
 function bxH(b,i){const h=((S.ui||{}).bxh||{})[bxKey(b,i)];return h>0?` style="height:${Math.round(h)}px"`:''}
 document.addEventListener('pointerup',()=>{if(!P||P.mode!=='boxes')return;let ch=false;$$('textarea[data-bv]').forEach(t=>{const h=parseFloat(t.style.height);if(!(h>0))return;const i=+t.dataset.bv,b=P.boxes[i];if(!b)return;S.ui=S.ui||{};S.ui.bxh=S.ui.bxh||{};const k=bxKey(b,i);if(S.ui.bxh[k]!==h){S.ui.bxh[k]=h;ch=true}});if(ch)save()});
+/* ---------- repair equations saved while the math library was still loading ----------
+   Older versions put a block <div> inside the equation's <span>; the browser split the paragraph, leaving an empty
+   equation, a loose raw-LaTeX box and an empty <p>. That box later showed up as a small equation off the side of the page
+   (and doubled the Docs word count). This finds those leftovers, removes them and renders the equations properly. */
+const eqNorm=t=>String(t||'').replace(/\s+/g,'');
+function healEqs(root){if(!root)return false;let ch=false;root.querySelectorAll('[data-pgpush]').forEach(e=>{e.style.paddingTop='';e.removeAttribute('data-pgpush');if(!e.getAttribute('style'))e.removeAttribute('style');ch=true});
+  root.querySelectorAll('.tx-rawm').forEach(r=>{if(r.closest('.eqn'))return;const prev=r.previousElementSibling;const eq=prev&&prev.querySelector&&prev.querySelector('.eqn[data-tex]');
+    if(eq&&(!eq.querySelector('.katex')||eqNorm(eq.getAttribute('data-tex'))===eqNorm(r.textContent))){const nx=r.nextElementSibling;r.remove();if(nx&&nx.tagName=='P'&&nx.innerHTML==='')nx.remove();ch=true}});
+  if(window.katex){let n=0;root.querySelectorAll('.eqn[data-tex]').forEach(e=>{const d=e.classList.contains('d');let html=null;
+      if(d){const b={tex:e.getAttribute('data-tex')||''};if(e.dataset.env){b.env=e.dataset.env;b.star=!!e.dataset.star;b.lab=e.dataset.lab||''}const r=eqShow(b,n);n=r.n;html=r.html}
+      if(e.querySelector('.katex')&&!e.querySelector('.tx-rawm'))return;e.innerHTML=html!=null?html:kx(e.getAttribute('data-tex')||'',d);ch=true})}
+  if(window.katex)root.querySelectorAll('.rawtex[data-tex]').forEach(r=>{if(!r.querySelector('.tx-rawm'))return;r.innerHTML=texSnip(r.getAttribute('data-tex')||'',P);ch=true});
+  return ch}
+function healDocsHTML(html){if(!html||!/tx-rawm|class="eqn|rawtex|data-pgpush/.test(html))return html;const d=document.createElement('div');d.innerHTML=html;return healEqs(d)?d.innerHTML:html}
+/* spellcheck everywhere you type: papers, LaTeX, Markdown, boxes, header fields, notes, comments, table cells and text boxes.
+   Follows the Spellcheck switch in Settings. Email, password, number and URL-only fields are left alone. */
+const SPELLSEL='textarea,input:not([type]),input[type=text],input[type=search],[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]';
+function spellAll(root){let on=true;try{on=UI().spell!==false}catch(_){}(root||document).querySelectorAll(SPELLSEL).forEach(x=>{if(x.closest('[contenteditable="false"]')&&!x.matches('[contenteditable="true"],[contenteditable=""]'))return;if(x.spellcheck!==on)x.spellcheck=on;if(x.getAttribute('spellcheck')!==String(on))x.setAttribute('spellcheck',String(on))})}
+(()=>{let t=0;const mo=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>spellAll(),120)});const go=()=>{mo.observe(document.body,{childList:true,subtree:true});spellAll()};if(document.body)go();else addEventListener('DOMContentLoaded',go)})();
 const KONAMI=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let KI=0;
 document.addEventListener('keydown',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key;KI=k===KONAMI[KI]?KI+1:(k===KONAMI[0]?1:0);if(KI===KONAMI.length){KI=0;const sh=$('#nhshelf')||$('.dshelf');if(sh){sh.classList.remove('topple');void sh.offsetWidth;sh.classList.add('topple');setTimeout(()=>sh.classList.remove('topple'),2600)}else toast('↑↑↓↓←→←→BA. Try it on the home page 👀')}});
 // tap the bookmark in the logo 5 times
@@ -3806,13 +3836,13 @@ tlkind:b=>{TL.kind=b.dataset.k;const lib=$('.tlib');if(lib)lib.outerHTML=tplLibH
 dsnpick:b=>{const d=dsnById(b.dataset.id);if(!d)return;
   if(TLCTX=='new'){const p=newPaper('docs');p.mode='docs';p.fmt='none';p.tpl='';p.title='';p.name=d.name;p.font=d.font||'arial';p.docs=dsnHTML(d);p.design=d.id;p.rev++;p.mrev.docs=p.rev;S.papers.push(p);WZ=null;save();location.hash=`p/${p.id}/write`;return}
   if(!b.dataset.sure){$$('.dcard').forEach(x=>{delete x.dataset.sure;const m=x.querySelector('.mute');const dd=dsnById(x.dataset.id);if(m&&dd)m.textContent=dd.theme});b.dataset.sure=1;b.querySelector('.mute').textContent='Click again: this replaces your page (the old one stays in History)';return}
-  maybeSnap(true);if(P.mode=='docs'){const ed=$('#ed');if(ed)P.docs=ed.innerHTML}P.mode='docs';P.fmt='none';P.docs=dsnHTML(d);P.design=d.id;P.font=d.font||P.font;P.rev++;P.mrev.docs=P.rev;touch();$('#modal').hidden=true;$('#mbox').classList.remove('wide');renderApp();toast('Using the '+d.name+' design')},
+  maybeSnap(true);if(P.mode=='docs'){const ed=$('#ed');if(ed)P.docs=edHTML(ed)}P.mode='docs';P.fmt='none';P.docs=dsnHTML(d);P.design=d.id;P.font=d.font||P.font;P.rev++;P.mrev.docs=P.rev;touch();$('#modal').hidden=true;$('#mbox').classList.remove('wide');renderApp();toast('Using the '+d.name+' design')},
 tlcat:b=>{TL.cat=b.dataset.c;$$('[data-act=tlcat]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.c==TL.cat)));$('#tlgrid').innerHTML=tplGrid(TLCTX=='new')},
 tplchange:()=>tplModal(),
 tplpick:b=>{const t=tplById(b.dataset.id);if(TLCTX=='new'){WZ.tpl=t?t.id:null;WZ.sample=false;if(t){WZ.fmt=t.fmt;if(!WZ.name)WZ.name=''}WZ.step=2;renderNew();scrollTo(0,0);return}
   if(!t)return;const had=applyTemplate(P,t,{sample:true});$('#modal').hidden=true;$('#mbox').classList.remove('wide');renderApp();toast(had?`Switched to ${t.name}. Your writing moved into the new sections. The old layout is in Versions.`:`Using ${t.name}`)},
 delpaper:b=>{if(!confirmBtn(b,'Click again to delete'))return;trashPaper(P);toast('Moved to Recently deleted');location.hash=''},
-mode:b=>{const to=b.dataset.m;if(to===P.mode)return;if(P.mode=='docs'){const ed=$('#ed');if(ed)P.docs=ed.innerHTML}if(P.mode=='code')applyTexLook(P);markFresh(P);const r=bringUp(P,to);P.mode=to;if(to=='code'){const ok=hsh(P.code)===P.sig.code;syncCodeHead(P);writeTexLook(P);if(ok)P.sig.code=hsh(P.code)}touch();renderApp();if(r==2)toast('Same draft, now in '+MODEN[to]+'. Your older '+MODEN[to]+' draft is in Versions.');else if(r)toast('Same draft, now in '+MODEN[to])},
+mode:b=>{const to=b.dataset.m;if(to===P.mode)return;if(P.mode=='docs'){const ed=$('#ed');if(ed)P.docs=edHTML(ed)}if(P.mode=='code'){try{parseCodeHead()}catch(_){}applyTexLook(P)}markFresh(P);const r=bringUp(P,to);P.mode=to;if(to=='docs'&&P.docs)P.docs=healDocsHTML(P.docs);if(to=='code'){const ok=hsh(P.code)===P.sig.code;syncCodeHead(P);writeTexLook(P);if(ok)P.sig.code=hsh(P.code)}touch();renderApp();if(r==2)toast('Same draft, now in '+MODEN[to]+'. Your older '+MODEN[to]+' draft is in Versions.');else if(r)toast('Same draft, now in '+MODEN[to])},
 review:()=>{if(DR)DR=null;else openReview('sugg');renderWrite()},
 drpane:b=>{const k=b.dataset.k=='improve'&&!AIOK?'sugg':b.dataset.k;if(!DR)openReview(k);DR.kind=k;DR.err='';if(k=='improve'&&!DR.text){DR.text=((SEL&&SEL.text)||LASTSENT||'').trim();DR.sel=DR.rsel=SEL}renderDrawer()},
 tabclose:b=>closeTab(b.dataset.id),
