@@ -4,7 +4,7 @@ A place to write your research papers and essays without juggling five different
 
 I made Citenest because writing a paper in school usually means one tab for the doc, one for the citation generator, one for Desmos, one for Overleaf if you're doing LaTeX, and a group chat full of "wait which version is the right one." This puts all of that in one spot. It's free, there are no limits, and you don't need an account unless you want to share or sync.
 
-**Live site:** [citenest.org](citenest.org)
+**Live site:** [[citenest.org](citenest.org)](https://citenest.org/)
 
 ---
 
