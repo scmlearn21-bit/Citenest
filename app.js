@@ -817,7 +817,7 @@ const zVal=()=>{const z=UI()[zKey()];return z==null?(zKey()=='zd'?1:'fit'):z};
 const zLabel=()=>{const z=zVal();return z=='fit'?'Fit':Math.round(z*100)+'%'};
 function docBar(){const ed=P.mode!='docs';const h=UI().edhide&&ed;
   return`<div class="docbar" role="toolbar" aria-label="Page view"><div class="zoomc"><button data-act="zoom" data-d="-1" aria-label="Zoom out" title="Zoom out">−</button><button class="zl" data-act="zoomfit" title="Fit to width">${zLabel()}</button><button data-act="zoom" data-d="1" aria-label="Zoom in" title="Zoom in">+</button></div>
-${P.mode=='code'?`<button class="dbb rec" id="recomp" data-act="recompile" title="Recompile (Ctrl+Enter)"><em class="dbl">↻ Recompile</em></button><label class="dbb dbchk" title="Recompile while you type, or only when you press Recompile"><input type="checkbox" data-uitog="txauto" ${texAutoOn()?'checked':''}> <em class="dbl">Auto</em></label><label class="dbb dbchk" title="Show real pages, like the PDF you'd get from LaTeX"><input type="checkbox" data-uitog="txpages" ${texPagesOn()?'checked':''}> <em class="dbl">Pages</em></label>`:''}<button class="dbb" data-act="outltog" aria-pressed="${!!UI().outline}" title="Show the headings in your paper">${ICO.outl}<span>Outline</span></button><button class="dbb goalc" id="goalc" data-act="goalset" title="Set a word goal and a due date">${goalLabel()}</button>
+${P.mode=='code'?`<button class="dbb rec" id="recomp" data-act="recompile" title="Recompile (Ctrl+Enter)"><em class="dbl">↻ Recompile</em></button><label class="dbb dbchk" title="Recompile while you type, or only when you press Recompile"><input type="checkbox" data-uitog="txauto" ${texAutoOn()?'checked':''}> <em class="dbl">Auto</em></label><label class="dbb dbchk" title="Show real pages, like the PDF you'd get from LaTeX"><input type="checkbox" data-uitog="txpages" ${texPagesOn()?'checked':''}> <em class="dbl">Pages</em></label>`:''}<button class="dbb" data-act="outltog" aria-pressed="${!!UI().outline}" title="Show the headings in your paper">${ICO.outl}<span>Outline</span></button><button class="dbb" data-act="findopen" title="Find and replace (Ctrl+F)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><span>Find</span></button><button class="dbb goalc" id="goalc" data-act="goalset" title="Set a word goal and a due date">${goalLabel()}</button>
 ${ed?`<button class="dbb" data-act="edtog" aria-pressed="${!!h}" title="${h?'Show the editor again':'Hide the editor so the page fills the screen'}">${h?ICO.split+'Show editor':ICO.expand+'Expand page'}</button>`:''}<span class="sp"></span>
 <button class="dbb" data-act="gohist" title="See every saved version and what changed">${ICO.hist}<span>History</span></button>
 <button class="dbb" data-act="focusm" title="Focus mode: just you and the page, plus a study timer">${ICO.focus}<span>Focus</span></button>
@@ -1191,7 +1191,7 @@ ${folders().length?`<label for="d-fold">Folder</label><select id="d-fold"><optio
 <div class="mainwrap">${ptabsHTML()}<main id="main"></main></div></div>`;applyLayout();
   ({write:renderWrite,shelf:renderShelf,quotes:renderQuotes,reader:renderReader,cited:renderCited,history:renderHistory,export:renderExport})[TAB]();paintAcct()}
 
-function renderWrite(){setTimeout(cwMount,60);const p=P;$('#main').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Writing style">${Object.entries(MODEN).map(([k,v])=>`<button data-act="mode" data-m="${k}" aria-pressed="${p.mode==k}">${v}</button>`).join('')}</div><span class="wc"><span id="wc"></span> · <span id="savest" style="color:var(--ok)">${USER&&USER.id?'Saved to your account':'Saved on this device'}</span></span><span class="sp"></span>
+function renderWrite(){setTimeout(cwMount,60);if(FIND.open)setTimeout(()=>{$$('.fmirror').forEach(m=>m.remove());if(findTargets())findRun(true);else findClose()},80);const p=P;$('#main').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Writing style">${Object.entries(MODEN).map(([k,v])=>`<button data-act="mode" data-m="${k}" aria-pressed="${p.mode==k}">${v}</button>`).join('')}</div><span class="wc"><span id="wc"></span> · <span id="savest" style="color:var(--ok)">${USER&&USER.id?'Saved to your account':'Saved on this device'}</span></span><span class="sp"></span>
 <span id="lvav" class="lvavs"></span><button class="ghost sm icb" data-act="gopen" title="Graphing calculator (Alt+C)" aria-label="Graphing calculator">${ICCALC}<span>Calculator</span></button>${P.collab?`<span class="sharedby" title="Shared with you${P.collab.owner?' by '+esc(P.collab.owner):''}">${ICSHARED}Shared${P.collab.owner?' by '+esc(P.collab.owner.split('@')[0]):''}</span>`:`<button class="ghost sm" data-act="sharem">${P.shareId?ICSHARED:''}Share</button>`}<button class="${DR?'btn':'ghost'} sm" data-act="review" aria-pressed="${!!DR}">${ICREV}Review</button></div>
 ${p.sample?`<div class="smpbar" role="note"><span><b>This paper has example text.</b> Select any part and type over it, or clear it all and keep just the sections.</span><button class="ghost sm" data-act="smpclear">Clear example text</button><button class="linkb" data-act="smpkeep">Got it</button></div>`:''}<div class="work ${DR?'drawer':''}"><div id="editor"></div>${DR?'<div class="dcol"><div class="dgut" data-drag="drawer" role="separator" aria-orientation="vertical" aria-label="Resize review panel" title="Drag to resize" tabindex="0"></div><aside class="panel" id="drawer"></aside></div>':''}</div>`;
   renderEditor();if(DR)renderDrawer();updWC();applyLayout();if(LIVE){lvAvatars();setTimeout(lvDraw,30)}}
@@ -4005,6 +4005,86 @@ Object.assign(ACT,{
   wtog:b=>{const u=UI();u.wopen=u.wopen||{};u.wopen[b.dataset.f]=!u.wopen[b.dataset.f];save();renderWork()},
   tdel:b=>{if(!confirmBtn(b,'Click again. This can’t be undone'))return;S.trash=(S.trash||[]).filter(t=>t.id!==b.dataset.id);save();renderWork()}
 });
+/* ---------- find & replace (Ctrl+F / Ctrl+H) ----------
+   Works on the paper you're writing in any mode: Docs (the page), LaTeX, Markdown and the boxes.
+   Matches are highlighted in place; Enter / Shift+Enter move between them; Esc closes. */
+const FIND={open:false,q:'',r:'',cs:false,ww:false,rep:false,i:0,m:[]};
+const isMac=/Mac|iPhone|iPad/.test(navigator.platform||'');
+function findTargets(){if(!P||TAB!=='write')return null;if(P.mode=='docs'){const ed=$('#ed');return ed?{kind:'docs',ed}:null}
+  const tas=P.mode=='code'?[$('#codeed')]:P.mode=='md'?[$('#mded')]:$$('textarea[data-bv]');const list=tas.filter(Boolean);return list.length?{kind:'ta',tas:list}:null}
+function findRe(){const q=FIND.q;if(!q)return null;let src=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(FIND.ww)src='(?<![\\p{L}\\p{N}_])'+src+'(?![\\p{L}\\p{N}_])';try{return new RegExp(src,'gu'+(FIND.cs?'':'i'))}catch(_){return null}}
+function docSegs(ed){const segs=[];let text='',last=null;
+  const tw=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.eqn,.katex,.pgf,.pgn,.rawtex,[contenteditable="false"]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while((n=tw.nextNode())){const blk=n.parentElement.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,td,th,pre,div');if(last&&blk!==last)text+='\u0001';last=blk;segs.push({n,s:text.length});text+=n.data}return{segs,text}}
+function segAt(segs,pos,end){let k=0;for(let j=0;j<segs.length;j++){if(segs[j].s<pos||(segs[j].s==pos&&!end))k=j;else if(segs[j].s>pos)break}const g=segs[k];return[g.n,Math.min(pos-g.s,g.n.data.length),k]}
+function findRun(keep){const T=findTargets();const re=findRe();FIND.m=[];
+  if(T&&re){if(T.kind=='docs'){const {segs,text}=docSegs(T.ed);for(const x of text.matchAll(re)){if(!x[0]||x[0].includes('\u0001'))continue;const a=segAt(segs,x.index,false),b=segAt(segs,x.index+x[0].length,true);FIND.m.push({kind:'docs',a,b,segs})}}
+    else T.tas.forEach(ta=>{for(const x of ta.value.matchAll(re)){if(x[0])FIND.m.push({kind:'ta',ta,s:x.index,e:x.index+x[0].length})}})}
+  if(!keep)FIND.i=0;if(FIND.i>=FIND.m.length)FIND.i=FIND.m.length?0:0;findPaint(!keep)}
+function taBack(ta){const b=ta.id=='codeed'?$('#cback'):ta.id=='mded'?$('#mback'):null;if(!b)return null;return b.children.length===ta.value.split('\n').length?b:null}
+function backPos(back,ta,off){const before=ta.value.slice(0,off);const line=before.split('\n').length-1,col=off-(before.lastIndexOf('\n')+1);const ln=back.children[line];if(!ln)return null;
+  const tw=document.createTreeWalker(ln,NodeFilter.SHOW_TEXT);let n,acc=0,last=null;while((n=tw.nextNode())){if(acc+n.data.length>=col)return[n,col-acc];acc+=n.data.length;last=n}return last?[last,last.data.length]:[ln,0]}
+function backRange(ta,s,e){const back=taBack(ta);if(!back)return null;const a=backPos(back,ta,s),b=backPos(back,ta,e);if(!a||!b)return null;const r=document.createRange();try{r.setStart(a[0],a[1]);r.setEnd(b[0],b[1])}catch(_){return null}return r}
+function findPaint(scroll){const c=$('#fcount');if(c)c.textContent=FIND.q?(FIND.m.length?`${FIND.i+1} of ${FIND.m.length}`:'No results'):'';
+  const fq=$('#fq');if(fq)fq.classList.toggle('none',!!FIND.q&&!FIND.m.length);
+  const HL=window.CSS&&CSS.highlights&&window.Highlight;if(HL){CSS.highlights.delete('cnfind');CSS.highlights.delete('cnfindcur')}
+  $$('.fmirror').forEach(m=>m.innerHTML='');
+  const all=[],cur=[];
+  FIND.m.forEach((x,k)=>{let r=null;if(x.kind=='docs'){r=document.createRange();try{r.setStart(x.a[0],x.a[1]);r.setEnd(x.b[0],x.b[1])}catch(_){return}}else if(HL&&taBack(x.ta))r=backRange(x.ta,x.s,x.e);if(r)(k==FIND.i?cur:all).push(r)});
+  if(HL&&(all.length||cur.length)){CSS.highlights.set('cnfind',new Highlight(...all));CSS.highlights.set('cnfindcur',new Highlight(...cur))}
+  const byTa=new Map();FIND.m.forEach((x,k)=>{if(x.kind!='ta'||(HL&&taBack(x.ta)))return;if(!byTa.has(x.ta))byTa.set(x.ta,[]);byTa.get(x.ta).push([x.s,x.e,k==FIND.i])});
+  byTa.forEach((rs,ta)=>{const m=taMirror(ta);let h='',p=0;rs.forEach(([a,b,cur])=>{h+=esc(ta.value.slice(p,a))+`<mark class="fm${cur?' cur':''}">${esc(ta.value.slice(a,b))}</mark>`;p=b});m.innerHTML=h+esc(ta.value.slice(p))+'\n';m.scrollTop=ta.scrollTop;m.scrollLeft=ta.scrollLeft});
+  $$('.fmirror').forEach(m=>{if(!m.innerHTML)m.remove()});
+  if(scroll!==false)findScroll()}
+function scrollBox(el){let p=el&&el.parentElement;while(p&&p!==document.body){const o=getComputedStyle(p).overflowY;if((o=='auto'||o=='scroll')&&p.scrollHeight>p.clientHeight+2)return p;p=p.parentElement}return null}
+function bringIntoView(anchor,rect){const box=scrollBox(anchor);if(box){const br=box.getBoundingClientRect();if(rect.top<br.top+60||rect.bottom>br.bottom-60)box.scrollTop+=rect.top-br.top-box.clientHeight/3}else if(rect.top<80||rect.bottom>innerHeight-60)scrollBy({top:rect.top-innerHeight/3})}
+function findScroll(){const x=FIND.m[FIND.i];if(!x)return;
+  if(x.kind=='docs'){const r=document.createRange();try{r.setStart(x.a[0],x.a[1]);r.setEnd(x.b[0],x.b[1])}catch(_){return}bringIntoView(x.a[0].parentElement,r.getBoundingClientRect())}
+  else if(window.Highlight&&taBack(x.ta)){const ta=x.ta,r=backRange(ta,x.s,x.e);if(!r)return;let rc=r.getBoundingClientRect();if(ta.scrollHeight>ta.clientHeight+2){const tr=ta.getBoundingClientRect();if(rc.top<tr.top+20||rc.bottom>tr.bottom-20){ta.scrollTop+=rc.top-tr.top-ta.clientHeight/3;ta.dispatchEvent(new Event('scroll'));rc=r.getBoundingClientRect()}}bringIntoView(ta,rc)}
+  else{const ta=x.ta,m=ta._fm,mk=m&&m.querySelector('mark.cur');if(!mk)return;if(ta.scrollHeight>ta.clientHeight+2){const t=mk.offsetTop;if(t<ta.scrollTop+20||t>ta.scrollTop+ta.clientHeight-40){ta.scrollTop=Math.max(0,t-ta.clientHeight/3);m.scrollTop=ta.scrollTop}}
+    requestAnimationFrame(()=>{taMirrorPos(ta);bringIntoView(ta,mk.getBoundingClientRect())})}}
+function taMirror(ta){let m=ta._fm;if(!m||!m.isConnected){m=document.createElement('div');m.className='fmirror';m.setAttribute('aria-hidden','true');document.body.appendChild(m);ta._fm=m;if(!ta._fmScroll){ta._fmScroll=true;ta.addEventListener('scroll',()=>{if(ta._fm){ta._fm.scrollTop=ta.scrollTop;ta._fm.scrollLeft=ta.scrollLeft}})}}taMirrorPos(ta);return m}
+function taMirrorPos(ta){const m=ta._fm;if(!m)return;const cs=getComputedStyle(ta),r=ta.getBoundingClientRect();const bl=parseFloat(cs.borderLeftWidth)||0,br=parseFloat(cs.borderRightWidth)||0,bt=parseFloat(cs.borderTopWidth)||0;
+  Object.assign(m.style,{left:(r.left+scrollX+bl)+'px',top:(r.top+scrollY+bt)+'px',width:ta.clientWidth+'px',height:ta.clientHeight+'px',fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,fontStyle:cs.fontStyle,fontStretch:cs.fontStretch,fontKerning:cs.fontKerning,fontFeatureSettings:cs.fontFeatureSettings,fontVariantLigatures:cs.fontVariantLigatures,fontOpticalSizing:cs.fontOpticalSizing,textRendering:cs.textRendering,textTransform:cs.textTransform,lineHeight:cs.lineHeight,letterSpacing:cs.letterSpacing,wordSpacing:cs.wordSpacing,tabSize:cs.tabSize,padding:cs.padding,textIndent:cs.textIndent,textAlign:cs.textAlign,overflowWrap:cs.overflowWrap,wordBreak:cs.wordBreak,whiteSpace:cs.whiteSpace=='nowrap'||cs.whiteSpace=='pre'?'pre':'pre-wrap',display:r.width&&r.height?'block':'none'})}
+function findOpen(rep){if(!P||TAB!=='write'||!findTargets())return false;let bar=$('#findbar');
+  if(!bar){bar=document.createElement('div');bar.id='findbar';bar.className='findbar';bar.setAttribute('role','search');bar.setAttribute('aria-label','Find and replace');
+    bar.innerHTML=`<div class="frow"><input id="fq" type="search" placeholder="Find in paper" aria-label="Find" autocomplete="off" spellcheck="false"><span id="fcount" class="fcount" aria-live="polite"></span>
+<button type="button" data-act="fprev" aria-label="Previous match" title="Previous (Shift+Enter)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" data-act="fnext" aria-label="Next match" title="Next (Enter)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+<button type="button" class="fopt" data-act="fcase" aria-pressed="false" title="Match case">Aa</button><button type="button" class="fopt" data-act="fword" aria-pressed="false" title="Whole words only"><u>ab</u></button>
+<button type="button" data-act="frtog" aria-expanded="false" title="Replace (${isMac?'⌘⌥F':'Ctrl+H'})"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></button><button type="button" data-act="fclose" aria-label="Close find" title="Close (Esc)">×</button></div>
+<div class="frow" id="frow2" hidden><input id="fr" type="text" placeholder="Replace with" aria-label="Replace with" autocomplete="off"><button type="button" class="ftxt" data-act="frep">Replace</button><button type="button" class="ftxt" data-act="frepall">Replace all</button></div>`;
+    document.body.appendChild(bar);
+    bar.addEventListener('input',e=>{if(e.target.id=='fq'){FIND.q=e.target.value;findRun(false)}else if(e.target.id=='fr')FIND.r=e.target.value});
+    bar.addEventListener('keydown',e=>{if(e.key=='Escape'){e.preventDefault();findClose();return}if(e.key=='Enter'){e.preventDefault();if(e.target.id=='fr'){(e.ctrlKey||e.metaKey)?ACT.frepall():ACT.frep()}else findStep(e.shiftKey?-1:1)}})}
+  FIND.open=true;bar.hidden=false;if(rep)findRep(true);
+  const sel=String(getSelection()||'').trim();const fq=$('#fq');if(sel&&sel.length<120&&!sel.includes('\n')){fq.value=sel;FIND.q=sel}else if(!fq.value&&FIND.q)fq.value=FIND.q;
+  findRun(true);(rep&&FIND.q?$('#fr'):fq).focus();if(!(rep&&FIND.q))fq.select();return true}
+function findRep(on){FIND.rep=on;const r2=$('#frow2'),t=$('[data-act="frtog"]');if(r2)r2.hidden=!on;if(t)t.setAttribute('aria-expanded',String(on))}
+function findClose(){FIND.open=false;const bar=$('#findbar');if(bar)bar.hidden=true;FIND.m=[];if(window.CSS&&CSS.highlights){CSS.highlights.delete('cnfind');CSS.highlights.delete('cnfindcur')}$$('.fmirror').forEach(m=>m.remove());$$('textarea').forEach(t=>{t._fm=null})}
+function findStep(d){if(!FIND.m.length){findRun(false);return}FIND.i=(FIND.i+d+FIND.m.length)%FIND.m.length;findPaint(true)}
+function replaceOne(x,rep){if(x.kind=='ta'){x.ta.setRangeText(rep,x.s,x.e,'end');return}
+  const [sn,so,sk]=x.a,[en,eo,ek]=x.b;if(sn===en){sn.data=sn.data.slice(0,so)+rep+sn.data.slice(eo);return}
+  sn.data=sn.data.slice(0,so)+rep;for(let k=sk+1;k<ek;k++)x.segs[k].n.data='';en.data=en.data.slice(eo)}
+function findCommit(T){if(T.kind=='docs')syncEd();else T.tas.forEach(ta=>ta.dispatchEvent(new Event('input',{bubbles:true})))}
+Object.assign(ACT,{
+  findopen:()=>findOpen(false),
+  fclose:()=>findClose(),
+  fnext:()=>findStep(1),fprev:()=>findStep(-1),
+  fcase:b=>{FIND.cs=!FIND.cs;b.setAttribute('aria-pressed',String(FIND.cs));findRun(false)},
+  fword:b=>{FIND.ww=!FIND.ww;b.setAttribute('aria-pressed',String(FIND.ww));findRun(false)},
+  frtog:()=>{findRep(!FIND.rep);if(FIND.rep)$('#fr').focus()},
+  frep:()=>{const T=findTargets();if(!T)return;if(!FIND.m.length){findRun(false);if(!FIND.m.length)return}const x=FIND.m[FIND.i];const at=FIND.i;replaceOne(x,FIND.r);findCommit(T);findRun(true);const re=findRe();const again=re&&FIND.r&&new RegExp(re.source,re.flags.replace('g','')).test(FIND.r)?1:0;FIND.i=FIND.m.length?(at+again)%FIND.m.length:0;findPaint(true)},
+  frepall:()=>{const T=findTargets();if(!T)return;findRun(true);const n=FIND.m.length;if(!n){toast('Nothing to replace');return}try{maybeSnap(true)}catch(_){}
+    if(T.kind=='docs'){for(let k=n-1;k>=0;k--)replaceOne(FIND.m[k],FIND.r)}else{const re=findRe();T.tas.forEach(ta=>{const v=ta.value.replace(re,()=>FIND.r);if(v!==ta.value)ta.value=v})}
+    findCommit(T);findRun(false);toast(`Replaced ${n} match${n==1?'':'es'}. The version before is saved in Versions.`)}
+});
+document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey;if(!mod)return;const k=e.key.toLowerCase();
+  const wantFind=k=='f'&&!e.shiftKey&&!e.altKey,wantRep=(!isMac&&e.ctrlKey&&k=='h'&&!e.shiftKey)||(isMac&&e.metaKey&&e.altKey&&(k=='f'||e.code=='KeyF'));
+  if(!(wantFind||wantRep))return;if(findOpen(wantRep))e.preventDefault()},true);
+let FINDT=0;document.addEventListener('input',e=>{if(!FIND.open||!FIND.q)return;const t=e.target;if(t.closest&&t.closest('#findbar'))return;if(t.id=='ed'||t.closest&&t.closest('#ed')||t.matches&&t.matches('#codeed,#mded,textarea[data-bv]')){clearTimeout(FINDT);FINDT=setTimeout(()=>requestAnimationFrame(()=>findRun(true)),180)}},true);
+addEventListener('scroll',()=>{if(FIND.open)requestAnimationFrame(()=>$$('textarea').forEach(t=>t._fm&&taMirrorPos(t)))},true);
+addEventListener('resize',()=>{if(FIND.open)$$('textarea').forEach(t=>t._fm&&taMirrorPos(t))});
+addEventListener('hashchange',()=>{if(FIND.open)setTimeout(()=>{if(!P||TAB!=='write'||!findTargets())findClose();else{$$('.fmirror').forEach(m=>m.remove());findRun(true)}},60)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');
   if(!e.target.closest('.menu')){const d=$('#dd');if(d)d.hidden=true}
   if(b&&ACT[b.dataset.act]){e.preventDefault();ACT[b.dataset.act](b,e);return}
