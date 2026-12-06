@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://citenest.org/sitemap.xml
