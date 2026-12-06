@@ -1365,3 +1365,8 @@ header:has(.htabs) .acct .hlink{display:none}
 .wclive{position:fixed;left:16px;bottom:16px;z-index:900;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 .atmenu{min-width:240px}
 @media print{.hfx,.fni .fndel,.toch .tocr{display:none}}
+/* display math can never be wider than the text column, so the page-gap floats can't shove it sideways */
+.page .eqn.d{max-width:100%;clear:none}
+.page .eqn.d .katex-display{max-width:100%;margin:.3em 0}
+.page .eqn.d .katex-display>.katex{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.12em 0}
+.page .eqn:not(.d){max-width:100%}
