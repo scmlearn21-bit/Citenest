@@ -1191,3 +1191,7 @@ header:has(.htabs) .acct .hlink{display:none}
 .page.pnative .tx p.ni{text-indent:0}
 /* "No format" papers in Docs/Markdown/boxes use the same side margins as the LaTeX version */
 .page.fnone{padding-left:min(var(--pmx,96px),20%);padding-right:min(var(--pmx,96px),20%)}
+/* raw-LaTeX fallback for display math (shown only until the math library loads) */
+.tx-rawm{display:block}
+/* display math in a page never becomes its own scroll box next to the page-break spacers */
+.page:not(.pnative) .tx-dmw{overflow:visible}
