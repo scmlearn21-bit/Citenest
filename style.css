@@ -693,3 +693,18 @@ body.dropping::after{content:"Drop it to open it in Citenest";position:fixed;ins
 .gtrace em{font-style:normal;color:#666;margin-right:6px;text-transform:capitalize}
 .graphit{position:fixed;z-index:95;display:inline-flex;align-items:center;gap:6px;background:var(--sky);color:#0e1220;border:0;border-radius:99px;padding:6px 12px;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}
 .graphit:hover{filter:brightness(1.08)}
+/* version history: real page + authors */
+.hvscroll{background:var(--canvas,#1b1f2a);border-radius:10px;padding:24px 16px;overflow:auto}
+.hvpage{min-height:600px;margin:0 auto}
+.hvpage ins,.hvleg ins{background:color-mix(in srgb,var(--ac) 22%,transparent);color:inherit;text-decoration:none;border-bottom:2px solid var(--ac);border-radius:0;padding:0}
+.hvpage del,.hvleg del{background:none;color:var(--ac);text-decoration:line-through;text-decoration-thickness:2px;padding:0}
+.hvleg{font-size:12.5px}.hvleg ins,.hvleg del{padding:1px 5px}
+.hvpage .hv-add{background:color-mix(in srgb,var(--ac) 16%,transparent);box-shadow:-6px 0 0 var(--ac)}
+.hvpage .hv-rem{color:var(--ac);text-decoration:line-through;text-decoration-thickness:2px;opacity:.85;box-shadow:-6px 0 0 color-mix(in srgb,var(--ac) 50%,transparent)}
+.hvpage .hv-rem *{color:inherit}
+.hvpage .hv-add .katex-display,.hvpage .hv-rem .katex-display{margin:.4em 0}
+.vwho{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mute)}.vwho.big{display:inline-flex;color:var(--ink);font-size:13px}
+.vwn{display:inline-flex;align-items:center;gap:5px}.vwn i{width:9px;height:9px;border-radius:50%;display:inline-block}.vwn small{color:var(--mute);font-size:11.5px}
+.vby{font-size:13px;color:var(--mute);margin-top:4px;display:flex;gap:8px;align-items:center}
+.vi .vname{color:var(--mus)}.vi .vmeta{font-size:12.5px;color:var(--mute)}
+.hvpage del{margin-right:.25em}
