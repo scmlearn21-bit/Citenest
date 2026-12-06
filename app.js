@@ -76,7 +76,7 @@ async function cloudLoad(){if(!sb||!USER||!USER.id)return;try{const {data,error}
       const out={...win};if('folder' in mv)out.folder=mv.folder;else delete out.folder;out.moved=Math.max(p.moved||0,q.moved||0);if(out.moved&&(mv.pinned!=null))out.pinned=mv.pinned;void other;m.set(p.id,out)});
     const tm=new Map();[...(data.data.trash||[]),...(S.trash||[])].forEach(t=>{const q=tm.get(t.id);if(!q||(t.deletedAt||0)>(q.deletedAt||0))tm.set(t.id,t)});S.trash=[...tm.values()];
     S.papers=[...m.values()].filter(p=>{const t=tm.get(p.id);return!t||(p.updated||0)>(t.deletedAt||0)});S.trash=S.trash.filter(t=>!S.papers.some(p=>p.id===t.id));
-    const fm=new Map();(data.data.folders||[]).forEach(f=>fm.set(f.id,f));(S.folders||[]).forEach(f=>{const q=fm.get(f.id);fm.set(f.id,!q||(f.moved||0)>=(q.moved||0)?f:{...f,parent:q.parent,moved:q.moved})});S.folders=[...fm.values()];S.ai=Math.max(S.ai||0,data.data.ai||0);S.checks=Math.max(S.checks||0,data.data.checks||0);
+    const fm=new Map();(data.data.folders||[]).forEach(f=>fm.set(f.id,f));(S.folders||[]).forEach(f=>{const q=fm.get(f.id);fm.set(f.id,!q||(f.moved||0)>=(q.moved||0)?f:{...f,parent:q.parent,moved:q.moved})});S.folders=[...fm.values()];try{wNorm()}catch(_){}S.ai=Math.max(S.ai||0,data.data.ai||0);S.checks=Math.max(S.checks||0,data.data.checks||0);
     try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!P)route();paintAcct()}
   cloudSave()}catch(e){console.log('[Citenest] could not load your saved papers',e)}}
 async function afterAuth(email){if(sb){const {data}=await sb.auth.getUser();USER=data&&data.user?{email:data.user.email,id:data.user.id}:{email};cloudLoad()}else USER={email};setTimeout(goAfter,0)}
@@ -1024,7 +1024,16 @@ const fParent=f=>f&&f.parent&&folders().some(x=>x.id===f.parent)?f.parent:'';
 const fKids=id=>folders().filter(f=>fParent(f)===(id||''));
 const fPath=id=>{const out=[];let f=folders().find(x=>x.id===id),g=0;while(f&&g++<50){out.unshift(f);f=folders().find(x=>x.id===fParent(f))}return out};
 const fUnder=(id,anc)=>fPath(id).some(f=>f.id===anc);
-const pIn=id=>S.papers.filter(p=>{const f=folderOf(p);return(f?f.id:'')===(id||'')});
+/* Your work data cleanup. Runs before the page draws, so a paper can only ever be in one place:
+   - the same paper saved twice (same id) is merged into one copy (newest text, newest folder move)
+   - a paper pointing at a folder that no longer exists goes back to the top level
+   - folders that point at a missing parent (or at themselves in a loop) go back to the top level */
+function wNorm(){const fs=folders();const fseen=new Map();fs.forEach(f=>{if(!f||!f.id)return;const q=fseen.get(f.id);if(!q||(f.moved||0)>=(q.moved||0))fseen.set(f.id,f)});if(fseen.size!==fs.length)S.folders=[...fseen.values()];
+  const ids=new Set(folders().map(f=>f.id));folders().forEach(f=>{if(f.parent&&!ids.has(f.parent))delete f.parent;let g=f,n=0;const seen=new Set([f.id]);while(g&&g.parent&&n++<60){if(seen.has(g.parent)){delete f.parent;break}seen.add(g.parent);g=folders().find(x=>x.id===g.parent)}});
+  const m=new Map();let dup=false;S.papers.forEach(p=>{if(!p||!p.id)return;const q=m.get(p.id);if(!q){m.set(p.id,p);return}dup=true;const win=(p.updated||0)>=(q.updated||0)?p:q,mv=(p.moved||0)>(q.moved||0)?p:(q.moved||0)>(p.moved||0)?q:(p.folder?p:q);if(mv.folder)win.folder=mv.folder;else delete win.folder;win.moved=Math.max(p.moved||0,q.moved||0);m.set(p.id,win)});
+  if(dup){S.papers=[...m.values()];if(P){const live=m.get(P.id);if(live&&live!==P)P=live}}
+  S.papers.forEach(p=>{if(p.folder&&!ids.has(p.folder)){const byName=folders().find(f=>f.name===p.folder);if(byName)p.folder=byName.id;else delete p.folder}});if(dup)save()}
+const pIn=id=>{const want=id||'';return S.papers.filter(p=>(p.folder&&folders().some(f=>f.id===p.folder)?p.folder:'')===want)};
 function fDeep(id){let n=pIn(id).length;fKids(id).forEach(k=>n+=fDeep(k.id));return n}
 function fMod(id){let t=0;pIn(id).forEach(p=>t=Math.max(t,p.updated||0));fKids(id).forEach(k=>t=Math.max(t,fMod(k.id)));return t||0}
 function wView(){return UI().wview||'list'}
@@ -1050,12 +1059,12 @@ function wRowMenu(key){const [t,id]=key.split(':');if(t=='f'){const f=folders().
 function wName(key,label){return WEDIT===key?`<input class="wren" id="wren" value="${esc(label)}" maxlength="80" aria-label="New name" data-k="${key}">`:`<span class="wnm">${esc(label)}</span>`}
 function wSelHTML(){if(!WSEL.size)return'';return`<div class="wselbar"><b>${WSEL.size} selected</b><div class="wselx"><button class="ghost sm" data-act="wmove" data-k="__sel">Move to…</button>${[...WSEL].every(k=>k.startsWith('p:'))?`<button class="ghost sm" data-act="wdupsel">Make a copy</button>`:''}<button class="ghost sm" data-act="wdelsel" style="color:var(--bad)">Delete</button><button class="linkb" data-act="wclear">Clear</button></div>${WMOVE==='__sel'?wMoveList(WSEL):''}</div>`}
 function wPaintSel(){$$('.wmain [data-k]').forEach(x=>{const on=WSEL.has(x.dataset.k);x.classList.toggle('sel',on);x.setAttribute('aria-selected',String(on))});const w=$('#wselw');if(w)w.innerHTML=wSelHTML()}
-function wTop(){const pins=S.papers.filter(p=>p.pinned).sort((a,b)=>b.updated-a.updated).slice(0,6);
+function wTop(){const pins=pIn('').filter(p=>p.pinned).sort((a,b)=>b.updated-a.updated).slice(0,6);
   const tile=(href,act,ic,t,d,pri)=>`<${href?`a href="${href}"`:`button type="button" data-act="${act}"`} class="wstart${pri?' pri':''}"><span class="wsi">${ic}</span><span><b>${t}</b><small>${d}</small></span></${href?'a':'button'}>`;
   const I=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   return`<div class="wstarts">${tile('#new','',I('<path d="M12 5v14M5 12h14"/>'),'Start new','Blank, MLA or APA',1)}${tile('','importpick',I('<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>'),'Upload','PDF or Word, keep editing')}${tile('#new','',I('<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 8h6M9 12h6M9 16h3"/>'),'From a template','Lab report, essay, research')}</div>
 ${pins.length?`<h2 class="wsec">Pinned</h2><div class="wpins">${pins.map(p=>{const d=p.due&&dueTxt(p.due);return`<a class="wpin" href="#p/${p.id}/${p.lastTab||'write'}"><span class="wthumb"><span class="wpage"><i></i><i></i><i></i><i></i><i></i></span><em>${MODEN[p.mode]||''}</em>${d?`<b class="wdue">${esc(d)}</b>`:''}</span><b class="wpt">${esc(pname(p))}</b><span class="wpm">Edited ${ago(p.updated)}</span></a>`}).join('')}</div>`:''}`}
-function renderWork(){const W=wWhere();if(W.k=='folder'&&!folders().some(f=>f.id===W.id)){location.hash='work';return}
+function renderWork(){wNorm();const W=wWhere();if(W.k=='folder'&&!folders().some(f=>f.id===W.id)){location.hash='work';return}
   const list=wView()=='list';const cur=W.k=='folder'?W.id:'';
   const crumbs=W.k=='folder'?`<nav class="wcrumb" aria-label="Folder path"><a href="#work" data-wdrop="">Your work</a>${fPath(W.id).map((f,i,a)=>`<span>›</span>${i==a.length-1?`<b>${esc(f.name)}</b>`:`<a href="#work/f/${f.id}" data-wdrop="${f.id}">${esc(f.name)}</a>`}`).join('')}</nav>`:`<h1 class="wtitle">${{mine:'Your work',recent:'Recent',starred:'Starred',shared:'Shared with me',trash:'Trash'}[W.k]||'Your work'}</h1>`;
   let main='';
@@ -1083,7 +1092,7 @@ ${folders().length?`<p class="wsh">Folders</p><div class="wtree">${wTree('',0,W)
 function wOpen(key){const [t,id]=key.split(':');if(t=='f'){WSEL.clear();WMENU=WMOVE=null;location.hash='work/f/'+id}else{const p=S.papers.find(x=>x.id===id);if(p)location.hash=`p/${p.id}/${p.lastTab||'write'}`}}
 function wRename(key,v){v=String(v||'').trim();if(key==='new'){if(v){const W=wWhere();const f={id:uid(),name:v,color:FCOLORS[folders().length%FCOLORS.length]};if(W.k=='folder')f.parent=W.id;folders().push(f);if(WNEWFOR){const ids=WNEWFOR;WNEWFOR=null;wMoveKeys(ids,f.id,true)}toast('Folder made')}}else{const [t,id]=key.split(':');if(v){if(t=='f'){const f=folders().find(x=>x.id===id);if(f)f.name=v}else{const p=S.papers.find(x=>x.id===id);if(p){p.name=v;p.updated=Date.now()}}}}WEDIT=null;save();renderWork()}
 let WNEWFOR=null;
-function wMoveKeys(keys,to,quiet){let n=0;keys.forEach(k=>{const [t,id]=k.split(':');if(t=='p'){const p=S.papers.find(x=>x.id===id);if(p){if(to)p.folder=to;else delete p.folder;p.moved=Date.now();n++}}else{const f=folders().find(x=>x.id===id);if(f&&f.id!==to&&!(to&&fUnder(to,f.id))){if(to)f.parent=to;else delete f.parent;f.moved=Date.now();n++}}});
+function wMoveKeys(keys,to,quiet){let n=0;keys.forEach(k=>{const [t,id]=k.split(':');if(t=='p'){S.papers.filter(x=>x.id===id).forEach(x=>{if(to)x.folder=to;else delete x.folder;x.moved=Date.now()});const p=S.papers.find(x=>x.id===id);if(p){if(to)p.folder=to;else delete p.folder;p.moved=Date.now();n++}}else{const f=folders().find(x=>x.id===id);if(f&&f.id!==to&&!(to&&fUnder(to,f.id))){if(to)f.parent=to;else delete f.parent;f.moved=Date.now();n++}}});
   WSEL.clear();WMOVE=WMENU=null;save();renderWork();if(!quiet&&n){const f=folders().find(x=>x.id===to);toast(`Moved ${n} item${n==1?'':'s'} to ${f?f.name:'Your work'}`)}}
 function wDelete(keys){let np=0;keys.forEach(k=>{const [t,id]=k.split(':');if(t=='p'){const p=S.papers.find(x=>x.id===id);if(p){trashPaper(p);np++}}else{const f=folders().find(x=>x.id===id);if(!f)return;const up=fParent(f);fKids(id).forEach(c=>{if(up)c.parent=up;else delete c.parent;c.moved=Date.now()});S.papers.forEach(p=>{if(p.folder===id){if(up)p.folder=up;else delete p.folder;p.moved=Date.now()}});S.folders=folders().filter(x=>x.id!==id)}});
   WSEL.clear();WMENU=WMOVE=null;save();renderWork();toast(np?`Moved ${np} paper${np==1?'':'s'} to Trash`:'Folder deleted. What was inside moved up a level.')}
@@ -2106,7 +2115,7 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 const CHANGELOG=[
  ['Dec 6, 2026',[
   ['fix','Long equations in Docs always shrink to fit the page now, even right after the page loads, so they can’t slide off the edge.'],
-  ['fix','Papers inside a folder only show up when you open that folder in Your work.'],
+  ['fix','Your work: a paper in a folder now only shows inside that folder. Papers that got saved twice are merged back into one, and the Pinned row only shows papers that aren’t in a folder.'],
   ['new','Docs menus like Google Docs: File, Edit, View, Insert, Format, Tools, Extensions and Help. Search them with Alt+/.'],
   ['new','Rulers on the top and side. Drag them to change margins and indents.'],
   ['new','Document tabs: split one paper into several tabs (Notes, Draft, Sources…) from the outline panel.'],
@@ -3987,7 +3996,7 @@ ftgo:()=>{FT.run=!FT.run;clearInterval(FT.iv);if(FT.run)FT.iv=setInterval(ftTick
 ftreset:()=>{FT.run=false;clearInterval(FT.iv);FT.phase='work';FT.left=FT.len*60;ftPaint()},
 gohist:()=>{if(!P)return;maybeSnap(true);save();HV.i=-1;location.hash=`p/${P.id}/history`},
 ppin:b=>{const p=S.papers.find(x=>x.id===b.dataset.id);if(!p)return;p.pinned=!p.pinned;p.moved=Date.now();PMENU=null;save();rerenderList();toast(p.pinned?'Pinned to the top':'Unpinned')},
-trestore:b=>{const i=(S.trash||[]).findIndex(t=>t.id===b.dataset.id);if(i<0)return;const t=S.trash.splice(i,1)[0];delete t.deletedAt;t.updated=Date.now();S.papers.push(t);save();rerenderList();toast('Restored '+pname(t))},
+trestore:b=>{const i=(S.trash||[]).findIndex(t=>t.id===b.dataset.id);if(i<0)return;const t=S.trash.splice(i,1)[0];delete t.deletedAt;t.updated=Date.now();S.papers=S.papers.filter(x=>x.id!==t.id);S.papers.push(t);save();rerenderList();toast('Restored '+pname(t))},
 tkill:b=>{if(!confirmBtn(b,'Click again. This can’t be undone'))return;S.trash=(S.trash||[]).filter(t=>t.id!==b.dataset.id);save();rerenderList();toast('Deleted forever')},
 tempty:b=>{if(!confirmBtn(b,'Click again to empty the trash'))return;S.trash=[];save();rerenderList();toast('Trash emptied')},
 lvgo:b=>{if(!LIVE)return;const c=LIVE.carets[b.dataset.uid];if(b.dataset.uid===LIVE.uid){toast('That’s you');return}if(!c){toast('They’re not typing right now');return}if(c.m=='docs'){const ed=$('#ed');if(ed){const [n,o]=edPosAt(ed,c.f);const r=document.createRange();r.setStart(n,o);const rc=r.getClientRects()[0]||n.parentElement.getBoundingClientRect();scrollBy({top:rc.top-innerHeight/2,behavior:'smooth'})}}else{const ta=c.m=='code'?$('#codeed'):c.m=='md'?$('#mded'):$(`[data-bv="${P.boxes.findIndex(x=>x.id===c.box)}"]`);if(ta){const p=taCaretXY(ta,c.f);scrollBy({top:p.y-innerHeight/2,behavior:'smooth'})}}},
