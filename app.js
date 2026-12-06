@@ -987,7 +987,7 @@ let HFOLD='all',FEDIT=null,PMENU=null;
 const ICPIN='<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.5l4 4-2.2.8-2.6 2.6.3 3.6-1.5 1.5-2.8-2.8L2 15l-1-1 3.8-3.7L2 7.5 3.5 6l3.6.3 2.6-2.6z" fill="currentColor"/></svg>';
 const FCOLORS=['#7fb6ee','#d9a441','#a4442f','#3f5f93','#c9a7f0','#8fcf9f','#e8a27c'];
 const folders=()=>(S.folders=S.folders||[]);
-const folderOf=p=>folders().find(f=>f.id===p.folder);
+const folderOf=p=>{if(!p||!p.folder)return undefined;const fs=folders();let f=fs.find(x=>x.id===p.folder);if(!f){f=fs.find(x=>x.name===p.folder||String(x.id)===String(p.folder));if(f)p.folder=f.id}return f};
 function folderBar(){const fs=folders(),all=S.papers.length,un=S.papers.filter(p=>!folderOf(p)).length;const chip=(id,label,n,color)=>`<button class="fchip" data-act="fsel" data-f="${id}" aria-pressed="${HFOLD==id}" ${id!='all'?`data-drop="${id}"`:''}>${color?`<i style="background:${color}"></i>`:''}<span>${esc(label)}</span><em>${n}</em></button>`;
   return`<div class="fbar" role="toolbar" aria-label="Folders">${chip('all','All papers',all)}${fs.map(f=>FEDIT==f.id?`<span class="fchip edit"><i style="background:${f.color}"></i><input id="fname" value="${esc(f.name)}" maxlength="40" aria-label="Folder name"></span>`:chip(f.id,f.name,S.papers.filter(p=>p.folder===f.id).length,f.color)).join('')}${fs.length?chip('none','No folder',un):''}
 ${FEDIT=='new'?`<span class="fchip edit"><i style="background:${FCOLORS[fs.length%FCOLORS.length]}"></i><input id="fname" placeholder="Folder name" maxlength="40" aria-label="New folder name"></span>`:`<button class="fchip fnew" data-act="fnew">+ New folder</button>`}
@@ -1024,7 +1024,7 @@ const fParent=f=>f&&f.parent&&folders().some(x=>x.id===f.parent)?f.parent:'';
 const fKids=id=>folders().filter(f=>fParent(f)===(id||''));
 const fPath=id=>{const out=[];let f=folders().find(x=>x.id===id),g=0;while(f&&g++<50){out.unshift(f);f=folders().find(x=>x.id===fParent(f))}return out};
 const fUnder=(id,anc)=>fPath(id).some(f=>f.id===anc);
-const pIn=id=>S.papers.filter(p=>(folderOf(p)?p.folder:'')===(id||''));
+const pIn=id=>S.papers.filter(p=>{const f=folderOf(p);return(f?f.id:'')===(id||'')});
 function fDeep(id){let n=pIn(id).length;fKids(id).forEach(k=>n+=fDeep(k.id));return n}
 function fMod(id){let t=0;pIn(id).forEach(p=>t=Math.max(t,p.updated||0));fKids(id).forEach(k=>t=Math.max(t,fMod(k.id)));return t||0}
 function wView(){return UI().wview||'list'}
@@ -2105,6 +2105,8 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 6, 2026',[
+  ['fix','Long equations in Docs always shrink to fit the page now, even right after the page loads, so they can’t slide off the edge.'],
+  ['fix','Papers inside a folder only show up when you open that folder in Your work.'],
   ['new','Docs menus like Google Docs: File, Edit, View, Insert, Format, Tools, Extensions and Help. Search them with Alt+/.'],
   ['new','Rulers on the top and side. Drag them to change margins and indents.'],
   ['new','Document tabs: split one paper into several tabs (Notes, Draft, Sources…) from the outline panel.'],
@@ -2809,9 +2811,13 @@ function pgPush(page){if(!page||!page.classList.contains('paged'))return false;p
   page.querySelectorAll('.katex-display').forEach(d=>{if(d.closest('.pgf'))return;const r=d.getBoundingClientRect();if(!r.height)return;const z=d.offsetWidth?r.width/d.offsetWidth:1;const b0=d.querySelector('.katex-html > .base');const br=b0&&b0.getBoundingClientRect();const shoved=!!br&&(br.left>r.right-4*z||br.width<1);
     for(const g of gaps){const q=g.getBoundingClientRect();if((r.top<q.bottom+2&&r.bottom>q.top+1)||(shoved&&q.bottom>r.top)){let pad=Math.ceil((q.bottom-r.top)/z)+6;d.setAttribute('data-pgpush','1');for(let k=0;k<3;k++){d.style.paddingTop=pad+'px';const t=d.getBoundingClientRect().top+pad*z;if(t>=q.bottom+4*z)break;pad+=Math.ceil((q.bottom+4*z-t)/z)}pushed=true;break}}});
   return pushed}
-function fitEqs(root){if(!root)return;root.querySelectorAll('.eqn.d .katex-display,.tx-dmw .katex-display,.tx .katex-display').forEach(el=>{el.style.fontSize='';const cw=el.clientWidth;if(!cw)return;
-  const tag=el.querySelector('.tag');let need=el.scrollWidth;if(tag){const tw=tag.offsetWidth;let eq=0;el.querySelectorAll('.katex-html > .base').forEach(b=>eq+=b.offsetWidth);need=Math.max(need,eq+2*tw+16)}
-  if(need>cw+1)el.style.fontSize=Math.max(.5,(cw-2)/need).toFixed(3)+'em'})}
+/* Long equations shrink to fit the text column. We measure against the page's real text width (not the equation's
+   own box, which can be squeezed or pushed sideways by the page-gap floats) and also catch big inline math. */
+function textWidth(el){const pg=el.closest('.page,.txpi,#pv');if(!pg)return el.clientWidth;const cs=getComputedStyle(pg);let w=pg.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);let p=el.parentElement;while(p&&p!==pg){const c=getComputedStyle(p);w-=(parseFloat(c.paddingLeft)||0)+(parseFloat(c.paddingRight)||0)+(parseFloat(c.marginLeft)||0)+(parseFloat(c.marginRight)||0)+(parseFloat(c.borderLeftWidth)||0)+(parseFloat(c.borderRightWidth)||0);if(c.columnCount&&+c.columnCount>1)w=w/(+c.columnCount)-20;p=p.parentElement}return Math.max(40,w)}
+function fitEqs(root){if(!root)return;root.querySelectorAll('.eqn.d .katex-display,.tx-dmw .katex-display,.tx .katex-display,.eqn:not(.d) > .katex').forEach(el=>{el.style.fontSize='';const cw=Math.min(el.clientWidth||1e9,textWidth(el));if(!cw)return;
+  let eq=0;el.querySelectorAll('.katex-html > .base').forEach(b=>eq+=b.offsetWidth);const tag=el.querySelector('.tag');const tw=tag?tag.offsetWidth:0;let need=Math.max(eq+(tag?2*tw+16:0),el.classList.contains('katex')?el.offsetWidth:0);
+  if(need>cw+1)el.style.fontSize=Math.max(.45,(cw-2)/need).toFixed(3)+'em'})}
+try{document.fonts.addEventListener('loadingdone',()=>schedPaginate&&schedPaginate());document.fonts.ready.then(()=>setTimeout(()=>schedPaginate&&schedPaginate(),50))}catch(_){}
 let PGT=0;function schedPaginate(){cancelAnimationFrame(PGT);PGT=requestAnimationFrame(()=>{$$('#ed,#pv').forEach(fitEqs);applyPage();$$('.canvas .page,#pv').forEach(pg=>{paginate(pg);if(pgPush(pg))paginate(pg)});if(edOn()){try{docsExtrasPaint();paginate($('.canvas .page'))}catch(err){console.warn(err)}}else{try{pvExtras()}catch(_){}}if(typeof fitPrev=='function')fitPrev()})}
 if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',schedPaginate);
 
@@ -4549,7 +4555,7 @@ Object.assign(ACT,{
   dtabup:b=>{DTMENU=null;const a=dtabs();const i=a.findIndex(x=>x.id==b.dataset.t);if(i>0){[a[i-1],a[i]]=[a[i],a[i-1]];touch()}outlPaint()},
   dtabdel:b=>{DTMENU=null;if(confirm('Delete this tab and everything in it?'))dtabDel(b.dataset.t)},
   rnok:()=>{const v=$('#rnin').value.trim();if(v){P.name=v;touch();dClose();renderApp()}},
-  mvto:b=>{if(b.dataset.f)P.folder=b.dataset.f;else delete P.folder;touch();dClose();toast('Moved')},
+  mvto:b=>{if(b.dataset.f)P.folder=b.dataset.f;else delete P.folder;P.moved=Date.now();touch();dClose();toast('Moved')},
   nvok:()=>{const h=P.history||[];const v=$('#nvin').value.trim().slice(0,60);if(h[0]&&v){h[0].name=v;save();toast('Version named “'+v+'”')}dClose()},
   iuok:()=>{const u=$('#iuin').value.trim();if(!/^https?:\/\//.test(u)){toast('Paste a link that starts with http');return}dClose();insHTML(`<p><img class="dimg" src="${esc(u)}" alt=""></p>`)},
   dtok:()=>{const v=$('#dtin').value;const f=($('input[name=dtf]:checked')||{}).value;const [y,m,d]=v.split('-').map(Number);const D=new Date(y,m-1,d);dClose();insText(f=='mla'?`${d} ${MF[m-1]} ${y}`:f=='iso'?v:f=='us'?`${m}/${d}/${y}`:fmtDate(D))},
