@@ -1195,3 +1195,21 @@ header:has(.htabs) .acct .hlink{display:none}
 .tx-rawm{display:block}
 /* display math in a page never becomes its own scroll box next to the page-break spacers */
 .page:not(.pnative) .tx-dmw{overflow:visible}
+/* find & replace */
+.findbar{position:fixed;top:72px;right:24px;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px -18px rgba(10,10,30,.45);padding:8px;display:flex;flex-direction:column;gap:6px;width:min(460px,calc(100vw - 32px));font-family:var(--fb)}
+.findbar .frow{display:flex;gap:4px;align-items:center}
+.findbar input{flex:1;min-width:0;height:34px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:14px}
+.findbar input#fq.none{border-color:var(--bad)}
+.findbar button{height:34px;min-width:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);display:inline-flex;align-items:center;justify-content:center;font:600 13px var(--fb);padding:0 8px}
+.findbar button:hover{background:var(--panel2);color:var(--ink)}
+.findbar .fopt[aria-pressed=true],.findbar [data-act=frtog][aria-expanded=true]{background:var(--panel2);color:var(--mus)}
+.findbar .ftxt{color:var(--ink);border:1px solid var(--line)}
+.findbar [data-act=frepall]{background:var(--mus);color:var(--onacc);border-color:var(--mus)}
+.findbar [data-act=frepall]:hover{background:var(--mus);color:var(--onacc);filter:brightness(1.08)}
+.fcount{font:500 12px var(--fm);color:var(--mute);white-space:nowrap;padding:0 4px;min-width:64px;text-align:right}
+::highlight(cnfind){background:rgba(255,206,64,.55);color:inherit}
+::highlight(cnfindcur){background:#ff9f1c;color:#000}
+.fmirror{position:absolute;z-index:4;pointer-events:none;overflow:hidden;color:transparent;box-sizing:border-box;border:0;margin:0;background:transparent}
+.fmirror mark{color:transparent;background:rgba(255,206,64,.5);border-radius:2px}
+.fmirror mark.cur{background:rgba(255,159,28,.75)}
+@media(max-width:600px){.findbar{top:auto;bottom:12px;right:16px}}
