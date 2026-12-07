@@ -1485,6 +1485,7 @@ header:has(.htabs) .acct .hlink{display:none}
 /* drag-select box + preview in cards view (Dec 7) */
 .wmarq{position:fixed;z-index:80;pointer-events:none;border:1px solid var(--acc,#a78bfa);background:color-mix(in srgb,var(--acc,#a78bfa) 16%,transparent);border-radius:3px}
 body:has(.wmarq){user-select:none;cursor:default}
-.wsplit-c:not(.on){grid-template-columns:minmax(0,1fr)}.wsplit-c:not(.on) .wprev{display:none}
-.wsplit-c.on .wfgrid2{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important}
+.wsplit-c:not(:has(.wprev)){grid-template-columns:minmax(0,1fr)!important}
+.wsplit-c:has(.wprev) .wfgrid2{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important}
 .wmain{min-height:calc(100vh - 140px)}
+.wrow2 .wspine{display:none!important}
