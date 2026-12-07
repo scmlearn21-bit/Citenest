@@ -157,7 +157,7 @@ async function authSubmit(id){const A=AUTH;setErr('');
 const use=n=>(window.claude&&typeof claude.use==='function')?claude.use(n).catch(()=>null):Promise.resolve(null);
 const sampP=use('sample'),dlP=use('downloads');
 // AI features stay hidden until AI works here. Set AI_SERVER to true after you deploy the "ai" Supabase Edge Function.
-const AI_SERVER=false;let AIOK=AI_SERVER;sampP.then(s=>{if(s&&!AIOK){AIOK=true;if(DR)renderDrawer()}}).catch(()=>{});
+const AI_SERVER=true;let AIOK=AI_SERVER;sampP.then(s=>{if(s&&!AIOK){AIOK=true;if(DR)renderDrawer()}}).catch(()=>{});
 async function saveFile(name,blob){const d=await dlP;
   if(d){try{await d.save({filename:name,data:blob});toast('Saved '+name)}catch(e){toast('Download cancelled')}return}
   try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}catch(e){toast('Downloads are blocked here')}}
@@ -4325,7 +4325,7 @@ function menus(){const sug=!!UI().suggest,view=!!UI().viewing,g=pageCfg();const 
   MI('Borders & lines',()=>shadeModal(),{ic:'▢'}),MSEP,MI('Clear formatting',()=>dExec('removeFormat'),{k:'Ctrl+\\',ic:'Tx'})],
  Tools:[MSUB('Spelling and grammar',[MI('Show spelling suggestions',()=>{UI().spell=UI().spell===false;save();spellApply()},{chk:()=>UI().spell!==false}),MI('Check my writing',()=>{openReview('sugg');renderWrite()})],{ic:'✓'}),
   MI('Word count',()=>wcModal(),{k:'Ctrl+Shift+C',ic:'#'}),MI('Review suggested edits',()=>sugReview(),{k:'Ctrl+Alt+O',ic:'✎'}),MI('Compare with an older version',()=>ACT.gohist(),{ic:'⇄'}),MI('Citations',()=>{location.hash='p/'+P.id+'/shelf'},{ic:'❝'}),
-  MI('Line numbers',()=>{UI().dlnum=!UI().dlnum;save();lnApply()},{chk:()=>!!UI().dlnum,ic:'≣'}),MI('Dictionary',()=>define(),{k:'Ctrl+Shift+Y',ic:'📖'}),MI('Read aloud',()=>raStart(selText()||''),{ic:'🔊'}),MSEP,MI('Writing help',()=>openHelp('whelp'),{ic:'✍️'}),MI('STEM help',()=>openHelp('stem'),{ic:'🧪'}),MI('Command palette',()=>cpOpen(),{k:'Ctrl+K',ic:'⌘'}),MSEP,
+  MI('Line numbers',()=>{UI().dlnum=!UI().dlnum;save();lnApply()},{chk:()=>!!UI().dlnum,ic:'≣'}),MI('Dictionary',()=>define(),{k:'Ctrl+Shift+Y',ic:'📖'}),MI('Read aloud',()=>raStart(selText()||''),{ic:'🔊'}),MSEP,MI('Ask AI',()=>aiOpen(selText()||null),{ic:'✨'}),MI('Writing help',()=>openHelp('whelp'),{ic:'✍️'}),MI('STEM help',()=>openHelp('stem'),{ic:'🧪'}),MI('Command palette',()=>cpOpen(),{k:'Ctrl+K',ic:'⌘'}),MSEP,
   MI('Translate selection',()=>trOpen(),{k:'Ctrl+Alt+T',ic:'文A'}),MI('Translate document',()=>trDocModal(),{ic:'🌍'}),MI('Voice typing',()=>voiceTog(),{k:'Ctrl+Shift+S',ic:'🎤'}),MSEP,
   MI('Preferences',()=>prefsModal(),{ic:'⚙'}),MI('Keyboard shortcuts',()=>shortModal(),{k:'Ctrl+/',ic:'⌨'})],
  Extensions:[MI('Graphing calculator',()=>ACT.gopen(),{k:'Alt+C',ic:'📈'}),MI('Read a PDF',()=>{location.hash='p/'+P.id+'/pdf'},{ic:'📕'}),MI('Focus mode & study timer',()=>ACT.focusm(),{k:'Ctrl+Shift+F',ic:'⏱'}),MI('Focus timer only',()=>ftSolo(),{chk:()=>!!FT.solo,ic:'🍅'}),MI('Turn in to Google Classroom',()=>gcModal(),{ic:'🎓'}),MI('Turn-in check',()=>{openReview('turnin');renderWrite()},{k:'Ctrl+Alt+Enter',ic:'✅'}),MI(UI().cawley===false?'Bring back Cawley':'Hide Cawley',()=>{S.ui.cawley=UI().cawley===false;save();cwMount()},{ic:'🐦'})],
@@ -4936,7 +4936,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.
 
 try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
 /* ===================== Dec 7: Writing help, STEM help, palette, read aloud, streaks, Wrapped ===================== */
-const HELPK={whelp:1,stem:1};
+const HELPK={whelp:1,stem:1,ai:1};
 function openHelp(k,sub){if(!P)return;if(TAB!=='write'){location.hash=`p/${P.id}/write`;setTimeout(()=>openHelp(k,sub),120);return}
   if(DR&&DR.kind===k&&!sub){DR=null;renderWrite();return}openReview('sugg');DR.kind=k;DR.sub=sub||(k=='whelp'?(UI().whsub||'thesis'):(UI().stsub||'units'));renderWrite()}
 const HSTOP=new Set('the a an and or but of to in on for with as at by from is are was were be been being this that these those it its their there they them his her he she we our you your my me not no so than then also which who whom whose what when where why how can could should would will may might must do does did has have had into about over under more most such very just only one two three many much other some any each every all both own same out up down off again further once here because while although though however'.split(' '));
@@ -4970,14 +4970,70 @@ function thesisCheck(th){th=String(th||'').trim();const L=[],add=(s,t,d)=>L.push
 
 /* ---- flow / transitions ---- */
 const TRANS=/^(however|moreover|furthermore|additionally|in addition|also|similarly|likewise|in contrast|on the other hand|conversely|nevertheless|nonetheless|still|yet|meanwhile|consequently|as a result|therefore|thus|hence|for example|for instance|in particular|specifically|first|firstly|second|secondly|third|finally|lastly|next|then|afterward|later|in conclusion|ultimately|overall|to begin|beyond|while|although|though|despite|because|since|another|this|these|that|such|building on|equally|even so|instead|rather|after|before|when|once|at the same time|by contrast|in short|in fact|indeed|notably|importantly|to conclude|in the end|not only|just as|unlike|like)\b/i;
-function flowCheck(){const ps=hpParas(),out=[];
-  for(let i=1;i<ps.length;i++){const first=hpSents(ps[i])[0]||'';const tr=TRANS.test(first.replace(/^["“'‘(]+/,''));const ov=hpKeys(first).filter(k=>hpKeys(ps[i-1]).includes(k)).length;
-    if(!tr&&ov<1)out.push({k:'jump',i,ex:first,msg:'This paragraph jumps to a new idea with no bridge from the last one. Add a transition or link back.'})}
-  ps.forEach((p,pi)=>{const ss=hpSents(p);let run=1;for(let j=1;j<ss.length;j++){const a=(ss[j-1].split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z]/g,''),b=(ss[j].split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z]/g,'');if(a&&a===b){run++;if(run==3)out.push({k:'same',i:pi,ex:ss[j],msg:`Three sentences in a row start with “${b}”. Mix up how they begin.`})}else run=1}});
-  return out}
 const TRCH=[['Add','In addition,','Similarly,','Beyond this,'],['Contrast','However,','On the other hand,','Even so,'],['Cause','As a result,','Because of this,','Therefore,'],['Example','For example,','In particular,'],['Wrap up','Ultimately,','Overall,']];
 function trAddTo(ex,w){const f=ex.replace(/^\s+/,'');const keepCap=/^(I\b|[A-Z][a-z]+ [A-Z]|[A-Z]{2})/.test(f)||/^[A-Z][a-z]+\b/.test(f)&&!/^(The|A|An|This|These|That|Those|It|In|On|At|As|By|For|With|We|They|He|She|Many|Some|Most|One|When|While|If|Although|Because|There|Their|Its|His|Her|Our|Each|Every|All|After|Before|During|Since|Not|No)\b/.test(f);
   const nf=w+' '+(keepCap?f:f[0].toLowerCase()+f.slice(1));if(!replaceFirst(f,nf))toast('Couldn’t find that sentence. It may have changed.');else toast('Added “'+w+'”');renderWrite()}
+
+
+/* ---- what kind of paper is this? (so the advice fits) ---- */
+const WTYPES=[['argument','Essay with a thesis'],['research','Research paper'],['personal','Personal / narrative'],['lab','Lab / science'],['creative','Creative']];
+function wType(){if(P.wtype)return P.wtype;const t=P.tpl||'';
+  if(/^(narrative|personal|whyus|scholarship|supplement|reflection|g-statement|eventrecap)$/.test(t))return'personal';
+  if(/^(shortstory|screenplay|poetryport)$/.test(t))return'creative';
+  if(/lab|fair|sciarticle|ib-ia|physicslab|engdesign|fieldnotes|statsproject|mathproof|twocolproof/.test(t))return'lab';
+  if(/research|apa-|litreview|history|proposal|g-|sysrev|ib-ee|casestudy|surveyreport|position|ap-sem/.test(t))return'research';
+  const txt=plainText(),w=wcount(txt)||1;const fp=(txt.match(/\b(I|me|my|I'm|I’m|myself)\b/g)||[]).length/w;const dlg=(txt.match(/(^|\n)\s*["“]/g)||[]).length;const cited=(P.sources||[]).length;
+  if((fp>.025||dlg>=2)&&cited<2)return'personal';return'argument'}
+const needsThesis=()=>/^(argument|research)$/.test(wType());
+
+/* ---- smarter flow check ---- */
+function flowCheck(){const ty=wType(),ps=hpParas(),out=[];
+  if(ty=='argument'||ty=='research'){const K=hpKeys(P.thesis||thesisGuess());
+    for(let i=2;i<ps.length-1;i++){const p=ps[i];if(/^["“‘']/.test(p)||p.split(/\s+/).length<40)continue;const first=hpSents(p)[0]||'';if(TRANS.test(first.replace(/^["“'‘(]+/,'')))continue;
+      const fk=hpKeys(first),pk=hpKeys(ps[i-1]);const linkPrev=fk.filter(k=>pk.includes(k)).length,linkTh=hpKeys(p).filter(k=>K.includes(k)).length;
+      if(linkPrev<1&&linkTh<1){const kw=pk.filter(k=>!HSTOP.has(k)&&k.length>4).slice(0,3);out.push({k:'jump',i,ex:first,kw,msg:`This paragraph starts a new point, and nothing in its first sentence connects it to paragraph ${i} or to your thesis. Readers may wonder why it’s here.`})}}
+    out.splice(3)}
+  ps.forEach((p,pi)=>{if(/^["“‘']/.test(p))return;const ss=hpSents(p);let run=1;for(let j=1;j<ss.length;j++){const a=(ss[j-1].split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z]/g,''),b=(ss[j].split(/\s+/)[0]||'').toLowerCase().replace(/[^a-z]/g,'');if(a&&a===b&&!/^(i|the|a)$/.test(b)||a&&a===b&&run>=2){run++;if(run==3)out.push({k:'same',i:pi,ex:ss[j],msg:`Three sentences in a row start with “${b}”. Changing one start makes it read smoother.`})}else run=1}});
+  return out}
+const hpQ=t=>esc(String(t||'').trim().replace(/^["“”‘’']+|["“”‘’']+$/g,''));
+
+/* ---- Ask AI chat ---- */
+const AIQ=[['good','Is this good?','Is this a strong passage for my paper? Give me what works and the one or two most important things to fix.'],['fact','Fact-check it','Fact-check this. Search the web, say which claims are accurate, which are wrong or unsupported, and cite your sources.'],['clear','Make it clearer','Suggest a clearer version that keeps my voice and meaning.'],['grammar','Check grammar','Check grammar, punctuation and word choice. List only real mistakes.'],['simple','Explain it','Explain what this means in simple words.']];
+function aiSys(){const t=plainText().slice(0,9000);return`You are the writing assistant inside Citenest, a site where students write papers. Be honest, specific and encouraging, and keep answers short (under 180 words unless asked). Talk like a helpful tutor, not a robot. Don't write whole papers for students; help them improve their own writing. When you suggest a rewrite of their text, put the rewrite alone inside <rewrite></rewrite> tags so they can swap it in. When asked to fact-check, use web search and name your sources. Use plain text with **bold** and "- " bullets only.
+Paper title: ${pname(P)}. Kind of paper: ${(WTYPES.find(x=>x[0]==wType())||[])[1]||'essay'}. Citation style: ${FMTN[P.fmt]||'none'}.
+Here is the paper so far (for context):
+"""${t}"""`}
+async function aiCall(messages,search){const s=await sampP;if(s){const flat=aiSys()+'\n\n'+messages.map(m=>(m.role=='user'?'Student: ':'You: ')+m.content).join('\n\n')+'\n\nYou:';const r=await s(flat);return{text:r.text||'',sources:[]}}
+  if(!sb)throw{msg:'AI isn’t connected on this site yet.'};const {data}=await sb.auth.getSession();const tok=data&&data.session&&data.session.access_token;if(!tok){AUTH={mode:'signup',step:'email',email:''};renderAuth();throw{msg:'Make a free account to use Ask AI.'}}
+  let r;try{r=await fetch(SUPABASE_URL+'/functions/v1/ai',{method:'POST',headers:{Authorization:'Bearer '+tok,apikey:SUPABASE_ANON_KEY,'content-type':'application/json'},body:JSON.stringify({messages,system:aiSys(),search:!!search})})}catch(e){throw{msg:'Couldn’t reach the AI. Check your internet and try again.'}}
+  const j=await r.json().catch(()=>({}));if(r.status==404)throw{msg:'Ask AI isn’t set up yet. Deploy the “ai” function in Supabase (see supabase/ai-function.ts).'};if(!r.ok)throw{msg:j.error||'The AI had a problem. Try again.'};if(typeof j.used=='number'){S.ai=j.used;save()}return{text:j.text||'',sources:j.sources||[]}}
+function aiMd(t){let s=esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');const L=s.split('\n');let o='',inl=false;L.forEach(l=>{const m=l.match(/^\s*[-•*]\s+(.*)/);if(m){if(!inl){o+='<ul>';inl=true}o+=`<li>${m[1]}</li>`}else{if(inl){o+='</ul>';inl=false}if(l.trim())o+=`<p>${l}</p>`}});if(inl)o+='</ul>';return o}
+function aiOpen(ctx,ask){openHelp('ai');DR.chat=DR.chat||P.aichat||[];if(ctx!=null)DR.ctx=ctx;renderDrawer();if(ask)aiSend(ask);else setTimeout(()=>{const i=$('#aiin');if(i)i.focus()},50)}
+async function aiSend(q,key,label){q=String(q||'').trim();if(!q||DR.busy)return;const ctx=DR.ctx;const search=key=='fact'||/\b(fact.?check|true|accurate|correct|source|evidence|is it real|actually)\b/i.test(q);
+  const content=(ctx?`About this part of my paper:\n"""${ctx}"""\n\n`:'')+q;DR.chat.push({role:'user',content,show:label||q,ctx});DR.busy=true;DR.err='';renderDrawer();
+  try{const r=await aiCall(DR.chat.map(m=>({role:m.role,content:m.content})),search);DR.chat.push({role:'assistant',content:r.text,src:r.sources,ctx})}catch(e){DR.chat.pop();DR.err=e&&e.msg||'Something went wrong. Try again.'}
+  DR.busy=false;P.aichat=DR.chat.slice(-20).map(m=>({role:m.role,content:m.content.slice(0,4000),show:m.show,ctx:m.ctx,src:m.src}));save();renderDrawer();const l=$('#aichat');if(l)l.scrollTop=l.scrollHeight}
+function aiPane(){const C=DR.chat||[];const ctx=DR.ctx;
+  return`<div class="aiw"><div class="aichat" id="aichat">${C.length?C.map((m,i)=>{if(m.role=='user')return`<div class="aim me">${m.ctx?`<q class="aictx">${esc(m.ctx.slice(0,160))}${m.ctx.length>160?'…':''}</q>`:''}${esc(m.show||m.content)}</div>`;
+      const rw=(m.content.match(/<rewrite>([\s\S]*?)<\/rewrite>/)||[])[1];const body=m.content.replace(/<rewrite>([\s\S]*?)<\/rewrite>/,'\n“$1”\n');
+      return`<div class="aim ai">${aiMd(body)}${rw&&m.ctx?`<div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-act="airep" data-i="${i}">Replace my text with this</button><button class="linkb" data-act="aicopy" data-i="${i}">Copy</button></div>`:''}${m.src&&m.src.length?`<div class="aisrc"><b>Sources</b>${m.src.map(s=>`<a href="${esc(safe(s.url))}" target="_blank" rel="noopener">${esc(s.title||host(s.url))}</a>`).join('')}</div>`:''}</div>`}).join('')
+      :`<div class="aihello"><b>Ask anything about your paper.</b><p>Highlight a sentence or paragraph first and pick “Ask AI”, or just type a question below.</p></div>`}${DR.busy?'<div class="aim ai aityping"><i></i><i></i><i></i></div>':''}</div>
+${DR.err?`<p class="err" style="margin:6px 0">${esc(DR.err)}</p>`:''}
+${ctx?`<div class="aictxbar"><q>${esc(ctx.slice(0,200))}${ctx.length>200?'…':''}</q><button class="x" data-act="aictxx" aria-label="Stop asking about this text" title="Remove">×</button></div>`:''}
+<div class="aiq">${AIQ.filter(x=>ctx||x[0]!='simple').map(([k,l,q])=>`<button class="chip" data-act="aiquick" data-k="${k}">${l}</button>`).join('')}</div>
+<form class="aiform" id="aiform"><textarea id="aiin" rows="2" placeholder="${ctx?'Ask about the highlighted text…':'Ask about your paper…'}" ${DR.busy?'disabled':''}></textarea><button class="btn sm" ${DR.busy?'disabled':''}>Send</button></form>
+${C.length?'<button class="linkb aiclear" data-act="aiclear">Clear chat</button>':''}</div>`}
+document.addEventListener('submit',e=>{if(e.target&&e.target.id=='aiform'){e.preventDefault();const i=$('#aiin');aiSend(i&&i.value)}});
+document.addEventListener('keydown',e=>{if(e.target&&e.target.id=='aiin'&&e.key=='Enter'&&!e.shiftKey){e.preventDefault();aiSend(e.target.value)}});
+Object.assign(ACT,{
+  aiquick:b=>{const x=AIQ.find(q=>q[0]==b.dataset.k);if(x)aiSend(x[2],x[0],x[1])},
+  aictxx:()=>{DR.ctx=null;renderDrawer()},aiclear:()=>{DR.chat=[];P.aichat=[];save();renderDrawer()},
+  airep:b=>{const m=DR.chat[+b.dataset.i];const rw=m&&(m.content.match(/<rewrite>([\s\S]*?)<\/rewrite>/)||[])[1];if(!rw||!m.ctx)return;if(replaceFirst(m.ctx.trim(),rw.trim())){toast('Replaced');DR.ctx=rw.trim();renderWrite()}else toast('Couldn’t find that text anymore. Copy it instead.')},
+  aicopy:b=>{const m=DR.chat[+b.dataset.i];const rw=m&&(m.content.match(/<rewrite>([\s\S]*?)<\/rewrite>/)||[])[1];if(rw)copy(null,rw.trim())},
+  sbai:()=>{const t=SB&&SB.txt;$('#selbub')&&$('#selbub').remove();aiOpen(t)},
+  hpwtype:b=>{P.wtype=b.value;save();renderDrawer()},
+  hptrai:b=>{const L=flowCheck();const x=L[+b.dataset.i];if(!x)return;const ps=hpParas();aiOpen(x.ex,`Paragraph ${x.i+1} of my paper starts with the sentence above. The paragraph before it ends: "${(hpSents(ps[x.i-1]||'').slice(-1)[0]||'')}". Suggest a better first sentence that connects the two paragraphs and still introduces the new point.`)}
+});
 
 /* ---- wordiness: passive voice + filler ---- */
 const PASSRE=/\b(is|are|was|were|be|been|being)\s+(\w+ly\s+)?(\w+ed|built|done|made|given|taken|seen|written|known|shown|found|told|held|kept|left|lost|paid|sold|sent|spent|thought|brought|caught|taught|chosen|drawn|driven|eaten|forgotten|grown|hidden|ridden|spoken|stolen|thrown|worn|beaten|bitten|broken|frozen)\b(?!\s+(?:to|that)\b)/gi;
@@ -4996,7 +5052,7 @@ document.addEventListener('input',e=>{if(UI().whl&&e.target&&e.target.id=='ed'){
 /* ---- rubric: auto-check each line ---- */
 function rubAuto(t){const lo=t.toLowerCase(),txt=plainText(),wc=wcount(txt),ps=hpParas();
   if(/counter|rebuttal|opposing|refut|other side|concession/.test(lo)){const has=/\b(critics|opponents|some (may |might |would )?argue|others (argue|claim|believe|say)|on the other hand|although some|skeptics|it could be argued|counterargument|admittedly|granted)\b/i.test(txt);return{s:has?'ok':'bad',d:has?'Found a counterargument.':'No counterargument found. Add what someone who disagrees would say, then answer it.'}}
-  if(/\b(thesis|claim|central argument|position statement)\b/.test(lo)){const L=thesisCheck(P.thesis||thesisGuess());const bad=L.filter(x=>x.s=='bad').length,w=L.filter(x=>x.s=='warn').length;return{s:bad?'bad':w>1?'warn':'ok',d:bad?'Your thesis has problems. Open the Thesis tab.':w?`Thesis is OK. ${w} thing${w>1?'s':''} to tighten in the Thesis tab.`:'Your thesis checks out.'}}
+  if(/\b(thesis|claim|central argument|position statement)\b/.test(lo)){if(!needsThesis())return{s:'manual',d:'Set to a personal or creative piece, so there’s no thesis to check. Tick it when you’re happy with your main idea.'};const L=thesisCheck(P.thesis||thesisGuess());const bad=L.filter(x=>x.s=='bad').length,w=L.filter(x=>x.s=='warn').length;return{s:bad?'bad':w>1?'warn':'ok',d:bad?'Your thesis has problems. Open the Thesis tab.':w?`Thesis is OK. ${w} thing${w>1?'s':''} to tighten in the Thesis tab.`:'Your thesis checks out.'}}
   const wm=lo.match(/(\d[\d,]*)\s*(?:-|–|to)\s*(\d[\d,]*)\s*words?|(\d[\d,]*)\+?\s*words?/);
   if(wm){const a=+(wm[1]||wm[3]).replace(/,/g,''),b=wm[2]?+wm[2].replace(/,/g,''):null;const max=/max|no more|under|limit|up to|at most|fewer/.test(lo);const ok=b?wc>=a&&wc<=b:max?wc<=a:wc>=a;return{s:ok?'ok':'bad',d:`You have ${wc.toLocaleString()} words (needs ${b?a.toLocaleString()+'–'+b.toLocaleString():(max?'at most ':'at least ')+a.toLocaleString()}).`}}
   const pm=lo.match(/(\d+)\s*(?:-|–|to)?\s*(\d+)?\s*(?:full\s+)?pages?/);
@@ -5032,18 +5088,19 @@ function trimItems(){const t=plainText(),out=fillItems().filter(x=>x.save>0).map
 /* ---- panel renderers ---- */
 const WHT=[['thesis','Thesis'],['flow','Flow'],['words','Wordiness'],['trim','Trim'],['rubric','Rubric']];
 const STT=[['units','Units'],['sig','Sig figs'],['graph','Graph'],['chem','Chemistry']];
-function helpDrawer(d){const k=DR.kind,T=k=='whelp'?WHT:STT;if(!T.some(x=>x[0]==DR.sub))DR.sub=T[0][0];
-  const head=`<div class="drh"><b class="hptitle">${k=='whelp'?'Writing help':'STEM help'}</b><button class="x" data-act="dclose" aria-label="Close" title="Close">×</button></div><div class="seg hpseg" role="tablist">${T.map(([s,l])=>`<button role="tab" data-act="hpsub" data-k="${s}" aria-selected="${DR.sub==s}" aria-pressed="${DR.sub==s}">${l}</button>`).join('')}</div>`;
+function helpDrawer(d){const k=DR.kind;if(k=='ai'){d.innerHTML=`<div class="drh"><b class="hptitle">✨ Ask AI</b><button class="x" data-act="dclose" aria-label="Close" title="Close">×</button></div>`+aiPane();const l=$('#aichat');if(l)l.scrollTop=l.scrollHeight;return}
+  const T=k=='whelp'?WHT.filter(x=>x[0]!='thesis'||needsThesis()):STT;if(!T.some(x=>x[0]==DR.sub))DR.sub=T[0][0];
+  const head=`<div class="drh"><b class="hptitle">${k=='whelp'?'Writing help':'STEM help'}</b><button class="x" data-act="dclose" aria-label="Close" title="Close">×</button></div>${k=='whelp'?`<label class="hptype">Writing a <select id="hpwtype" aria-label="Kind of paper">${WTYPES.map(([v,l])=>`<option value="${v}" ${wType()==v?'selected':''}>${l}</option>`).join('')}</select></label>`:''}<div class="seg hpseg" role="tablist">${T.map(([s,l])=>`<button role="tab" data-act="hpsub" data-k="${s}" aria-selected="${DR.sub==s}" aria-pressed="${DR.sub==s}">${l}</button>`).join('')}</div>`;
   let b='';const s=DR.sub;DR.items=[];
-  const itemsHTML=(L,empty)=>{DR.items=L;return L.length?L.map((x,i)=>`<div class="iss loc" data-act="sgloc" data-i="${i}" tabindex="0" title="Show me where"><b>${esc(x.type)}${x.n>1?` <span class="mute">×${x.n}</span>`:''}</b><q>${esc((x.ex||'').trim())}</q>${esc(x.msg)}${x.fix!=null?`<div class="row" style="margin-top:8px"><button class="btn sm" data-act="sgfix" data-i="${i}">${x.fix.trim()?'Change to “'+esc(x.fix.trim())+'”':'Cut it'}</button></div>`:''}</div>`).join(''):`<p class="hpok">✓ ${empty}</p>`};
+  const itemsHTML=(L,empty)=>{DR.items=L;return L.length?L.map((x,i)=>`<div class="iss loc" data-act="sgloc" data-i="${i}" tabindex="0" title="Show me where"><b>${esc(x.type)}${x.n>1?` <span class="mute">×${x.n}</span>`:''}</b><q>${hpQ(x.ex)}</q>${esc(x.msg)}${x.fix!=null?`<div class="row" style="margin-top:8px"><button class="btn sm" data-act="sgfix" data-i="${i}">${x.fix.trim()?'Change to “'+esc(x.fix.trim())+'”':'Cut it'}</button></div>`:''}</div>`).join(''):`<p class="hpok">✓ ${empty}</p>`};
   if(k=='whelp'){
     if(s=='thesis'){const th=P.thesis!=null?P.thesis:thesisGuess();const L=thesisCheck(th);const ok=L.filter(x=>x.s=='ok').length;
       b=`<p class="mute hpd">We guessed your thesis from your first paragraph. Fix it if that’s not it.</p><textarea id="hpth" rows="3" placeholder="Your thesis statement">${esc(th)}</textarea>
 <div class="row" style="gap:6px;margin:8px 0 12px"><button class="ghost sm" data-act="hpthsel">Use my selection</button>${P.thesis!=null?'<button class="linkb" data-act="hpthauto">Guess again</button>':''}</div>
 <p class="hpscore"><b>${ok} of ${L.length}</b> checks passed</p><div class="rubbar"><i style="width:${Math.round(ok/L.length*100)}%"></i></div>${L.map(x=>hpRow(x)).join('')}
 ${AIOK?`<div class="drsub"><b>Second opinion</b><p class="mute" style="font-size:13px;margin:4px 0 8px">AI reads your thesis and suggests a stronger version.</p><button class="ghost sm" data-act="hpthai" ${DR.busy?'disabled':''}>${DR.busy?'Thinking…':'Ask AI'}</button>${DR.thai?`<div class="hpai">${DR.thai}</div>`:''}${DR.err?`<p class="err">${esc(DR.err)}</p>`:''}</div>`:''}`}
-    else if(s=='flow'){const L=flowCheck();DR.items=L.map(x=>({type:x.k=='jump'?'Paragraph '+(x.i+1)+' jumps topic':'Same start',ex:x.ex,msg:x.msg,fix:null}));
-      b=`<p class="mute hpd">Checks how your paragraphs connect. Tap a phrase to add it to the start of that paragraph.</p>${L.length?L.map((x,i)=>`<div class="iss loc" data-act="sgloc" data-i="${i}" tabindex="0"><b>${esc(DR.items[i].type)}</b><q>${esc(x.ex.slice(0,120))}</q>${esc(x.msg)}${x.k=='jump'?`<div class="trch">${TRCH.map(([g,...ws])=>`<span><i>${g}</i>${ws.map(w=>`<button class="chip" data-act="hptr" data-i="${i}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</span>`).join('')}</div>`:''}</div>`).join(''):'<p class="hpok">✓ Your paragraphs flow into each other.</p>'}`}
+    else if(s=='flow'){const L=flowCheck();const ty=wType();DR.items=L.map(x=>({type:x.k=='jump'?'Paragraph '+(x.i+1):'Same start',ex:x.ex,msg:x.msg,fix:null}));
+      b=`<p class="mute hpd">${ty=='argument'||ty=='research'?'Looks for body paragraphs that start a new point without connecting it to the one before or to your thesis.':'Stories and personal essays can jump scenes on purpose, so this only checks for repeated sentence starts.'}</p>${L.length?L.map((x,i)=>`<div class="iss loc" data-act="sgloc" data-i="${i}" tabindex="0"><b>${esc(DR.items[i].type)}</b><q>${hpQ(x.ex.slice(0,140))}</q>${esc(x.msg)}${x.k=='jump'?`<p class="hptip">${x.kw&&x.kw.length?`Try echoing an idea from the paragraph before (like <b>${esc(x.kw[0])}</b>), or start with a phrase:`:'Start with a phrase that shows how it connects:'}</p><div class="trch1">${['In addition,','However,','As a result,','For example,'].map(w=>`<button class="chip" data-act="hptr" data-i="${i}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>${AIOK?`<button class="linkb" data-act="hptrai" data-i="${i}" style="margin-top:6px">✨ Ask AI for a better first sentence</button>`:''}`:''}</div>`).join(''):'<p class="hpok">✓ Nothing to fix here.</p>'}`}
     else if(s=='words'){const F=fillItems(),Pv=passItems();
       b=`<label class="chk hptog"><input type="checkbox" id="hpwhl" ${UI().whl?'checked':''}> Highlight them in my paper${P.mode!=='docs'?' <span class="mute">(Docs style only)</span>':''}</label><p class="mute hpd"><span class="hpk pass"></span> Passive voice · <span class="hpk fill"></span> Filler words</p>${itemsHTML([...F,...Pv],'No filler words or passive voice found.')}`}
     else if(s=='trim'){const wc=wcount(plainText());const lim=+(P.wlimit||P.goal||0);const L=trimItems();const can=L.reduce((a,x)=>a+x.save*(x.n||1),0);
@@ -5070,7 +5127,7 @@ ${AIOK?`<div class="drsub"><b>Grade it with AI</b><p class="mute" style="font-si
       b=`<label class="chk hptog"><input type="checkbox" id="hpchem" ${UI().chem?'checked':''}> <span>Auto-format formulas as I type<br><span class="mute" style="font-size:12.5px">H2O becomes H₂O</span></span></label>
 ${L.length?`<p class="mute hpd">${L.length} formula${L.length>1?'s':''} in your paper could use subscripts: ${L.slice(0,6).map(x=>'<b style="color:var(--ink)">'+esc(x)+'</b>').join(', ')}${L.length>6?'…':''}</p><button class="ghost sm" data-act="hpchemfix">Fix them all</button>`:'<p class="hpok">✓ Formulas look right.</p>'}${P.mode=='code'?'<p class="mute" style="font-size:12.5px">In LaTeX, write formulas as <code>H$_2$O</code>.</p>':''}
 <h4 class="hph">Balance an equation</h4><input id="cbal" placeholder="e.g. C3H8 + O2 -> CO2 + H2O" value="${esc(DR.cbal||'')}" autocomplete="off" spellcheck="false"><div id="cbout" class="ucout">${balHTML(DR.cbal||'')}</div>`}}
-  d.innerHTML=head+`<div class="hpbody">${b}</div>`}
+  d.innerHTML=head+`<div class="hpbody">${b}${AIOK&&k=='whelp'?`<button class="ghost sm hpaskai" data-act="aiopen">✨ Ask AI about my paper</button>`:''}</div>`}
 
 /* ---- units ---- */
 const DIMN=['m','kg','s','A','K','mol'];
@@ -5160,7 +5217,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!DR)return;
   if(t.id=='ucalc'){DR.ucalc=t.value;$('#ucout').innerHTML=ucalcHTML(t.value)}else if(t.id=='scalc'){DR.scalc=t.value;$('#scout').innerHTML=scalcHTML(t.value)}else if(t.id=='cbal'){DR.cbal=t.value;$('#cbout').innerHTML=balHTML(t.value)}
   else if(t.id=='hpth'){P.thesis=t.value;save();clearTimeout(DR.tht);DR.tht=setTimeout(()=>{const a=document.activeElement===t,ss=t.selectionStart;renderDrawer();const n=$('#hpth');if(n&&a){n.focus();n.setSelectionRange(ss,ss)}},500)}
   else if(t.id=='hplim'){P.wlimit=+t.value||0;save();clearTimeout(DR.lt);DR.lt=setTimeout(()=>{renderDrawer();const n=$('#hplim');if(n){n.focus();const v=n.value;n.value='';n.value=v}},600)}});
-document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id=='hpwhl'){UI().whl=t.checked;save();hlRun()}else if(t.id=='hpchem'){UI().chem=t.checked;save();toast(t.checked?'Formulas will get subscripts as you type':'Auto-format off')}});
+document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id=='hpwtype'){P.wtype=t.value;save();renderDrawer();return}if(t.id=='hpwhl'){UI().whl=t.checked;save();hlRun()}else if(t.id=='hpchem'){UI().chem=t.checked;save();toast(t.checked?'Formulas will get subscripts as you type':'Auto-format off')}});
 
 /* Docs shows “curly” quotes and ’ apostrophes like the LaTeX preview does (LaTeX always curls them) */
 function smartTxt(v){return v.replace(/(^|[\s(\[{\u2014\u2013-])"/g,'$1\u201c').replace(/"/g,'\u201d').replace(/'/g,'\u2019')}
@@ -5178,7 +5235,7 @@ document.addEventListener('keydown',()=>{const b=$('#selbub');if(b)b.remove()});
 function sbShow(e){const old=$('#selbub');if(old)old.remove();if(!P||TAB!=='write'||!e.target.closest)return;const t=e.target.closest('#ed,#mded,#codeed,[data-bv],.tpage,.txpage,#prev');if(!t)return;let txt='';
   if(t.tagName=='TEXTAREA')txt=t.value.slice(t.selectionStart,t.selectionEnd);else{const s=getSelection();txt=s.isCollapsed?'':s.toString()}txt=txt.trim();if(!txt||txt.length>600||/\n\s*\n/.test(txt)&&txt.length>300)return;
   const words=txt.split(/\s+/).length;SB={txt,docs:t.id=='ed'};const b=document.createElement('div');b.id='selbub';b.className='selbub';b.setAttribute('role','toolbar');
-  b.innerHTML=`${words<=3?'<button data-act="sbdef">📖 Define</button>':''}${t.id=='ed'?'<button data-act="sbtr">文A Translate</button>':''}<button data-act="sbread">🔊 Read aloud</button>${words>=8&&words<=60?'<button data-act="sbthesis">Check as thesis</button>':''}`;
+  b.innerHTML=`${AIOK?'<button data-act="sbai">✨ Ask AI</button>':''}${words<=3?'<button data-act="sbdef">📖 Define</button>':''}${t.id=='ed'?'<button data-act="sbtr">文A Translate</button>':''}<button data-act="sbread">🔊 Read aloud</button>${words>=8&&words<=60&&needsThesis()?'<button data-act="sbthesis">Check as thesis</button>':''}`;
   document.body.appendChild(b);const w=b.offsetWidth;b.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px';b.style.top=Math.max(8,e.clientY-b.offsetHeight-14)+'px'}
 
 /* ---- read aloud ---- */
@@ -5219,7 +5276,7 @@ function qlCard(q,i){const s=P.sources[i];let c=$('#qlcard');if(!c){c=document.c
 let CP=null;
 function cpItems(){const L=[];const go=h=>()=>{location.hash=h};
   L.push(['New paper','Start',go('new')],['Home','Go to',go('')],['Your work','Go to',go('work')],['Folders','Go to',go('work/folders')],['Starred','Go to',go('work/starred')],['Trash','Go to',go('work/trash')],['Settings','Go to',go('settings')],['Changelog','Go to',go('changelog')],['Citenest Wrapped','Go to',go('wrapped')]);
-  if(P&&/^#p\//.test(location.hash)){L.push(['Writing help','Tool',()=>openHelp('whelp')],['Thesis checker','Writing help',()=>openHelp('whelp','thesis')],['Transitions & flow','Writing help',()=>openHelp('whelp','flow')],['Passive voice & filler','Writing help',()=>openHelp('whelp','words')],['Trim to a word limit','Writing help',()=>openHelp('whelp','trim')],['Rubric check','Writing help',()=>openHelp('whelp','rubric')],
+  if(P&&/^#p\//.test(location.hash)){L.push(['Ask AI','Tool',()=>aiOpen(null)],['Writing help','Tool',()=>openHelp('whelp')],['Thesis checker','Writing help',()=>openHelp('whelp','thesis')],['Transitions & flow','Writing help',()=>openHelp('whelp','flow')],['Passive voice & filler','Writing help',()=>openHelp('whelp','words')],['Trim to a word limit','Writing help',()=>openHelp('whelp','trim')],['Rubric check','Writing help',()=>openHelp('whelp','rubric')],
     ['STEM help','Tool',()=>openHelp('stem')],['Unit checker','STEM help',()=>openHelp('stem','units')],['Sig figs','STEM help',()=>openHelp('stem','sig')],['Graph a table','STEM help',()=>openHelp('stem','graph')],['Balance a chemical equation','STEM help',()=>openHelp('stem','chem')],
     ['Read aloud','Tool',()=>raStart()],['Focus timer','Tool',()=>ftSolo()],['Turn in to Google Classroom','Tool',()=>gcModal()],['Sources','Paper',go(`p/${P.id}/shelf`)],['Quotes','Paper',go(`p/${P.id}/quotes`)],[WCN[P.fmt]||'Works Cited','Paper',go(`p/${P.id}/cited`)],['Versions','Paper',go(`p/${P.id}/history`)],['Export','Paper',go(`p/${P.id}/export`)]);
     if(P.mode=='docs'&&typeof menus=='function'){try{const M=menus();const walk=(arr,path)=>arr.forEach(x=>{if(!x||x.sep)return;if(x.sub)walk(x.sub,path+' › '+x.l);else if(x.a&&(!x.dis||!x.dis()))L.push([x.l,path,x.a,x.k])});Object.entries(M).forEach(([k,arr])=>walk(arr,k))}catch(_){}}}
@@ -5289,7 +5346,7 @@ async function wrapDownload(){const svg=wrapCardSVG(wrapStats());const img=new I
 
 /* ---- actions ---- */
 Object.assign(ACT,{
-  whelp:()=>openHelp('whelp'),stemh:()=>openHelp('stem'),
+  whelp:()=>openHelp('whelp'),stemh:()=>openHelp('stem'),aiopen:()=>aiOpen(null),
   hpsub:b=>{DR.sub=b.dataset.k;UI()[DR.kind=='whelp'?'whsub':'stsub']=DR.sub;save();renderDrawer()},
   hpthsel:()=>{const t=(SEL&&SEL.text)||selText()||LASTSENT||'';if(!t.trim())return toast('Highlight your thesis in the paper first');P.thesis=t.trim();save();renderDrawer()},
   hpthauto:()=>{delete P.thesis;save();renderDrawer()},
@@ -5350,5 +5407,5 @@ ${st.users!=null?`<div class="antiles" style="margin-top:14px">${tile(st.shared|
 Object.assign(ACT,{anrange:async b=>{AN.days=+b.dataset.n;$('#anbody').innerHTML='<p class="mute">Loading…</p>';await anLoad();anPaint()},anrefresh:async()=>{await anLoad();anPaint();toast('Updated')}});
 
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
-window.console.log('[Citenest] build 2026-12-07i');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
+window.console.log('[Citenest] build 2026-12-07j');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
