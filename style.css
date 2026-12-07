@@ -1593,3 +1593,4 @@ a.crbadge:hover{filter:brightness(1.08)}
 @media(max-width:700px),(max-height:560px){.cawley{--cw:84px!important}}
 @media(max-height:560px){.tb{position:static}.drh{top:0}}
 @media(max-width:860px){.side .ptitle{width:calc(100% - 28px);margin-left:14px;margin-right:14px}.side .tabs{max-width:100%}}
+.side{overflow-x:hidden}.sidefoot .acct{flex-wrap:wrap;row-gap:6px;min-width:0}.sidefoot .acct .credits{max-width:100%!important;flex:1 1 120px;min-width:0}.sidefoot .crbadge{margin-left:0}
