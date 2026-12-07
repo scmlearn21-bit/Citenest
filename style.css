@@ -1613,3 +1613,7 @@ a.crbadge:hover{filter:brightness(1.08)}
 .hpaskai{margin-top:16px;width:100%}
 .iss q,.tic q{quotes:'“' '”'}
 body:has(.work.drawer) .cawley{display:none}
+/* Google Docs-style light blue highlight when you select text */
+#ed ::selection,#ed::selection,.page ::selection,.txpg ::selection,.prev ::selection,.page.pnative ::selection{background:#b4d7ff;color:inherit}
+#codeed::selection,#mded::selection,[data-bv]::selection,.cedwrap textarea::selection{background:rgba(120,170,255,.38)}
+:root[data-theme=light] #codeed::selection,:root[data-theme=light] #mded::selection,:root[data-theme=light] [data-bv]::selection{background:#b4d7ff}
