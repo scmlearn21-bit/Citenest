@@ -26,8 +26,24 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${pad(d.getMonth()
 /* ---------- state ---------- */
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.papers))S={papers:[],ai:0};
-let saveT=null;const save=()=>{if(saveT)return;saveT=setTimeout(()=>{saveT=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof cloudSave=='function'&&typeof sb!='undefined'&&sb&&USER&&USER.id)cloudSave();else setSaved('Saved on this device')},40)};
-function flushLocal(){if(saveT){clearTimeout(saveT);saveT=null}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+try{delMergeBoot(JSON.parse(localStorage.getItem('cn.del')))}catch(e){}
+let saveT=null;const save=()=>{if(saveT)return;saveT=setTimeout(()=>{saveT=null;lsPut();if(typeof cloudSave=='function'&&typeof sb!='undefined'&&sb&&USER&&USER.id)cloudSave();else setSaved('Saved on this device')},40)};
+function lsPut(){delSave();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,trash:(S.trash||[]).map(t=>({...t,history:[]})),papers:S.papers.map(p=>({...p,history:(p.history||[]).slice(-3)}))}));console.log('[Citenest] storage nearly full, trimmed old version history')}catch(_){console.log('[Citenest] could not save on this device (storage full)')}}}
+function flushLocal(){if(saveT){clearTimeout(saveT);saveT=null}lsPut()}
+/* Trash tombstones: S.del[id]={t:deleted at,r:restored at,x:1 if deleted forever}. A paper is in the trash while t>r.
+   Kept in its own small localStorage key too, so it sticks even if the main save is too big for the browser. */
+const DELK='cn.del';
+function delMergeBoot(o){delMerge(o);delApply()}
+function delMap(){S.del=S.del||{};return S.del}
+function delMerge(o){if(!o)return;const D=delMap();Object.entries(o).forEach(([id,v])=>{if(!v)return;const c=D[id]||{};D[id]={t:Math.max(c.t||0,v.t||0),r:Math.max(c.r||0,v.r||0),...((c.x||v.x)?{x:1}:{})}})}
+function delSave(){try{localStorage.setItem(DELK,JSON.stringify(delMap()))}catch(e){}}
+function isDel(id){const d=(S.del||{})[id];return!!d&&(d.t||0)>(d.r||0)}
+function delMark(id,f){const D=delMap(),c=D[id]||{};D[id]=f=='r'?{t:c.t||0,r:Date.now()}:{t:Date.now(),r:c.r||0,...(f=='x'?{x:1}:{})};delSave()}
+/* make papers / trash agree with the tombstones */
+function delApply(){const D=delMap();S.trash=S.trash||[];
+  (S.trash||[]).forEach(t=>{if(t&&t.id&&!D[t.id])D[t.id]={t:t.deletedAt||Date.now(),r:0}});
+  const keep=[];S.papers.forEach(p=>{if(p&&isDel(p.id)){if(!S.trash.some(t=>t.id===p.id)&&!D[p.id].x){const t=JSON.parse(JSON.stringify(p));t.history=[];t.deletedAt=D[p.id].t;S.trash.unshift(t)}}else keep.push(p)});S.papers=keep;
+  S.trash=S.trash.filter(t=>{if(!t||!t.id)return false;const d=D[t.id];if(d&&d.x&&isDel(t.id))return false;if(!isDel(t.id)){if(!S.papers.some(p=>p.id===t.id)){const p=Object.assign({},t);delete p.deletedAt;S.papers.push(p)}return false}return true})}
 function setSaved(m){const e=document.getElementById('savest');if(e)e.textContent=m}
 const newPaper=mode=>{const p={id:uid(),title:'',mode,fmt:(S&&S.ui&&S.ui.deffmt)||'mla',font:(S&&S.ui&&S.ui.deffont)||undefined,indent:0.5,updated:Date.now(),color:COLORS[Math.floor(Math.random()*COLORS.length)],head:{name:'',teacher:'',course:'',date:''},docs:'',code:'',md:'',boxes:['Abstract','Introduction','Body','Conclusion'].map(k=>({id:uid(),k,v:''})),sources:[],quotes:[]};p.code=texTemplate(p);syncAll(p);return p};
 const PHD={name:'[First Name Last Name]',teacher:'[Teacher/Professor]',course:'[Course Name]',title:'[Paper Title]'};
@@ -62,7 +78,7 @@ let cloudT=null,dirty=false,lastCloud=0,pushing=false;
 function cloudSave(){if(!sb||!USER||!USER.id)return;dirty=true;setSaved('Saving…');if(cloudT)return;cloudT=setTimeout(pushCloud,Math.max(0,800-(Date.now()-lastCloud)))}
 async function pushCloud(){cloudT=null;if(!dirty||!sb||!USER||!USER.id)return;if(pushing){cloudT=setTimeout(pushCloud,250);return}
   dirty=false;pushing=true;lastCloud=Date.now();
-  try{const {error}=await sb.from('user_data').upsert({user_id:USER.id,data:{papers:S.papers,folders:S.folders||[],folderDel:S.folderDel||{},trash:(S.trash||[]).map(t=>({...t,history:[]})),ai:S.ai||0,checks:S.checks||0},updated_at:new Date().toISOString()});
+  try{const {error}=await sb.from('user_data').upsert({user_id:USER.id,data:{papers:S.papers,folders:S.folders||[],folderDel:S.folderDel||{},del:S.del||{},trash:(S.trash||[]).map(t=>({...t,history:[]})),ai:S.ai||0,checks:S.checks||0},updated_at:new Date().toISOString()});
     if(error)throw error;setSaved(dirty?'Saving…':'Saved to your account')}
   catch(e){dirty=true;setSaved(navigator.onLine===false?'Offline · saved on this device':'Retrying…');console.log('[Citenest] sync error',e&&e.message);if(!cloudT)cloudT=setTimeout(pushCloud,3000)}
   pushing=false;if(dirty&&!cloudT)cloudT=setTimeout(pushCloud,800)}
@@ -72,17 +88,17 @@ addEventListener('pagehide',flushAll);addEventListener('online',()=>{if(sb&&USER
 setInterval(()=>{if(P)flushLocal()},5000);
 /* Merge another copy of your data (the cloud, or another open tab) into this one.
    Trash wins over an older copy of the same paper, so deleting sticks. Same objects are kept so an open paper isn't lost. */
-function mergeState(d){if(!d)return false;let changed=false;const byId=new Map(S.papers.map(p=>[p.id,p]));
+function mergeState(d){if(!d)return false;let changed=false;const dk0=JSON.stringify(S.del||{});delMerge(d.del);const byId=new Map(S.papers.map(p=>[p.id,p]));
   const tm=new Map();[...(d.trash||[]),...(S.trash||[])].forEach(t=>{if(!t||!t.id)return;const q=tm.get(t.id);if(!q||(t.deletedAt||0)>(q.deletedAt||0))tm.set(t.id,t)});
   (d.papers||[]).forEach(q=>{if(!q||!q.id)return;const p=byId.get(q.id);if(!p){byId.set(q.id,q);S.papers.push(q);changed=true;return}
     if((q.updated||0)>(p.updated||0)){const keepF=p.folder,keepM=p.moved,keepPin=p.pinned;Object.keys(p).forEach(k=>{if(!(k in q))delete p[k]});Object.assign(p,q);if((keepM||0)>(q.moved||0)){if(keepF)p.folder=keepF;else delete p.folder;p.moved=keepM;p.pinned=keepPin}changed=true}
     else if((q.moved||0)>(p.moved||0)){if(q.folder)p.folder=q.folder;else delete p.folder;p.moved=q.moved;if(q.pinned!=null)p.pinned=q.pinned;changed=true}
     if((q.opened||0)>(p.opened||0))p.opened=q.opened});
-  const before=S.papers.length;S.papers=S.papers.filter(p=>{const t=tm.get(p.id);return!t||(p.updated||0)>(t.deletedAt||0)});if(S.papers.length!==before)changed=true;
+  const before=S.papers.length;S.papers=S.papers.filter(p=>{const t=tm.get(p.id),dd=(S.del||{})[p.id];return dd?!isDel(p.id):(!t||(p.updated||0)>(t.deletedAt||0))});if(S.papers.length!==before)changed=true;
   const nt=[...tm.values()].filter(t=>!S.papers.some(p=>p.id===t.id));if(nt.length!==(S.trash||[]).length)changed=true;S.trash=nt;
   const fm=new Map();(d.folders||[]).forEach(f=>fm.set(f.id,f));(S.folders||[]).forEach(f=>{const q=fm.get(f.id);fm.set(f.id,!q||(f.moved||0)>=(q.moved||0)?f:Object.assign(f,{parent:q.parent,moved:q.moved,name:q.name,color:q.color}))});
   if(d.folderDel){S.folderDel=Object.assign({},S.folderDel||{},d.folderDel)}const fd=S.folderDel||{};const nf=[...fm.values()].filter(f=>!(fd[f.id]&&fd[f.id]>=(f.moved||0)));if(nf.length!==(S.folders||[]).length)changed=true;S.folders=nf;
-  S.ai=Math.max(S.ai||0,d.ai||0);S.checks=Math.max(S.checks||0,d.checks||0);try{wNorm()}catch(_){}return changed}
+  S.ai=Math.max(S.ai||0,d.ai||0);S.checks=Math.max(S.checks||0,d.checks||0);const np=S.papers.length,nt2=S.trash.length;delApply();if(np!==S.papers.length||nt2!==S.trash.length||dk0!==JSON.stringify(S.del||{}))changed=true;delSave();try{wNorm()}catch(_){}return changed}
 /* another tab saved: fold its changes in (so a paper you trashed there doesn't come back from this tab) */
 addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;let d=null;try{d=JSON.parse(e.newValue)}catch(_){return}if(mergeState(d)){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}if(P&&!S.papers.includes(P)&&!S.papers.some(p=>p.id===P.id)){P=null;location.hash='work';return}const h=location.hash.slice(1).split('/')[0];if(h=='work'||h==''||h=='home')try{rerenderList()}catch(_){}}});
 async function cloudLoad(){if(!sb||!USER||!USER.id)return;try{const {data,error}=await sb.from('user_data').select('data').eq('user_id',USER.id).maybeSingle();if(error)throw error;
@@ -1012,7 +1028,7 @@ document.addEventListener('dragend',e=>{$$('.pc2.dragging').forEach(c=>c.classLi
 document.addEventListener('dragover',e=>{const t=e.target.closest&&e.target.closest('[data-drop]');if(t&&[...e.dataTransfer.types].includes('text/cn-paper')){e.preventDefault();$$('.fchip.over').forEach(c=>c!==t&&c.classList.remove('over'));t.classList.add('over')}});
 document.addEventListener('drop',e=>{const t=e.target.closest&&e.target.closest('[data-drop]');const id=e.dataTransfer&&e.dataTransfer.getData('text/cn-paper');if(t&&id){e.preventDefault();e.stopPropagation();const p=S.papers.find(x=>x.id===id);if(!p)return;const f=t.dataset.drop;if(f=='none')delete p.folder;else p.folder=f;p.moved=Date.now();save();rerenderList();const fo=folderOf(p);toast(fo?'Moved to '+fo.name:'Removed from folder')}},true);
 const TRASH_DAYS=30;
-function trashPaper(p){S.trash=S.trash||[];const t=JSON.parse(JSON.stringify(p));t.deletedAt=Math.max(Date.now(),(p.updated||0)+1);S.trash.unshift(t);S.papers=S.papers.filter(x=>x.id!==p.id);S.tabs=(S.tabs||[]).filter(x=>x!==p.id);save()}
+function trashPaper(p){S.trash=S.trash||[];delMark(p.id);const t=JSON.parse(JSON.stringify(p));t.history=[];t.deletedAt=Math.max(Date.now(),(p.updated||0)+1);S.trash=S.trash.filter(x=>x.id!==p.id);S.trash.unshift(t);S.papers=S.papers.filter(x=>x.id!==p.id);S.tabs=(S.tabs||[]).filter(x=>x!==p.id);save()}
 function purgeTrash(){const cut=Date.now()-TRASH_DAYS*864e5;const n=(S.trash||[]).length;S.trash=(S.trash||[]).filter(t=>(t.deletedAt||0)>cut);if(S.trash.length!==n)save()}
 const sortPapers=(arr,how)=>{const f={recent:(a,b)=>b.updated-a.updated,name:(a,b)=>pname(a).localeCompare(pname(b)),words:(a,b)=>wcount(plainText(b))-wcount(plainText(a))}[how]||((a,b)=>b.updated-a.updated);return arr.slice().sort((a,b)=>(!!b.pinned-!!a.pinned)||f(a,b))};
 function trashCard(t){const left=Math.max(1,Math.ceil(((t.deletedAt||0)+TRASH_DAYS*864e5-Date.now())/864e5));return`<div class="pcard pc2 ptrash"><div class="pclink"><div class="spine" style="background:${pcolor(t)}"></div><h3>${esc(pname(t))}</h3><span class="mute" style="font-size:13px">Deleted ${ago(t.deletedAt)}</span><span class="mute" style="font-size:12px;margin-top:auto">Gone for good in ${left} day${left==1?'':'s'}</span><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-act="trestore" data-id="${t.id}">Restore</button><button class="ghost sm" data-act="tkill" data-id="${t.id}">Delete forever</button></div></div></div>`}
@@ -1092,12 +1108,13 @@ function wFilterPapers(){let ps=S.papers.slice();const now=Date.now(),day=864e5;
   if(WF.loc)ps=ps.filter(p=>WF.loc=='none'?!folderOf(p):folderOf(p)&&(p.folder==WF.loc||fUnder(p.folder,WF.loc)));
   return ps.sort((a,b)=>Math.max(b.opened||0,b.updated||0)-Math.max(a.opened||0,a.updated||0))}
 function wChip(id,ic,label,opts,val){return`<label class="wchip${val?' on':''}">${ic}<select id="${id}" aria-label="${label}"><option value="">${label}</option>${opts.map(([v,l])=>`<option value="${v}" ${val==v?'selected':''}>${esc(l)}</option>`).join('')}</select><svg class="wcar" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="currentColor"/></svg></label>`}
+let WPV=false;
 function wPrevP(ps){const k=[...WSEL].reverse().find(x=>x.startsWith('p:'));return(k&&S.papers.find(p=>p.id===k.slice(2)))||(ps||wFilterPapers())[0]}
 function wPrevHTML(p){if(!p)return'<p class="mute">Pick a paper to peek inside.</p>';const f=folderOf(p),w=wcount(plainText(p)),src=(p.sources||[]).length,d=p.due&&dueTxt(p.due);
   return`<div class="wpvpage" style="--pc:${pcolor(p)}"><div class="wpvbox"><div class="wmini page ${p.fmt=='none'?'fnone':''}">${wThumb(p)}</div></div></div>
-<p class="wpvk">${MODEN[p.mode]||''}</p><h2 class="wpvt">${esc(pname(p))}</h2>
+<p class="wpvk"><span class="ktag km-${p.mode}">${MODEN[p.mode]||''}</span></p><h2 class="wpvt">${esc(pname(p))}</h2>
 <dl class="wpvd"><dt>Folder</dt><dd>${f?`<i style="background:${f.color}"></i>${esc(f.name)}`:'—'}</dd><dt>Edited</dt><dd>${esc(wWhen(p.updated))}</dd><dt>Words</dt><dd>${w.toLocaleString()}${p.goal?' / '+Number(p.goal).toLocaleString():''}</dd><dt>Sources</dt><dd>${src}</dd>${d?`<dt>Due</dt><dd>${esc(d)}</dd>`:''}</dl>
-<div class="wpvb"><a class="btn" href="#p/${p.id}/${p.lastTab||'write'}">Open</a><button class="ghost" data-act="wmove" data-k="p:${p.id}">Move</button><button class="ghost" data-act="ppin" data-id="${p.id}" aria-label="${p.pinned?'Remove star':'Star'}">${p.pinned?'★':'☆'}</button></div>`}
+<div class="wpvb"><a class="btn" href="#p/${p.id}/${p.lastTab||'write'}">Open</a><span class="wpvmv"><button class="ghost" data-act="wmove" data-pv="1" data-k="p:${p.id}">Move</button>${WMOVE==='p:'+p.id&&WPV?wMoveList(new Set(['p:'+p.id])):''}</span><button class="ghost" data-act="ppin" data-id="${p.id}" aria-label="${p.pinned?'Remove star':'Star'}">${p.pinned?'★':'☆'}</button></div>`}
 function wDueHTML(){const now=new Date(new Date().toDateString()).getTime();const ds=S.papers.filter(p=>p.due).map(p=>({p,t:new Date(p.due+'T00:00:00').getTime()})).filter(x=>x.t>=now-864e5*3&&x.t<=now+864e5*14).sort((a,b)=>a.t-b.t).slice(0,3);
   if(!ds.length)return'';return`<div class="wdue3">${ds.map(({p,t})=>{const w=wcount(plainText(p)),g=+p.goal||0,pct=g?Math.min(100,Math.round(w/g*100)):0,soon=t-now<=864e5;
   return`<a class="wduec${soon?' hot':''}" href="#p/${p.id}/${p.lastTab||'write'}" style="--pc:${pcolor(p)}"><span class="wdk">${esc(dueTxt(p.due))}</span><b>${esc(pname(p))}</b><span class="wdm">${g?`${w.toLocaleString()} / ${g.toLocaleString()} words`:`${w.toLocaleString()} words`} · ${(p.sources||[]).length} sources</span>${g?`<span class="wdbar"><i style="width:${pct}%"></i></span>`:''}</a>`}).join('')}</div>`}
@@ -1106,11 +1123,11 @@ function wHome(){const u=UI();const grid=(u.wview||'grid')=='grid';const ps=wFil
   const nm=((S.ui||{}).me||{}).name||(typeof MYPROF!=='undefined'&&MYPROF&&MYPROF.name)||'';const first=String(nm).trim().split(/\s+/)[0];const hr=new Date().getHours();
   const hello=(hr<5?'Up late':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+(first?', '+esc(first):'');
   const sec=(k,t,sub,body,right)=>`<section class="wsec2"><div class="wsech"><button class="wsect" data-act="wsect" data-s="${k}" aria-expanded="${!u['wc_'+k]}"><span class="wcv">${u['wc_'+k]?'+':'–'}</span><span>${t}</span>${sub?`<em>${sub}</em>`:''}</button>${right||''}</div>${u['wc_'+k]?'':body}</section>`;
-  const dots=key=>`<span class="wdots"><button class="pmenu wdot" data-act="wmenu" data-k="${key}" aria-label="More">⋯</button>${WMENU===key?wRowMenu(key):''}${WMOVE===key?wMoveList(new Set([key])):''}</span>`;
+  const dots=key=>`<span class="wdots"><button class="pmenu wdot" data-act="wmenu" data-k="${key}" aria-label="More">⋯</button>${WMENU===key?wRowMenu(key):''}${WMOVE===key&&!WPV?wMoveList(new Set([key])):''}</span>`;
   const fBub=f=>{const key='f:'+f.id,n=fDeep(f.id);return`<div class="wbub wtile${WSEL.has(key)?' sel':''}" tabindex="0" draggable="true" data-k="${key}" data-wdrop="${f.id}" title="Double-click to open" style="--fc:${f.color}"><span class="wbi">${esc((f.name.match(/[A-Za-z0-9]/g)||['F']).slice(0,2).join(''))}</span><span class="wbn">${esc(f.name)}</span><em>${n}</em>${dots(key)}</div>`};
   const fTile=f=>{const key='f:'+f.id,n=fDeep(f.id);return`<div class="wsf wtile${WSEL.has(key)?' sel':''}" tabindex="0" draggable="true" data-k="${key}" data-wdrop="${f.id}" title="Double-click to open" style="--fc:${f.color}"><span class="wsftab"></span><span class="wsfn">${esc(f.name)}<em>${n} paper${n==1?'':'s'}${fParent(f)?' · in '+esc(fPath(fParent(f)).map(x=>x.name).join(' › ')):''}</em></span>${dots(key)}</div>`};
-  const card=p=>{const key='p:'+p.id;return`<div class="wfile${WSEL.has(key)?' sel':''}" tabindex="0" draggable="true" data-k="${key}" title="Double-click to open" style="--pc:${pcolor(p)}"><div class="wfthumb"><div class="wmini page ${p.fmt=='none'?'fnone':''}">${wThumb(p)}</div><span class="wmode">${MODEN[p.mode]||''}</span></div><div class="wfbody"><b class="wft">${WEDIT===key?`<input class="wren" id="wren" value="${esc(pname(p))}" data-k="${key}">`:esc(pname(p))}</b>${dots(key)}</div><div class="wff">${esc(wReason(p))}${folderOf(p)?' · '+esc(folderOf(p).name):''}</div></div>`};
-  const row=p=>{const key='p:'+p.id;const f=folderOf(p);return`<div class="wrow2${WSEL.has(key)?' sel':''}" tabindex="0" draggable="true" data-k="${key}" style="--pc:${pcolor(p)}"><span class="wn"><i class="wspine"></i><span class="wnm">${WEDIT===key?`<input class="wren" id="wren" value="${esc(pname(p))}" data-k="${key}">`:esc(pname(p))}</span>${p.pinned?'<span class="wstar">★</span>':''}</span><span class="wty">${MODEN[p.mode]||''}</span><span class="wrs" title="${esc(wReason(p))}">${grid?esc(wReason(p)):esc(wWhen(Math.max(p.opened||0,p.updated||0)))}</span><span class="wl2">${f?`<i style="background:${f.color}"></i>${esc(f.name)}`:'<span class="mute">—</span>'}</span>${dots(key)}</div>`};
+  const card=p=>{const key='p:'+p.id;return`<div class="wfile${WSEL.has(key)?' sel':''}" tabindex="0" draggable="true" data-k="${key}" title="Double-click to open" style="--pc:${pcolor(p)}"><div class="wfthumb"><div class="wmini page ${p.fmt=='none'?'fnone':''}">${wThumb(p)}</div><span class="wmode km-${p.mode}">${MODEN[p.mode]||''}</span></div><div class="wfbody"><b class="wft">${WEDIT===key?`<input class="wren" id="wren" value="${esc(pname(p))}" data-k="${key}">`:esc(pname(p))}</b>${dots(key)}</div><div class="wff">${esc(wReason(p))}${folderOf(p)?' · '+esc(folderOf(p).name):''}</div></div>`};
+  const row=p=>{const key='p:'+p.id;const f=folderOf(p);return`<div class="wrow2${WSEL.has(key)?' sel':''}" tabindex="0" draggable="true" data-k="${key}" style="--pc:${pcolor(p)}"><span class="wn"><i class="wspine"></i><span class="wnm">${WEDIT===key?`<input class="wren" id="wren" value="${esc(pname(p))}" data-k="${key}">`:esc(pname(p))}</span>${p.pinned?'<span class="wstar">★</span>':''}</span><span class="wty"><span class="ktag km-${p.mode}">${MODEN[p.mode]||''}</span></span><span class="wrs" title="${esc(wReason(p))}">${grid?esc(wReason(p)):esc(wWhen(Math.max(p.opened||0,p.updated||0)))}</span><span class="wl2">${f?`<i style="background:${f.color}"></i>${esc(f.name)}`:'<span class="mute">—</span>'}</span>${dots(key)}</div>`};
   const files=ps.length?(grid?`<div class="wfgrid2">${ps.map(card).join('')}</div>`:`<div class="wsplit"><div class="wlist2"><div class="whead2"><span>Paper</span><span>Kind</span><span>Last touched</span><span>Folder</span><span></span></div>${ps.map(row).join('')}</div><aside class="wprev" id="wprev" aria-label="Preview">${wPrevHTML(wPrevP(ps))}</aside></div>`):`<div class="pempty"><b>${filt?'Nothing matches':V('No papers yet. Procrastinating, I see.','No papers yet')}</b><span class="mute">${filt?'Try a different search or filter.':'Hit New to start one.'}</span></div>`;
   const toggle=`<div class="wvt3" role="group" aria-label="View"><button data-act="wview" data-v="grid" aria-pressed="${grid}">Cards</button><button data-act="wview" data-v="list" aria-pressed="${!grid}">List</button></div>`;
   const sel=(id,label,opts,val)=>`<label class="wpick${val?' on':''}"><span>${label}</span><select id="${id}" aria-label="${label}"><option value="">Any</option>${opts.map(([v,l])=>`<option value="${v}" ${val==v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
@@ -1158,7 +1175,7 @@ function wDelete(keys){let np=0;keys.forEach(k=>{const [t,id]=k.split(':');if(t=
 const wIsWork=()=>location.hash.startsWith('#work');
 document.addEventListener('click',e=>{if(!wIsWork())return;if(WMENU&&!e.target.closest('.pmenu-pop,.wdot,.wnew,.wmove,[data-act=wmove]')){WMENU=null;renderWork();return}if(WMOVE&&!e.target.closest('.wmove,[data-act=wmove]')){WMOVE=null;renderWork();return}
   const row=e.target.closest('.wrow[data-k],.wtile[data-k],.wcard[data-k],.wfile[data-k],.wrow2[data-k]');if(!row&&WSEL.size&&e.target.closest('.wmain')&&!e.target.closest('button,input,a,.wselbar')){WSEL.clear();wPaintSel();return}if(!row||e.target.closest('button,input,.wdots'))return;if(e.target.closest('.wcard a.pclink'))e.preventDefault();
-  const k=row.dataset.k;const coarse=matchMedia('(pointer:coarse)').matches;if(coarse&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!WSEL.size){wOpen(k);return}
+  const k=row.dataset.k;const coarse=matchMedia('(hover:none) and (pointer:coarse)').matches;if(coarse&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!WSEL.size){wOpen(k);return}
   if(e.shiftKey&&WLAST){const all=[...$$('.wmain [data-k]')].map(x=>x.dataset.k).filter(x=>x!=='new');const a=all.indexOf(WLAST),b2=all.indexOf(k);if(a>=0&&b2>=0){all.slice(Math.min(a,b2),Math.max(a,b2)+1).forEach(x=>WSEL.add(x))}}
   else if(e.ctrlKey||e.metaKey){WSEL.has(k)?WSEL.delete(k):WSEL.add(k)}else{WSEL=new Set([k])}WLAST=k;wPaintSel();row.focus()});
 document.addEventListener('dblclick',e=>{if(!wIsWork())return;const row=e.target.closest('.wrow[data-k],.wtile[data-k],.wcard[data-k],.wfile[data-k],.wrow2[data-k]');if(!row||e.target.closest('button,input'))return;e.preventDefault();wOpen(row.dataset.k)});
@@ -2172,7 +2189,7 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 /* ---------- about + changelog ---------- */
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
- ['Dec 6, 2026',['Your work: Cards view now has a due-soon row, folder bubbles and quick Kind chips','Your work: List view shows rows with a preview panel on the right. Click a row to peek, double-click to open',
+ ['Dec 6, 2026',['Your work: click a paper in List view to preview it, double-click to open','Paper kinds have their own colors now (Docs blue, LaTeX green, Markdown purple, Boxes pink)','Trash now sticks: a deleted paper stays in Trash after reloads and on other devices until you hit Restore','Your work: Cards view now has a due-soon row, folder bubbles and quick Kind chips','Your work: List view shows rows with a preview panel on the right. Click a row to peek, double-click to open',
   ['fix','Long equations in Docs always shrink to fit the page now, even right after the page loads, so they can’t slide off the edge.'],
   ['new','Your work got a new look: quick Kind / Edited / Folder filters, color-coded folder cards, and your papers as page previews or a simple list.'],
   ['fix','Putting a paper in the trash sticks now, even if Citenest is open in another tab or on another device.'],
@@ -4056,10 +4073,10 @@ focusm:()=>{const on=!document.body.classList.toggle('focusm')?false:true;setTim
 ftgo:()=>{FT.run=!FT.run;clearInterval(FT.iv);if(FT.run)FT.iv=setInterval(ftTick,1000);ftPaint()},
 ftreset:()=>{FT.run=false;clearInterval(FT.iv);FT.phase='work';FT.left=FT.len*60;ftPaint()},
 gohist:()=>{if(!P)return;maybeSnap(true);save();HV.i=-1;location.hash=`p/${P.id}/history`},
-ppin:b=>{const p=S.papers.find(x=>x.id===b.dataset.id);if(!p)return;p.pinned=!p.pinned;p.moved=Date.now();PMENU=null;save();rerenderList();toast(p.pinned?'Pinned to the top':'Unpinned')},
-trestore:b=>{const i=(S.trash||[]).findIndex(t=>t.id===b.dataset.id);if(i<0)return;const t=S.trash.splice(i,1)[0];delete t.deletedAt;t.updated=Date.now();S.papers=S.papers.filter(x=>x.id!==t.id);S.papers.push(t);save();rerenderList();toast('Restored '+pname(t))},
-tkill:b=>{if(!confirmBtn(b,'Click again. This can’t be undone'))return;S.trash=(S.trash||[]).filter(t=>t.id!==b.dataset.id);save();rerenderList();toast('Deleted forever')},
-tempty:b=>{if(!confirmBtn(b,'Click again to empty the trash'))return;S.trash=[];save();rerenderList();toast('Trash emptied')},
+ppin:b=>{const p=S.papers.find(x=>x.id===b.dataset.id);if(!p)return;p.pinned=!p.pinned;p.moved=Date.now();PMENU=null;WMENU=null;save();rerenderList();toast(p.pinned?'Pinned to the top':'Unpinned')},
+trestore:b=>{const i=(S.trash||[]).findIndex(t=>t.id===b.dataset.id);if(i<0)return;const t=S.trash.splice(i,1)[0];delMark(t.id,'r');delete t.deletedAt;t.updated=Date.now();S.papers=S.papers.filter(x=>x.id!==t.id);S.papers.push(t);save();rerenderList();toast('Restored '+pname(t))},
+tkill:b=>{if(!confirmBtn(b,'Click again. This can’t be undone'))return;delMark(b.dataset.id,'x');S.trash=(S.trash||[]).filter(t=>t.id!==b.dataset.id);save();rerenderList();toast('Deleted forever')},
+tempty:b=>{if(!confirmBtn(b,'Click again to empty the trash'))return;(S.trash||[]).forEach(t=>delMark(t.id,'x'));S.trash=[];save();rerenderList();toast('Trash emptied')},
 lvgo:b=>{if(!LIVE)return;const c=LIVE.carets[b.dataset.uid];if(b.dataset.uid===LIVE.uid){toast('That’s you');return}if(!c){toast('They’re not typing right now');return}if(c.m=='docs'){const ed=$('#ed');if(ed){const [n,o]=edPosAt(ed,c.f);const r=document.createRange();r.setStart(n,o);const rc=r.getClientRects()[0]||n.parentElement.getBoundingClientRect();scrollBy({top:rc.top-innerHeight/2,behavior:'smooth'})}}else{const ta=c.m=='code'?$('#codeed'):c.m=='md'?$('#mded'):$(`[data-bv="${P.boxes.findIndex(x=>x.id===c.box)}"]`);if(ta){const p=taCaretXY(ta,c.f);scrollBy({top:p.y-innerHeight/2,behavior:'smooth'})}}},
 smpkeep:()=>{P.sample=false;save();renderWrite()},
 smpclear:b=>{if(!confirmBtn(b,'Click again to clear'))return;maybeSnap(true);const t=tplById(P.tpl);P.boxes.forEach((x,i)=>{x.v='';if(t&&t.s[i]&&!x.h)x.h=t.s[i][1]});P.docs='';P.md='';if(P.mode=='code'){const c=String(P.code);const a=c.search(/\\begin\s*\{document\}/);if(a>=0)P.code=c.slice(0,a)+'\\begin{document}\n\n\\end{document}\n'}syncInit(P);P.rev++;P.mrev.boxes=P.rev;P.sig.boxes=hsh(modeSrc(P,'boxes'));if(P.mode!='boxes')bringUp(P,P.mode);P.sample=false;touch();renderWrite();toast('Example text cleared. Your old version is in Versions.')},
@@ -4668,7 +4685,7 @@ Object.assign(ACT,{
   wnewfold:b=>{WNEWFOR=b&&b.dataset.into&&WMOVE?(WMOVE==='__sel'?[...WSEL]:[WMOVE]):null;WMENU=WMOVE=null;WEDIT='new';if(UI().wview=='grid'){}renderWork()},
   wopen:b=>{WMENU=null;wOpen(b.dataset.k)},
   wren:b=>{WEDIT=b.dataset.k;WMENU=null;renderWork()},
-  wmove:b=>{WMOVE=b.dataset.k;WMENU=null;renderWork()},
+  wmove:b=>{WMOVE=b.dataset.k;WPV=!!b.dataset.pv;WMENU=null;renderWork()},
   wmoveto:b=>{const keys=WMOVE==='__sel'?[...WSEL]:[WMOVE];wMoveKeys(keys,b.dataset.f||'')},
   wcolor:b=>{const f=folders().find(x=>x.id===b.dataset.f);if(f)f.color=b.dataset.c;save();renderWork()},
   wdel:b=>{if(!confirmBtn(b,b.dataset.k.startsWith('f:')?'Click again. What’s inside moves up a level':'Click again to delete'))return;wDelete([b.dataset.k])},
@@ -4676,7 +4693,7 @@ Object.assign(ACT,{
   wdupsel:()=>{[...WSEL].forEach(k=>{const p=S.papers.find(x=>'p:'+x.id===k);if(p){const c=JSON.parse(JSON.stringify(p));c.id=uid();c.name=pname(p)+' (copy)';c.history=[];c.shareId=null;c.updated=Date.now();S.papers.push(c)}});WSEL.clear();save();renderWork();toast('Copies made')},
   wclear:()=>{WSEL.clear();WMOVE=null;renderWork()},
   wtog:b=>{const u=UI();u.wopen=u.wopen||{};u.wopen[b.dataset.f]=!u.wopen[b.dataset.f];save();renderWork()},
-  tdel:b=>{if(!confirmBtn(b,'Click again. This can’t be undone'))return;S.trash=(S.trash||[]).filter(t=>t.id!==b.dataset.id);save();renderWork()}
+  tdel:b=>{if(!confirmBtn(b,'Click again. This can’t be undone'))return;delMark(b.dataset.id,'x');S.trash=(S.trash||[]).filter(t=>t.id!==b.dataset.id);save();renderWork()}
 });
 /* ---------- find & replace (Ctrl+F / Ctrl+H) ----------
    Works on the paper you're writing in any mode: Docs (the page), LaTeX, Markdown and the boxes.
