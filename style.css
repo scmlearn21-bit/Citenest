@@ -1941,3 +1941,10 @@ h2.cbh,.scard h2.cbh{font:800 12px/1.3 Inter,system-ui,sans-serif!important;lett
 .axfeed{display:grid;gap:4px;max-height:520px;overflow:auto;font-size:13px}.axfeed>div{display:grid;grid-template-columns:90px 70px 1fr auto;gap:10px;padding:6px 8px;border-radius:8px;background:var(--panel2);align-items:center}.axfeed time{color:var(--mute);font-size:12px}.axfeed small{color:var(--mute);font-size:11.5px}
 .axev td{font-size:12.5px;white-space:nowrap}.axev td:nth-child(3){white-space:normal;max-width:360px}
 @media(max-width:700px){.afs{grid-template-columns:1fr 60px;}.afs .afb,.afs small{grid-column:1/-1}.axfeed>div{grid-template-columns:70px 1fr}}
+/* live: caret is just a marker, name on hover */
+.lvcaret span{opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;pointer-events:none}
+.lvcaret.show span{opacity:.97;transform:none}
+.lvcaret::before{width:7px;height:7px;top:-4px;left:-2.5px;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}
+.lvtog{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:none;border:1px solid var(--line);color:var(--mute);margin:0 4px 0 6px;padding:0;cursor:pointer}
+.lvtog[aria-pressed=true]{color:var(--ink);border-color:var(--mute)}.lvtog:hover{color:var(--ink)}
+.lvav{position:relative}.lvmode{position:absolute;bottom:-5px;right:-7px;font:800 8.5px/1 var(--fb);font-style:normal;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:2px 3px;letter-spacing:.02em}
