@@ -2300,7 +2300,6 @@ function pageShell(title,body,wide){return`<div class="home" style="max-width:${
 function renderAbout(){document.title='About · Citenest';root.innerHTML=pageShell('Hi.',`<div class="about">
 <p class="lede">I made Citenest because writing a paper usually means nine tabs open: the doc, a citation generator, Desmos, Overleaf, the PDF you’re quoting, and a group chat asking which version is the real one.</p>
 <blockquote class="quote">Something like this just makes life easier, at least for me. I just want you to sleep at 9 pm instead of 2 am.</blockquote>
-<p class="sig">Smera</p>
 <h2>What it is</h2>
 <p>One place to find sources, cite them, write the paper, graph the math and work on it with other people. It works for a middle school essay and for a thesis in LaTeX.</p>
 <h2>Is it actually free?</h2>
@@ -6276,5 +6275,5 @@ Object.assign(ACT,{
 });
 
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
-window.console.log('[Citenest] build 2026-12-09b');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
+window.console.log('[Citenest] build 2026-12-09c');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
