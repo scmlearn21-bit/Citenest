@@ -2037,3 +2037,29 @@ body.isTA [data-act=asgedit],body.isTA [data-act=asgdel2],body.isTA [data-act=ru
 .ruslist{display:grid;gap:6px;margin-top:10px;max-height:55vh;overflow:auto}.rusr{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:9px 12px}.rusr>div{flex:1;display:grid;min-width:0}.rusr small{color:var(--mute);font-size:12px}
 @media(max-width:1000px){.tdgrid{grid-template-columns:1fr 1fr}.svgrid.svsplit{grid-template-columns:1fr}.svrail{display:none}.sdgrid{grid-template-columns:1fr}}
 @media(max-width:640px){.tdgrid,.tonstats,.ccside{grid-template-columns:1fr}.amch{grid-template-columns:1fr}}
+
+/* ===== graphing calculator: tidy header, bigger window, roomier list ===== */
+.gwin{container-type:inline-size;border-radius:16px}
+.gwin .ghead{gap:6px;padding:8px 8px 8px 16px;min-height:48px;flex-wrap:nowrap}
+.gwin .ghead b{white-space:nowrap;font-size:14.5px}
+.gwin .gbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;margin:0;height:32px;min-width:32px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 12.5px var(--fb,inherit);white-space:nowrap;cursor:pointer;transition:background .12s,border-color .12s}
+.gwin .gbtn:hover{background:var(--panel2);border-color:var(--mus,var(--line))}
+.gwin .gbtn.gpri{background:var(--acc,#6b58ea);border-color:transparent;color:#fff}
+.gwin .gbtn.gpri:hover{filter:brightness(1.08);background:var(--acc,#6b58ea)}
+.gwin .gbtn.gic{padding:0;width:32px;border-color:transparent;background:transparent;font-size:16px;color:var(--mute)}
+.gwin .gbtn.gic:hover{background:var(--panel);color:var(--ink)}
+.gwin .gsep{width:1px;height:20px;background:transparent}
+.gwin .gaddpop{right:auto;left:0}
+.gwin .gbody{grid-template-columns:minmax(250px,36%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.gwin .glist{max-height:none;border-right:1px solid var(--line);border-bottom:0}
+.gwin .grow{grid-template-columns:26px 24px minmax(0,1fr) 26px;padding:8px 8px 8px 0;min-height:52px}
+.gwin math-field{font-size:18px}
+.gwin .gadd{padding:12px 14px;font-weight:600;text-align:left}
+.gwin .ghelp{padding:10px 14px;font-size:12.5px}
+.gwin .gzoom button{border-radius:9px}
+@container (max-width:620px){
+  .gwin .gbtn span{display:none}
+  .gwin .gbody{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(120px,42%) minmax(0,1fr)}
+  .gwin .glist{border-right:0;border-bottom:1px solid var(--line)}
+}
+.gwin .grow>*{align-self:center}
