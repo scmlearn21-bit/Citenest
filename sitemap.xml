@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://citenest.org/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://citenest.org/</loc><lastmod>2026-12-13</lastmod><priority>1.0</priority></url>
+  <url><loc>https://citenest.org/citation-generator/</loc><lastmod>2026-12-13</lastmod><priority>0.9</priority></url>
+  <url><loc>https://citenest.org/mla-citation-generator/</loc><lastmod>2026-12-13</lastmod><priority>0.9</priority></url>
+  <url><loc>https://citenest.org/apa-citation-generator/</loc><lastmod>2026-12-13</lastmod><priority>0.9</priority></url>
+  <url><loc>https://citenest.org/chicago-citation-generator/</loc><lastmod>2026-12-13</lastmod><priority>0.9</priority></url>
+  <url><loc>https://citenest.org/guides/mla-format/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/apa-format/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/chicago-style/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/in-text-citations/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/works-cited-page/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/how-to-cite-a-website/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/how-to-cite-a-book/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/how-to-cite-a-journal-article/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/how-to-cite-a-youtube-video/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/annotated-bibliography/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/guides/</loc><lastmod>2026-12-13</lastmod><priority>0.8</priority></url>
+  <url><loc>https://citenest.org/schools/</loc><lastmod>2026-12-13</lastmod><priority>0.9</priority></url>
 </urlset>
