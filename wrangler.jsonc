@@ -1,0 +1,9 @@
+{
+  // Cloudflare hosting settings (only used if the site is deployed as a Cloudflare Worker)
+  "name": "citenest",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  }
+}
