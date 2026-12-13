@@ -2072,3 +2072,4 @@ body.isTA [data-act=asgedit],body.isTA [data-act=asgdel2],body.isTA [data-act=ru
 :root[data-theme=light] .nh-vframe{box-shadow:0 24px 60px rgba(40,30,90,.18)}
 .introv{display:block;width:100%;height:100%;object-fit:cover;background:#000}
 .about-v{margin:0 0 28px}
+.nh-wrap>.nh-video{margin-top:24px}

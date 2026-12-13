@@ -1245,7 +1245,6 @@ function renderHome(){const all=S.papers.slice(),has=all.length;
 <div class="nh-shelf" role="group" aria-label="Library" id="nhshelf">${HBOOKS.map(bk).join('')}<div class="nh-stack" aria-hidden="true"><b style="background:#91c5eb;width:62px"></b><b style="background:#8560c2;width:56px;margin-left:5px"></b><b style="background:#f2a7d8;width:66px"></b></div></div><div class="nh-plank"></div>
 <div class="nh-card" id="nhcard" aria-live="polite">${nhc()}</div></div></section>
 ${homeRecent(all)}
-<section class="nh-video"><div class="nh-vhead"><h2>See it in under a minute</h2><p>40 tabs, messy citations, a paper due Friday. Here’s what Citenest does about it.</p></div><div class="nh-vframe"><video class="introv" src="media/citenest-intro.mp4" poster="media/citenest-intro.jpg" controls playsinline preload="none" aria-label="Citenest intro video, 54 seconds"></video></div></section>
 <div class="nh-scenewrap" aria-hidden="true"><div class="nh-scene">
 <div class="nh-win"><div class="nh-bar"><b style="font-weight:600">Caffeine and reaction time</b><span style="color:var(--mute)">main.tex</span><div class="nh-seg"><span>Docs</span><span class="on">LaTeX</span><span>Markdown</span><span>Boxes</span></div></div>
 <div class="nh-body"><div class="nh-code">${code}</div><div class="nh-prev"><div class="nh-page"><div style="font-weight:bold;font-size:17px;margin-bottom:8px">1&nbsp;&nbsp;Methods</div><div>We turned catch distance <i>d</i> into reaction time with</div><div class="nh-eq">t = √<span class="nh-frac"><span>2d</span><span>g</span></span></div><div>where <i>g</i> = 9.8 m/s². Caffeine is thought to raise alertness for a few hours (Smith 2002).</div></div></div></div></div>
@@ -1254,6 +1253,7 @@ ${arrow(940,30,60,70,'M10 6 Q 50 28, 22 54','nha1')}${arrow(140,340,170,270,'M10
 </div></div>
 </div></div>
 <div class="nh-wrap">
+<section class="nh-video"><div class="nh-vhead"><h2>See it in under a minute</h2><p>40 tabs, messy citations, a paper due Friday. Here’s what Citenest does about it.</p></div><div class="nh-vframe"><video class="introv" src="media/citenest-intro.mp4" poster="media/citenest-intro.jpg" controls playsinline preload="none" aria-label="Citenest intro video, 54 seconds"></video></div></section>
 <section class="nh-modes">${[['DOCS','Click and type','A normal word processor with real page breaks and MLA or APA headers set up.'],['LATEX','Code with a live preview','Line numbers, colour-coded syntax, and red underlines when something’s broken.'],['MARKDOWN','If that’s your thing','Same preview, same draft. Double-click anything to jump to its source.'],['BOXES','For a blank page','Each section of the paper gets its own box, so you know what goes where.']].map(([k,t,d])=>`<div><small>${k}</small><b>${t}</b><p>${d}</p></div>`).join('')}</section>
 <section class="nh-quote"><img src="cawley.webp" alt="" width="84" height="91"><div><blockquote>“I just want you to sleep at 9 pm instead of 2 am.”</blockquote><small>Creator of Citenest · <a href="#about">Read why</a></small></div><a class="hbtn pri" href="#new">Start a paper</a></section>
 </div>
