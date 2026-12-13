@@ -1245,6 +1245,7 @@ function renderHome(){const all=S.papers.slice(),has=all.length;
 <div class="nh-shelf" role="group" aria-label="Library" id="nhshelf">${HBOOKS.map(bk).join('')}<div class="nh-stack" aria-hidden="true"><b style="background:#91c5eb;width:62px"></b><b style="background:#8560c2;width:56px;margin-left:5px"></b><b style="background:#f2a7d8;width:66px"></b></div></div><div class="nh-plank"></div>
 <div class="nh-card" id="nhcard" aria-live="polite">${nhc()}</div></div></section>
 ${homeRecent(all)}
+<section class="nh-video"><div class="nh-vhead"><h2>See it in under a minute</h2><p>40 tabs, messy citations, a paper due Friday. Here’s what Citenest does about it.</p></div><div class="nh-vframe"><video class="introv" src="media/citenest-intro.mp4" poster="media/citenest-intro.jpg" controls playsinline preload="none" aria-label="Citenest intro video, 54 seconds"></video></div></section>
 <div class="nh-scenewrap" aria-hidden="true"><div class="nh-scene">
 <div class="nh-win"><div class="nh-bar"><b style="font-weight:600">Caffeine and reaction time</b><span style="color:var(--mute)">main.tex</span><div class="nh-seg"><span>Docs</span><span class="on">LaTeX</span><span>Markdown</span><span>Boxes</span></div></div>
 <div class="nh-body"><div class="nh-code">${code}</div><div class="nh-prev"><div class="nh-page"><div style="font-weight:bold;font-size:17px;margin-bottom:8px">1&nbsp;&nbsp;Methods</div><div>We turned catch distance <i>d</i> into reaction time with</div><div class="nh-eq">t = √<span class="nh-frac"><span>2d</span><span>g</span></span></div><div>where <i>g</i> = 9.8 m/s². Caffeine is thought to raise alertness for a few hours (Smith 2002).</div></div></div></div></div>
@@ -2298,7 +2299,7 @@ const CHANGELOG=[
   ['fix','Long paper titles don’t spill out of their cards on the home page.'],
  ]]];
 function pageShell(title,body,wide){return`<div class="home" style="max-width:${wide?980:760}px"><header><a class="logo" href="#" aria-label="Citenest home">${LOGO}</a><span class="acct row"></span></header><a class="back" href="#">← Home</a><h1 class="pghead">${title}</h1>${body}${footHTML()}</div>`}
-function renderAbout(){document.title='About · Citenest';root.innerHTML=pageShell('Hi.',`<div class="about">
+function renderAbout(){document.title='About · Citenest';root.innerHTML=pageShell('Hi.',`<div class="about"><div class="nh-vframe about-v"><video class="introv" src="media/citenest-intro.mp4" poster="media/citenest-intro.jpg" controls playsinline preload="none" aria-label="Citenest intro video, 54 seconds"></video></div>
 <p class="lede">I made Citenest because writing a paper usually means nine tabs open: the doc, a citation generator, Desmos, Overleaf, the PDF you’re quoting, and a group chat asking which version is the real one.</p>
 <blockquote class="quote">Something like this just makes life easier, at least for me. I just want you to sleep at 9 pm instead of 2 am.</blockquote>
 <h2>What it is</h2>
