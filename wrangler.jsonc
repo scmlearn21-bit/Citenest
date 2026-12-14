@@ -1,10 +1,13 @@
 {
   // Cloudflare hosting settings (only used if the site is deployed as a Cloudflare Worker)
   "name": "citenest",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": true,
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
     "directory": "./",
     "not_found_handling": "404-page"
   }
