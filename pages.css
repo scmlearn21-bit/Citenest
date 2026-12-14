@@ -439,6 +439,14 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 .mnav .mn-chev{box-sizing:content-box;padding:6px 5px;margin:-6px -7px -6px -2px;border-radius:7px;opacity:.6;transition:transform .2s cubic-bezier(.2,.7,.2,1),background .15s,opacity .15s}
 .mnav .mn-chev:hover{opacity:1;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 
+/* beta tag */
+.betatag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font:600 11px var(--fm,ui-monospace),monospace;letter-spacing:.12em;text-transform:uppercase;color:#0b5a70;background:rgba(14,116,144,.1);box-shadow:inset 0 0 0 1px rgba(14,116,144,.2);margin-bottom:10px}
+.betatag::before{content:"";width:6px;height:6px;border-radius:50%;background:#0e7490;box-shadow:0 0 0 3px rgba(14,116,144,.2);animation:cnBeta 2s ease-in-out infinite}
+@keyframes cnBeta{50%{box-shadow:0 0 0 6px rgba(14,116,144,0)}}
+.steps:has(>div:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.steps:has(>div:nth-child(4)){grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps:has(>div:nth-child(4)){grid-template-columns:1fr}}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}

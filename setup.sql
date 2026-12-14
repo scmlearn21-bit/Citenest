@@ -987,3 +987,29 @@ begin
 end $$;
 drop trigger if exists cn_skip_team_events on public.site_events;
 create trigger cn_skip_team_events before insert on public.site_events for each row execute function public.cn_skip_team_events();
+
+-- 24. Schools come from the official directory only (no made-up schools). Safe to run again.
+alter table public.schools add column if not exists dir_id text;
+alter table public.schools add column if not exists kind text;
+alter table public.schools add column if not exists city text;
+alter table public.schools add column if not exists state text;
+create unique index if not exists schools_dir_id on public.schools(dir_id) where dir_id is not null;
+create or replace function public.cn_school_create2(dir_id text, nm text, knd text, cty text, st text) returns uuid language plpgsql security definer set search_path = public as $$
+declare em text := lower(coalesce(auth.jwt() ->> 'email','')); dom text; sid uuid; d text := upper(trim(dir_id));
+begin
+  if auth.uid() is null or position('@' in em) = 0 then raise exception 'Sign in first'; end if;
+  if d !~ '^(NCES|PSS|IPEDS):[A-Z0-9]{6,12}$' then raise exception 'Pick your school from the list'; end if;
+  if knd not in ('hs','college') then raise exception 'Pick high school or college'; end if;
+  if length(trim(coalesce(nm,''))) < 3 then raise exception 'Pick your school from the list'; end if;
+  dom := split_part(em, '@', 2);
+  if dom in ('gmail.com','googlemail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','aol.com','proton.me','protonmail.com','live.com','msn.com') then
+    raise exception 'Use your school email to set up a school'; end if;
+  if exists(select 1 from schools s where s.dir_id = lower(d)) then raise exception 'This school is already set up on Citenest. Ask its admin to add you.'; end if;
+  if exists(select 1 from schools s where s.domain = dom) then raise exception 'Your school email is already linked to a school. Ask its admin to add you.'; end if;
+  insert into schools(name, domain, dir_id, kind, city, state) values (left(trim(nm),120), dom, lower(d), knd, left(trim(coalesce(cty,'')),60), upper(left(trim(coalesce(st,'')),2))) returning id into sid;
+  insert into school_admins(school_id, user_id) values (sid, auth.uid());
+  return sid;
+end $$;
+grant execute on function public.cn_school_create2(text, text, text, text, text) to authenticated;
+-- the old free-typed school setup is turned off
+revoke execute on function public.cn_school_create(text) from authenticated, anon, public;

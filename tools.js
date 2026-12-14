@@ -194,5 +194,5 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('for
   if(d.website){f.classList.add('done');return}delete d.website;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||'')){err.textContent='Please check the email address.';return}
   const btn=$('button[type=submit]',f);btn.disabled=true;btn.textContent='Sending…';
   try{const r=await fetch('https://eocxwmapxzpodifcbndz.supabase.co/rest/v1/school_leads',{method:'POST',headers:{apikey:'sb_publishable_0G45RuhkTt8U9r2Ot3z_sg_17t1wC7L',Authorization:'Bearer sb_publishable_0G45RuhkTt8U9r2Ot3z_sg_17t1wC7L','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({...d,page:location.pathname})});if(!r.ok)throw new Error(r.status);f.classList.add('done');f.scrollIntoView({block:'center'})}
-  catch(x){btn.disabled=false;btn.textContent='Request a free pilot';err.textContent='That didn’t go through. Try again in a minute.'}});
+  catch(x){btn.disabled=false;btn.textContent='Request beta access';err.textContent='That didn’t go through. Try again in a minute.'}});
 })();
