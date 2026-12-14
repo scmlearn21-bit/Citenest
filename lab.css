@@ -387,6 +387,21 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 @keyframes cnShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.skel i{animation:none}}
 
+/* student today */
+.stoday .tdgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:860px){.stoday .tdgrid{grid-template-columns:1fr!important}}
+.tdc.tdbad::before{background:linear-gradient(90deg,var(--bad),transparent)!important}
+.tdc.tdbad h3 span{color:var(--bad)!important}
+
+/* search in the paper tab bar */
+.pt-find{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 8px 0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font:500 12.5px var(--fb,Inter),system-ui,sans-serif;cursor:pointer;flex:none;align-self:center;margin-right:10px}
+.pt-find:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 28%,var(--line))}
+.pt-find kbd{font:500 10.5px var(--fm,ui-monospace),monospace;border:1px solid var(--line);border-radius:5px;padding:0 5px}
+@media(max-width:900px){.pt-find span,.pt-find kbd{display:none}.pt-find{padding:0 8px}}
+
+/* theme switch crossfade */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}
