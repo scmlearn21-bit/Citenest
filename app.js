@@ -7781,6 +7781,8 @@ addEventListener('resize',()=>rtPlace());addEventListener('scroll',()=>rtPlace()
 document.addEventListener('keydown',e=>{if(!RT)return;if(e.key=='Escape'){e.preventDefault();rtEnd()}else if(e.key=='ArrowRight'){const n=RTOURS[RT.k].steps.length;if(RT.i<n-1)rtShow(RT.i+1)}else if(e.key=='ArrowLeft'&&RT.i>0)rtShow(RT.i-1)});
 Object.assign(ACT,{rtstart:b=>{$('#modal').hidden=true;const tp=$('#tourpill');if(tp)tp.remove();RT={k:b.dataset.k,i:0};rtShow(0)},rtgo:b=>rtShow(+b.dataset.i),rtend:()=>rtEnd(),rtdone:()=>rtEnd(true)});
 /* end role tours */
+
+
 /* motion layer */
 (function(){if(window.__cnMotion)return;window.__cnMotion=1;
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
