@@ -162,3 +162,31 @@ footer.foot .small{grid-column:1/-1;border-top:1px solid #23212e;padding-top:16p
 .gen.full .empty-l{color:#8a85a0;font-size:14px;border:1px dashed #d9d4e8;border-radius:10px;padding:16px;text-align:center}
 .gen.full .btn[disabled]{opacity:.5;cursor:default}
 @media(max-width:560px){.gen.full .paste{flex-direction:column}.gen.full .clist li{grid-template-columns:auto 1fr}.gen.full .ib{grid-column:2;justify-content:flex-end}}
+
+/* ===== OCEAN look (Dec 2026) ===== */
+:root{--ink:#13212b;--mute:#4c5d69;--line:#cdd8df;--bg:#e9eef2;--panel:#ffffff;--panel2:#f1f5f8;--acc:#0e7490;--acc2:#0b5c72;--pink:#e0794a;--cyan:#8cc3d2;--fh:'Instrument Serif',Georgia,serif;--fm:'IBM Plex Mono',ui-monospace,monospace}
+a{color:var(--acc2)}
+h1,h2,.logo{font-family:var(--fh);font-weight:400!important;letter-spacing:-.01em}
+h3,h4{font-family:var(--fb);font-weight:600;letter-spacing:-.01em}
+h1{letter-spacing:-.02em;line-height:1}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--ink)}
+.top .logo{color:var(--ink);font:400 28px/1 var(--fh)}
+.top nav a{color:var(--ink);border-radius:0;padding:7px 2px;margin:0 9px;border-bottom:2px solid transparent}
+.top nav a:hover,.top nav a[aria-current]{color:var(--ink);background:none;border-bottom-color:var(--acc)}
+.cta{background:var(--ink);border-radius:4px}.cta:hover{background:#0b151c}
+.spines{display:none}
+.btn{border-radius:4px}
+h3,h4,.side h3,.promo h3,.card h3{font-family:var(--fb)!important;font-weight:600!important}
+.promo,.sch-hero,footer.foot{background:#13212b}
+.promo p,.sch-hero p{color:#c3d1da}
+.kick{color:#8cc3d2;font-family:var(--fm);font-weight:500}
+.sch-hero h1{font-weight:400!important;font-size:clamp(40px,6vw,72px);line-height:1}
+.sch-hero .acts .btn.ghost{border-color:#3d5566}.sch-hero .acts .btn.ghost:hover{background:#1c2f3c}
+footer.foot{color:#a9bac5}footer.foot a{color:#a9bac5}footer.foot .small{border-top-color:#243846}
+.gen .seg button[aria-pressed=true]{color:var(--ink)}
+.gen.full .cnt{background:#d6e9ef;color:#0b5c72}
+.gen.full .paste input:focus{border-color:var(--acc)}
+.gen.full .clist li input[type=checkbox]{accent-color:var(--acc)}
+.linkb{color:var(--acc2)}
+.hub b,.feat b,.steps b{font-family:var(--fb)!important;font-weight:600}
+.gen .chips button[aria-pressed=true],.gen .types button[aria-pressed=true],.gen button.chip[aria-pressed=true]{border-color:var(--acc)!important;background:#d6e9ef!important;color:var(--ink)!important}
