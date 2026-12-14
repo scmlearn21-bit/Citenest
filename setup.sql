@@ -977,3 +977,13 @@ end $$;
 drop trigger if exists cn_sync_staff_title on public.site_analysts;
 create trigger cn_sync_staff_title after insert or update or delete on public.site_analysts for each row execute function public.cn_sync_staff_title();
 update public.profiles set updated_at = updated_at where id in (select u.id from auth.users u join site_analysts a on lower(u.email) = a.email);
+
+-- 23. Don't count the team's own visits in Analytics (creators + analytics viewers). Safe to run again.
+create or replace function public.cn_skip_team_events() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.cn_can_analytics() then return null; end if;
+  return new;
+end $$;
+drop trigger if exists cn_skip_team_events on public.site_events;
+create trigger cn_skip_team_events before insert on public.site_events for each row execute function public.cn_skip_team_events();
