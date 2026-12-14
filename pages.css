@@ -335,4 +335,5 @@ input,select,textarea{border-radius:10px}
 .hub>a:hover::before,.feat:hover::before,.nh-card:hover::before,.cls-card:hover::before,.asgcard:hover::before,.ccard:hover::before,.tile:hover::before,.spot:hover::before{opacity:1}
 .btn:active,.hbtn:active,.ghost:active{transform:scale(.975)}
 @media(max-width:700px){.top .in{flex-wrap:wrap!important;height:auto!important;row-gap:4px}.top nav.mnav{order:3!important;width:100%!important;flex:none!important;overflow-x:auto;scrollbar-width:none}.top .hsearch{margin-left:auto}.top .cta{margin-left:0}}
+@media print{.rv{opacity:1!important;animation:none!important}.rising .wr{opacity:1!important;animation:none!important}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1!important;animation:none!important}.mn-line,.mn-pill{transition:none}.rising .wr{opacity:1;animation:none}}

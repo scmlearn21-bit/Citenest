@@ -7744,6 +7744,7 @@ addEventListener('resize',()=>rtPlace());addEventListener('scroll',()=>rtPlace()
 document.addEventListener('keydown',e=>{if(!RT)return;if(e.key=='Escape'){e.preventDefault();rtEnd()}else if(e.key=='ArrowRight'){const n=RTOURS[RT.k].steps.length;if(RT.i<n-1)rtShow(RT.i+1)}else if(e.key=='ArrowLeft'&&RT.i>0)rtShow(RT.i-1)});
 Object.assign(ACT,{rtstart:b=>{$('#modal').hidden=true;const tp=$('#tourpill');if(tp)tp.remove();RT={k:b.dataset.k,i:0};rtShow(0)},rtgo:b=>rtShow(+b.dataset.i),rtend:()=>rtEnd(),rtdone:()=>rtEnd(true)});
 /* end role tours */
+
 /* motion layer */
 (function(){if(window.__cnMotion)return;window.__cnMotion=1;
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -7775,7 +7776,7 @@ function type(el){if(el.__typed)return;el.__typed=1;var t=el.textContent.trim();
 /* scroll reveal */
 var IO='IntersectionObserver' in window&&!RM?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('rv-in');IO.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.08}):null;
 function reveal(list){if(!IO)return;var n=0;list.forEach(function(el){if(el.__rv)return;el.__rv=1;var r=el.getBoundingClientRect();if(r.top<innerHeight*.9&&r.bottom>0){el.classList.add('rv','rv-now');el.style.animationDelay=(n++*45)+'ms'}else{el.classList.add('rv');IO.observe(el)}})}
-var TYPE='[data-type], .page-code main h1, .lab-solo h1, .labhead h1',RISE='[data-rise], .nh-copy h1, .pghead, .lh1, .wwel, main .hero h1, main .sch-hero h1, .clshero h1, .asghero h1';
+var TYPE='[data-typeit], .page-code main h1, .lab-solo h1, .labhead h1',RISE='[data-rise], .nh-copy h1, .pghead, .lh1, .wwel, main .hero h1, main .sch-hero h1, .clshero h1, .asghero h1';
 var REV='.hub>*, .feat, .trust>*, .gen-steps>*, .nh-grid>*, .nh-modes>*, .nh-card, .about>*:not(.about-v), .tiles>*, .clgrid>*, .cls-card, .asgcard, .ccard';
 function scan(){document.querySelectorAll('.mnav').forEach(setup);if(/^\/code\/(index\.html)?$/.test(location.pathname))document.querySelectorAll('main h1').forEach(type);document.querySelectorAll(TYPE).forEach(type);document.querySelectorAll(RISE).forEach(function(h){if(!h.matches(TYPE))rise(h)});reveal([].slice.call(document.querySelectorAll(REV)))}
 var q=0;function sched(){if(q)return;q=requestAnimationFrame(function(){q=0;scan()})}
