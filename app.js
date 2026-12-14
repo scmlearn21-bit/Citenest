@@ -2184,7 +2184,7 @@ const PLEVELS=[['ms','Middle school'],['hs','High school'],['college','College']
 const lvName=k=>(PLEVELS.find(x=>x[0]==k)||['',''])[1];const isK12=k=>k=='ms'||k=='hs';
 const CREATORS=['scm.learn21@gmail.com','jerryqiu2021@gmail.com'];const isCreator=()=>!!(USER&&CREATORS.includes(String(USER.email||'').toLowerCase()));
 const isCrP=pr=>!!(pr&&(pr.creator||USER&&pr.id&&pr.id===USER.id&&isCreator()));const crTag0=pr=>isCrP(pr)?'<span class="crbadge" title="Made Citenest">✦ Creator</span>':'';
-const stTag=pr=>pr&&pr.staff_title?`<span class="stbadge" title="Citenest team">${esc(String(pr.staff_title).slice(0,40))}</span>`:'';const crTag=pr=>crTag0(pr)+stTag(pr);
+const stTag=pr=>pr&&pr.staff_title?`<span class="stbadge" title="Citenest team">${esc(String(pr.staff_title).slice(0,40))}</span>`:'';const crTag=pr=>crTag0(pr)+stTag(pr)+(pr&&pr.teacher_at?`<span class="tvbadge" title="Verified at ${esc(pr.teacher_at)}">✓ Teacher</span>`:'');
 const avatar=(pr,sz=40)=>`<span class="pav${isCrP(pr)?' pavc':''}${pr&&pr.staff_title&&!isCrP(pr)?' pavs':''}"${isCrP(pr)?' title="Citenest creator"':''} style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.55)}px;background:${colorFor(pr&&pr.id||'x')}22;border-color:${colorFor(pr&&pr.id||'x')}66">${esc((pr&&pr.icon)||'🦉')}</span>`;
 let MYPROF=null,PEOPLE={};
 async function sbq(p){const r=await p;if(r.error)throw r.error;return r.data}
@@ -7927,6 +7927,33 @@ Object.assign(ACT,{
   schreqgo:async b=>{b.disabled=true;try{const r=await sb.rpc('cn_school_request_admin',{sid:MYSCH.id,note:($('#schreqn')||{}).value||''});if(r.error)throw r.error;$('#modal').hidden=true;toast('Request sent');renderSchool()}catch(e){b.disabled=false;toast(e.message||'Couldn’t send')}},
   schdecide:async b=>{b.disabled=true;try{const r=await sb.rpc('cn_school_admin_decide',{rid:+b.dataset.id,ok:b.dataset.ok=='1'});if(r.error)throw r.error;toast(b.dataset.ok=='1'?'Approved':'Declined');renderSchool()}catch(e){b.disabled=false;toast(e.message||'Couldn’t save')}}});
 /* end join school */
+
+
+
+
+
+/* ---- student vs teacher ---- */
+let SCHPICK=null;
+const TT=k=>k=='college'?'professor':'teacher';
+Object.assign(ACT,{
+  schpick:b=>{const r=(SCHF.res||[])[+b.dataset.i];if(!r)return;SCHPICK=r;const t=TT(r.kind);
+    dModal('Join '+esc(r.name),`<p class="mute" style="margin-top:0">Which one are you?</p><div class="schkinds"><button class="schkind" data-act="schrole" data-r="student"><b>I’m a student</b><span>You’re in right away.</span></button><button class="schkind" data-act="schrole" data-r="teacher"><b>I’m a ${t}</b><span>We check this first, so students can trust it.</span></button></div><div id="schtnote" hidden style="margin-top:14px"><label for="schtn">Your department or what you teach</label><input id="schtn" maxlength="300" placeholder="${r.kind=='college'?'e.g. English department, ENGL 101':'e.g. 10th grade English'}"><p class="mute" style="font-size:12.5px">Signing in with your school email makes this faster.</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-act="schjoin" data-r="teacher">Ask to join as a ${t}</button></div></div>`)},
+  schrole:b=>{if(b.dataset.r=='student')return ACT.schjoin(b);$$('[data-act=schrole]').forEach(x=>x.classList.toggle('on',x===b));const n=$('#schtnote');if(n){n.hidden=false;$('#schtn').focus()}},
+  schjoin:async b=>{const r=SCHPICK;if(!r)return;b.disabled=true;
+    try{const x=await sb.rpc('cn_school_join',{dir_id:r.id,nm:r.name,knd:r.kind,cty:r.city||'',st:r.state||'',rl:b.dataset.r,nt:($('#schtn')||{}).value||''});if(x.error)throw x.error;$('#modal').hidden=true;SCHF={kind:'',zip:'',q:'',res:null,busy:false,err:''};toast(b.dataset.r=='teacher'?'Request sent':'You joined '+r.name);renderSchool()}
+    catch(e){b.disabled=false;const m=e.message||'';toast(/cn_school_join|function|schema cache/i.test(m)?(isCreator()?'Run run-this-step26 in Supabase first':'Joining schools isn’t turned on yet'):m||'Couldn’t join')}},
+  schtdecide:async b=>{b.disabled=true;try{const r=await sb.rpc('cn_teacher_decide',{sid:b.dataset.s,uid:b.dataset.u,ok:b.dataset.ok=='1'});if(r.error)throw r.error;toast(b.dataset.ok=='1'?'Approved':'Declined');renderSchool()}catch(e){b.disabled=false;toast(e.message||'Couldn’t save')}}});
+async function schTeacherQueue(){try{const r=await sb.rpc('cn_teacher_queue');if(r.error||!r.data||!r.data.length)return'';
+  return`<section class="cbsec schq2"><h2 class="cbh">Teachers waiting for approval (${r.data.length})</h2><p class="mute" style="margin:-4px 0 12px;font-size:13px">Check them against the school’s staff directory, or look for a school email.</p>${r.data.map(q=>`<div class="schr"><div><b>${esc(q.name||q.email)}</b><span class="mute">${esc(q.school)} · ${esc(q.email)}${q.note?' · “'+esc(q.note)+'”':''}</span></div><div class="row" style="gap:6px;flex:none"><button class="ghost sm" data-act="schtdecide" data-s="${q.school_id}" data-u="${q.user_id}" data-ok="0">Decline</button><button class="btn sm" data-act="schtdecide" data-s="${q.school_id}" data-u="${q.user_id}" data-ok="1">Approve</button></div></div>`).join('')}</section>`}catch(_){return''}}
+{const _jp=schJoinedPaint;schJoinedPaint=async function(){await _jp.apply(this,arguments);const b=$('#schbox');if(!b)return;const tq=await schTeacherQueue();if(tq)b.insertAdjacentHTML('afterbegin',tq);
+  const m=MYSCH;if(!m)return;const acts=$('.schmeacts');if(!acts)return;const t=TT(m.kind);
+  const role=m.role=='teacher'?(m.status=='ok'?`<span class="tvbadge">✓ Verified ${t}</span>`:m.status=='pending'?(m.has_admin?`<p class="mute">You asked to join as a ${t}. Your school’s Citenest admin will check it soon. You can use everything in the meantime.</p>`:`<p class="mute">Your school doesn’t have a Citenest admin yet, so there’s no one to approve ${t}s. If you’re in charge (a department head, dean, librarian or IT), ask to be the admin and the Citenest team will check it. Then you approve the other ${t}s.</p>`):`<p class="mute">We couldn’t confirm you’re a ${t} here. If that’s a mistake, <a href="#" data-act="feedback">tell us</a>.</p>`):'<span class="tvbadge tvs">Student</span>';
+  if(m.role!='teacher'||m.status=='declined'||(m.status=='pending'&&m.has_admin)){const rq=acts.querySelector('[data-act=schreq]');if(rq)rq.remove();acts.querySelectorAll('p.mute').forEach(p=>{if(/School admins see/.test(p.textContent))p.remove()})}
+  else if(m.status=='pending')acts.querySelectorAll('p.mute').forEach(p=>{if(/School admins see/.test(p.textContent))p.remove()});
+  acts.insertAdjacentHTML('afterbegin',role)}}
+{const _rs2=renderSchool;renderSchool=async function(){await _rs2.apply(this,arguments);try{if(!$('.schhead'))return;const tq=await schTeacherQueue();const b=$('#schbox');if(tq&&b&&!b.querySelector('.schq2'))b.insertAdjacentHTML('afterbegin',tq)}catch(_){}}}
+const tvTag=pr=>pr&&pr.teacher_at?`<span class="tvbadge" title="Verified at ${esc(pr.teacher_at)}">✓ Teacher</span>`:'';
+/* end student vs teacher */
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
