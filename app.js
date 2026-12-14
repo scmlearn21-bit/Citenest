@@ -2175,7 +2175,7 @@ const lvName=k=>(PLEVELS.find(x=>x[0]==k)||['',''])[1];const isK12=k=>k=='ms'||k
 const CREATORS=['scm.learn21@gmail.com','jerryqiu2021@gmail.com'];const isCreator=()=>!!(USER&&CREATORS.includes(String(USER.email||'').toLowerCase()));
 const isCrP=pr=>!!(pr&&(pr.creator||USER&&pr.id&&pr.id===USER.id&&isCreator()));const crTag0=pr=>isCrP(pr)?'<span class="crbadge" title="Made Citenest">✦ Creator</span>':'';
 const stTag=pr=>pr&&pr.staff_title?`<span class="stbadge" title="Citenest team">${esc(String(pr.staff_title).slice(0,40))}</span>`:'';const crTag=pr=>crTag0(pr)+stTag(pr);
-const avatar=(pr,sz=40)=>`<span class="pav${isCrP(pr)?' pavc':''}"${isCrP(pr)?' title="Citenest creator"':''} style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.55)}px;background:${colorFor(pr&&pr.id||'x')}22;border-color:${colorFor(pr&&pr.id||'x')}66">${esc((pr&&pr.icon)||'🦉')}</span>`;
+const avatar=(pr,sz=40)=>`<span class="pav${isCrP(pr)?' pavc':''}${pr&&pr.staff_title&&!isCrP(pr)?' pavs':''}"${isCrP(pr)?' title="Citenest creator"':''} style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.55)}px;background:${colorFor(pr&&pr.id||'x')}22;border-color:${colorFor(pr&&pr.id||'x')}66">${esc((pr&&pr.icon)||'🦉')}</span>`;
 let MYPROF=null,PEOPLE={};
 async function sbq(p){const r=await p;if(r.error)throw r.error;return r.data}
 async function myProfile(force){if(!sb||!USER||!USER.id)return null;if(MYPROF&&!force&&MYPROF.id===USER.id)return MYPROF;try{MYPROF=await sbq(sb.from('profiles').select('*').eq('id',USER.id).maybeSingle())}catch(e){console.warn(e);MYPROF=null}return MYPROF}
