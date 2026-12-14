@@ -404,7 +404,9 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 .wkinds.gl-ink .gl-pill{border-radius:99px}
 .gl-ink .gl-pill{border-radius:6px;background:var(--ink);background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%);box-shadow:0 1px 2px rgba(0,0,0,.18),0 4px 12px -4px rgba(19,33,43,.35)}
 .gl-class .gl-pill{border-radius:9px;background:var(--ba,var(--ink));background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 55%);box-shadow:0 1px 2px rgba(0,0,0,.15),0 6px 16px -6px rgba(19,33,43,.4)}
-.gl-class>.on,.gl-class>[aria-pressed=true]{color:#fff!important}
+.gl-class>.on,.gl-class>[aria-pressed=true],.gl-class>.gl-now{color:#fff!important}
+.has-glide:has(>.gl-now)>.on:not(.gl-now),.has-glide:has(>.gl-now)>[aria-pressed=true]:not(.gl-now),.has-glide:has(>.gl-now)>[aria-current=page]:not(.gl-now){color:var(--mute)!important}
+.gl-ink>.gl-now{color:var(--bg)!important}
 .gl-soft .gl-pill{border-radius:8px;background:var(--panel);background-image:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%);box-shadow:0 1px 2px rgba(19,33,43,.08),0 4px 14px -8px rgba(19,33,43,.3)}
 :root:not([data-theme=light]) .gl-soft .gl-pill{background-image:none}
 .mnav.has-ind{position:relative;isolation:isolate}

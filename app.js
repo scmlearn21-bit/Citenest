@@ -7807,6 +7807,7 @@ async function cananCheck(){if(!sb||!USER||!USER.id){CANAN=null;CANANU='';return
 {const _pa=paintAcct;paintAcct=function(){const r=_pa.apply(this,arguments);cananCheck();return r}}
 /* end analytics viewers */
 
+
 /* motion layer */
 (function(){if(window.__cnMotion)return;window.__cnMotion=1;
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -7844,10 +7845,10 @@ function glAct(c){var k=c.children;for(var i=0;i<k.length;i++){var e=k[i];if(!/^
 function glKey(c){return (c.className.baseVal===undefined?c.className:'').replace(/\s*has-glide|\s*gl-\w+/g,'')+'|'+(c.getAttribute('aria-label')||'')}
 function glPos(c,e){return{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}}
 function glPut(p,r,instant){if(instant)p.style.transition='none';p.style.transform='translate('+r.x+'px,'+r.y+'px)';p.style.width=r.w+'px';p.style.height=r.h+'px';if(instant){void p.offsetWidth;p.style.transition=''}}
-function glMove(c,instant){var p=c.__gl;if(!p)return;var a=glAct(c);if(!a||!a.offsetWidth){p.style.opacity=0;return}var r=glPos(c,a);glPut(p,r,instant);p.style.opacity=1;GLAST[glKey(c)]=r}
+function glMove(c,instant){var p=c.__gl;if(!p)return;var a=c.__pend&&c.contains(c.__pend)?c.__pend:glAct(c);if(!a||!a.offsetWidth){p.style.opacity=0;return}var r=glPos(c,a);glPut(p,r,instant);p.style.opacity=1;GLAST[glKey(c)]=r}
 function glSetup(c,cls){if(c.__gl)return;if(getComputedStyle(c).position=='static')c.style.position='relative';c.classList.add('has-glide',cls);var p=document.createElement('span');p.className='gl-pill';p.setAttribute('aria-hidden','true');c.insertBefore(p,c.firstChild);c.__gl=p;
   var prev=GLAST[glKey(c)];if(prev&&!RM&&glAct(c)){glPut(p,prev,true);p.style.opacity=1;requestAnimationFrame(function(){requestAnimationFrame(function(){glMove(c)})})}else glMove(c,true);
-  c.addEventListener('click',function(){setTimeout(function(){glMove(c)},0)})}
+  c.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('a,button');if(t&&t.parentElement===c&&t.offsetWidth){var r=glPos(c,t);glPut(p,r);p.style.opacity=1;GLAST[glKey(c)]=r;for(var i=0;i<c.children.length;i++){var k=c.children[i];if(k!==t&&k.classList)k.classList.remove('gl-now')}t.classList.add('gl-now');c.__pend=t;setTimeout(function(){if(c.__pend===t){c.__pend=null}},1500)}else setTimeout(function(){glMove(c)},0)})}
 function glScan(){GL.forEach(function(g){document.querySelectorAll(g[0]).forEach(function(c){if(c.offsetParent!==null||c.__gl)glSetup(c,g[1])})})}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target,c=t.parentElement;if(c&&c.__gl&&t!==c.__gl)glMove(c)}}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed','aria-current','aria-selected']});
 addEventListener('resize',function(){document.querySelectorAll('.has-glide').forEach(function(c){glMove(c,true)})});
