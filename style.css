@@ -2586,7 +2586,7 @@ input,select,textarea{border-radius:10px}
 .chcb:hover{transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(19,33,43,.4)}
 .cseg{margin:22px 0 26px!important}
 /* board: two columns on wide screens */
-@media(min-width:1100px){div:has(>section.cbsec){columns:2;column-gap:32px}div:has(>section.cbsec)>section.cbsec{break-inside:avoid;max-width:none;display:block}}
+@media(min-width:1100px){#cbody div:has(>section.cbsec){columns:2;column-gap:32px}#cbody div:has(>section.cbsec)>section.cbsec{break-inside:avoid;max-width:none;display:block}}
 .cbh{font:600 11px var(--fm,ui-monospace),monospace!important;letter-spacing:.1em!important}
 /* assignment page */
 .ahead{padding-bottom:20px!important}
@@ -2857,6 +2857,14 @@ html,body{overflow-x:clip}
 .schmeacts>.tvbadge{margin-left:0;font-size:12.5px;padding:5px 12px}
 .schkind.on{border-color:#0e7490;box-shadow:0 0 0 3px rgba(14,116,144,.18)}
 #schbox{display:block!important;columns:auto!important}#schbox>*+*{margin-top:18px}
+
+/* no awkward cut-offs: titles wrap to two lines instead of "…" */
+:is(.dcard b,.atcb b,.att b,.tdr b,.clbn b,.schr b,.cpi b){white-space:normal!important;overflow:hidden;text-overflow:clip!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;word-break:normal;overflow-wrap:anywhere}
+.tdr small{white-space:normal!important;text-overflow:clip!important}
+.dstrip{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important}
+.dcard{align-items:flex-start!important}
+.atcb b,.att b{-webkit-line-clamp:3!important;line-clamp:3}
+.dcard>span{min-width:0}
 
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
