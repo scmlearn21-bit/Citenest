@@ -7753,6 +7753,7 @@ Object.assign(ACT,{rtstart:b=>{$('#modal').hidden=true;const tp=$('#tourpill');i
 
 
 
+
 /* motion layer */
 (function(){if(window.__cnMotion)return;window.__cnMotion=1;
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -7789,7 +7790,7 @@ function count(el){if(el.__ct)return;el.__ct=1;var t=el.textContent.trim();if(!/
   (function f(now){var p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(n*e);if(p<1)requestAnimationFrame(f);else el.textContent=t})(t0)}
 var CNT='.astat b, .tdc h3 span, .clnums b, .chmeta b, [data-count]';
 var TYPE='[data-typeit], .page-code main h1, .lab-solo h1, .labhead h1',RISE='[data-rise], .nh-copy h1, .pghead, .lh1, .wwel, main .hero h1, main .sch-hero h1, .clshero h1, .asghero h1';
-var REV='.hub>*, .feat, .trust>*, .gen-steps>*, .nh-grid>*, .nh-modes>*, .nh-card, .about>*:not(.about-v), .tiles>*, .clgrid>*, .cls-card, .asgcard, .ccard';
+var REV='.clog li, .hub>*, .feat, .trust>*, .gen-steps>*, .nh-grid>*, .nh-modes>*, .nh-card, .about>*:not(.about-v), .tiles>*, .clgrid>*, .cls-card, .asgcard, .ccard';
 function scan(){document.querySelectorAll('.mnav').forEach(setup);if(/^\/code\/(index\.html)?$/.test(location.pathname))document.querySelectorAll('main h1').forEach(type);document.querySelectorAll(TYPE).forEach(type);document.querySelectorAll(RISE).forEach(function(h){if(!h.matches(TYPE))rise(h)});reveal([].slice.call(document.querySelectorAll(REV)));document.querySelectorAll(CNT).forEach(count)}
 var q=0;function sched(){if(q)return;q=requestAnimationFrame(function(){q=0;scan()})}
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
