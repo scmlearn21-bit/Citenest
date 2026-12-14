@@ -2634,6 +2634,12 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 @keyframes cnShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.skel i{animation:none}}
 
+/* student today */
+.stoday .tdgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:860px){.stoday .tdgrid{grid-template-columns:1fr!important}}
+.tdc.tdbad::before{background:linear-gradient(90deg,var(--bad),transparent)!important}
+.tdc.tdbad h3 span{color:var(--bad)!important}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}

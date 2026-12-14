@@ -6768,7 +6768,7 @@ async function todayPaint(){const body=$('#pbody');if(!body||!sb||!USER)return;c
 <div class="tdc"><h3>To grade <span>${toG.reduce((k,x)=>k+x.n,0)}</span></h3>${toG.length?toG.slice(0,5).map(x=>`<a class="tdr" href="#asg/${x.a.id}"><b>${esc(x.a.title)}</b><small>${esc(cn[x.a.class_id]||'')}</small><em>${x.n}</em></a>`).join(''):'<p class="mute">All caught up ✓</p>'}</div>
 <div class="tdc"><h3>Due in the next 2 days <span>${soon.length}</span></h3>${soon.length?soon.slice(0,5).map(x=>`<a class="tdr" href="#asg/${x.a.id}"><b>${esc(x.a.title)}</b><small>${esc(cn[x.a.class_id]||'')} · ${esc(dueTxt(x.a.due,x.a.due_time))}</small><em>${x.n}/${x.N}</em></a>`).join(''):'<p class="mute">Nothing due soon.</p>'}</div>
 <div class="tdc"><h3>Needs you <span>${msgs.length+asks.length+qs.length}</span></h3>${[...asks.map(e=>`<a class="tdr" href="#asg/${e.assignment_id}"><b>${esc(e.student_name||'Student')}</b><small>${esc(e.body||'Raised a hand')} · ${relT(Date.parse(e.created_at))}</small></a>`),...msgs.slice(0,4).map(e=>`<a class="tdr" href="#class/${e.class_id}/people"><b>${esc(e.student_name||'Student')}</b><small>${esc((e.body||'').slice(0,60))} · ${relT(Date.parse(e.created_at))}</small></a>`),...qs.slice(0,4).map(q=>`<a class="tdr" href="#class/${q.class_id}"><b>${esc(q.student_name||'Student')}</b><small>${esc((q.body||q.q||q.text||'Asked a question').toString().slice(0,60))}</small></a>`)].join('')||'<p class="mute">No questions or messages waiting.</p>'}</div>
-<div class="tdc"><h3>Just turned in</h3>${recent.length?recent.map(s=>`<a class="tdr" href="#sub/${s.id}"><b>${esc(s.student_name||'Student')}</b><small>${esc(s.title||'')} · ${relT(Date.parse(s.submitted_at))}</small>${s.stats&&s.stats.red?'<em class="r">Flagged</em>':''}</a>`).join(''):'<p class="mute">Nothing in the last day.</p>'}${sched.length?`<h3 style="margin-top:14px">Drafts and scheduled <span>${sched.length}</span></h3>${sched.slice(0,3).map(a=>`<a class="tdr" href="#asg/${a.id}"><b>${esc(a.title)}</b><small>${a.draft?'Draft':'Posts '+new Date(a.post_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})} · ${esc(cn[a.class_id]||'')}</small></a>`).join('')}`:''}</div></div></section>`;
+<div class="tdc"><h3>Just turned in <span>${recent.length}</span></h3>${recent.length?recent.map(s=>`<a class="tdr" href="#sub/${s.id}"><b>${esc(s.student_name||'Student')}</b><small>${esc(s.title||'')} · ${relT(Date.parse(s.submitted_at))}</small>${s.stats&&s.stats.red?'<em class="r">Flagged</em>':''}</a>`).join(''):'<p class="mute">Nothing in the last day.</p>'}${sched.length?`<h3 style="margin-top:14px">Drafts and scheduled <span>${sched.length}</span></h3>${sched.slice(0,3).map(a=>`<a class="tdr" href="#asg/${a.id}"><b>${esc(a.title)}</b><small>${a.draft?'Draft':'Posts '+new Date(a.post_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})} · ${esc(cn[a.class_id]||'')}</small></a>`).join('')}`:''}</div></div></section>`;
   const old=$('.today');if(old)old.remove();body.insertAdjacentHTML('afterbegin',html)}
 
 /* ---- in-app reminders for students (2 days and 1 day before) ---- */
@@ -7800,6 +7800,28 @@ addEventListener('resize',function(){document.querySelectorAll('.mnav.has-ind').
 if(FINE&&!RM)document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.hub>a, .feat, .nh-card, .clgrid>*, .cls-card, .asgcard, .ccard, .tile, .spot');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 })();
 /* end motion layer */
+
+/* student today */
+async function stuTodayPaint(){const body=$('#pbody');if(!body||!sb||!USER||!USER.id||$('.today'))return;
+  const cls=(await sbq(sb.from('classes').select('*'))).filter(c=>!cnT(c));if(!cls.length)return;const ids=cls.map(c=>c.id),cn={};cls.forEach(c=>cn[c.id]=c.name);
+  const now=Date.now();
+  const [asg0,subs]=await Promise.all([sbq(sb.from('assignments').select('*').in('class_id',ids)).catch(()=>[]),subsQ(q=>q.in('class_id',ids).order('submitted_at',{ascending:false})).catch(()=>[])]);
+  const asg=asg0.filter(a=>!a.draft&&!(a.post_at&&Date.parse(a.post_at)>now));
+  const open=asg.filter(a=>!latestSub(subs,a.id,USER.id));
+  const week=open.filter(a=>{const d=dueAt(a.due,a.due_time);return d&&d>now&&d-now<7*864e5}).sort((x,y)=>dueAt(x.due,x.due_time)-dueAt(y.due,y.due_time));
+  const miss=open.filter(a=>aStatus(a,null).k=='missing');
+  const back=asg.map(a=>({a,s:latestSub(subs,a.id,USER.id)})).filter(x=>x.s&&x.s.returned_at&&now-Date.parse(x.s.returned_at)<14*864e5).sort((x,y)=>Date.parse(y.s.returned_at)-Date.parse(x.s.returned_at));
+  const hr=new Date().getHours();const me=await myProfile().catch(()=>null);const first=me&&me.name?me.name.split(' ')[0]:'';
+  if($('.today'))return;
+  const row=(a,sub)=>`<a class="tdr" href="#asg/${a.id}"><b>${esc(a.title)}</b><small>${esc(cn[a.class_id]||'')}${sub?' · '+esc(sub):''}</small></a>`;
+  const html=`<section class="today stoday"><h2 class="tdh">Good ${hr<12?'morning':hr<17?'afternoon':'evening'}${first?', '+esc(first):''}</h2><div class="tdgrid">
+<div class="tdc"><h3>Due this week <span>${week.length}</span></h3>${week.length?week.slice(0,5).map(a=>row(a,dueTxt(a.due,a.due_time))).join(''):'<p class="mute">Nothing due this week.</p>'}</div>
+<div class="tdc${miss.length?' tdbad':''}"><h3>Missing <span>${miss.length}</span></h3>${miss.length?miss.slice(0,5).map(a=>row(a,dueTxt(a.due,a.due_time))).join(''):'<p class="mute">You’re all caught up ✓</p>'}</div>
+<div class="tdc"><h3>Back from your teacher <span>${back.length}</span></h3>${back.length?back.slice(0,5).map(x=>row(x.a,aStatus(x.a,x.s).t)).join(''):'<p class="mute">No new feedback yet.</p>'}</div>
+</div></section>`;
+  body.insertAdjacentHTML('afterbegin',html)}
+{const _rc3=renderClasses;renderClasses=async function(){await _rc3.apply(this,arguments);try{await stuTodayPaint()}catch(e){console.warn(e)}}}
+/* end student today */
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
