@@ -7701,55 +7701,7 @@ ACT.aiturnin=()=>{const v=(document.querySelector('input[name=aiuse]:checked')||
 
 
 
-/* role tours */
-const RTOURS={
- new:{name:'The basics',steps:[
-  {go:'home',sel:'.nh-btns .hbtn.pri',t:'Start a paper',d:'Pick a template or start blank. Everything saves as you type, no account needed.'},
-  {sel:'.mn[data-mn=work] .mn-top',t:'Your work',d:'Every paper lives here, with folders, starred papers, papers shared with you, and the trash.'},
-  {sel:'.mn[data-mn=tools] .mn-top',t:'Tools',d:'The citation generator, code lab, source search, quote finder and originality check.'},
-  {sel:'.mn[data-mn=classes] .mn-top',t:'Classes',d:'Join your class with a code, or make one if you teach.'},
-  {sel:'.hsearch',t:'Lost? Just search',d:'Type what you want to do, like “dark mode” or “cite a book”. Press Ctrl K from anywhere.'},
-  {sel:'[aria-label="Settings"]',t:'Make it yours',d:'Theme, fonts, read-aloud and writing defaults are all in Settings.'}]},
- student:{name:'For students',steps:[
-  {go:'classes',sel:'[data-act=cljoin]',t:'Join your class',d:'Hit Join a class and type the code or open the link your teacher gave you.',miss:'Log in first, then open Classes and join with the code your teacher gave you.'},
-  {sel:'.clgrid>*',t:'Your class at a glance',d:'Each class card shows what’s due and what’s missing. Open an assignment to start it or turn in your paper.',miss:'Once you join, each class gets a card here showing what’s due and what’s missing.'},
-  {go:'home',sel:'.mn[data-mn=tools] .mn-top',t:'Cite while you research',d:'Find sources, paste a link into the citation generator, and keep quotes with their page numbers.'},
-  {t:'Check before you hand in',d:'Inside a paper, open Review. Grammar, wording and the originality check that finds anything you forgot to cite.'},
-  {t:'Read your feedback',d:'Your teacher’s comments show up as bubbles right next to the words they’re about. Reply to them, or mark them resolved once you’ve fixed it.'},
-  {sel:'.hsearch',t:'Stuck? Search',d:'Search finds any tool, setting or how-to. Ctrl K works everywhere.'}]},
- teacher:{name:'For teachers',steps:[
-  {go:'classes',sel:'[data-act=clmake]',t:'Make a class',d:'Name it, pick a color, done. Students join with a code or a link.',miss:'Log in and set “I’m in” to Teacher on your profile, then make a class from the Classes page.'},
-  {sel:'.clgrid>*',t:'Open a class',d:'Post assignments with due dates, rubrics, AI rules and test mode. Turned-in papers show up here.',miss:'Your classes show up here once you make one.'},
-  {t:'Grade right on the paper',d:'Highlight any text to leave a comment. It shows up as a bubble in the margin, in the color you pick, and students can reply.'},
-  {t:'See how it was written',d:'Writing replay plays back every paper keystroke by keystroke, with big pastes flagged. Process, not guesses.'},
-  {sel:'.mn[data-mn=classes] .mn-top',t:'School dashboard',d:'Every class and teacher at your school in one place, under Classes.'},
-  {sel:'.hsearch',t:'Find anything',d:'Search for any tool or how-to. Ctrl K works everywhere.'}]}};
-let RT=null;
-function tour(){const c=(k,ic,t,d)=>`<button class="tchoose" data-act="rtstart" data-k="${k}"><span class="tc-ic" aria-hidden="true">${ic}</span><b>${t}</b><span>${d}</span></button>`;
-  $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="logo" role="img" aria-label="Citenest" style="font-size:22px">${LOGO}</span><button class="x" data-act="tourend" aria-label="Close">×</button></div>
-<h2 style="font-size:28px;margin:14px 0 4px">Welcome to Citenest</h2><p class="mute" style="margin:0 0 18px">Pick a quick tour. Each one takes about 30 seconds.</p>
-<div class="tchoices">${c('new','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 5.5-5-2.8-5 2.8 1-5.5-4-4 5.5-1z"/></svg>','I’m new here','The basics in six steps')}
-${c('student','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>','I’m a student','Join a class, cite, turn in')}
-${c('teacher','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>','I’m a teacher','Classes, grading, replay')}</div>
-<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost sm" data-act="tourend">Maybe later</button></div>`;$('#modal').hidden=false}
-function rtWait(sel,ms){return new Promise(r=>{if(!sel)return r(null);const t0=Date.now();(function f(){const e=$(sel);if(e&&e.getBoundingClientRect().width)return r(e);if(Date.now()-t0>ms)return r(null);setTimeout(f,80)})()})}
-function rtEls(){let o=$('#rtov');if(!o){o=document.createElement('div');o.id='rtov';o.innerHTML='<div class="rt-block"></div><div class="rt-ring"></div><div class="rt-card" role="dialog" aria-live="polite"></div>';document.body.appendChild(o)}return o}
-function rtPlace(){if(!RT)return;const o=$('#rtov');if(!o)return;const ring=o.querySelector('.rt-ring'),card=o.querySelector('.rt-card'),e=RT.el;const W=innerWidth,H=innerHeight,cw=Math.min(340,W-24);card.style.width=cw+'px';
-  if(e&&document.body.contains(e)){const r=e.getBoundingClientRect(),p=8;ring.classList.remove('rt-none');Object.assign(ring.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});
-    const ch=card.offsetHeight;let top=r.bottom+p+14;if(top+ch>H-12)top=Math.max(12,r.top-p-14-ch);let left=Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12);card.style.left=left+'px';card.style.top=top+'px'}
-  else{ring.classList.add('rt-none');Object.assign(ring.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});card.style.left=(W-cw)/2+'px';card.style.top=Math.max(12,(H-card.offsetHeight)/2)+'px'}}
-async function rtShow(i){const T=RTOURS[RT.k],st=T.steps[i];RT.i=i;const o=rtEls();o.hidden=false;o.classList.add('rt-busy');
-  if(st.go&&location.hash.slice(1).split('/')[0]!==st.go){location.hash=st.go}
-  const el=await rtWait(st.sel,st.go?2600:600);if(!RT||RT.i!==i)return;RT.el=el;if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
-  const n=T.steps.length,card=o.querySelector('.rt-card');
-  card.innerHTML=`<p class="rt-k">${esc(T.name)} · ${i+1} of ${n}</p><h3>${esc(st.t)}</h3><p>${esc(!el&&st.miss?st.miss:st.d)}</p><div class="rt-bar" aria-hidden="true"><i style="width:${(i+1)/n*100}%"></i></div>
-<div class="row rt-btns"><button class="ghost sm" data-act="rtend">Skip tour</button><span style="flex:1"></span>${i?`<button class="ghost sm" data-act="rtgo" data-i="${i-1}">Back</button>`:''}<button class="btn sm" data-act="${i<n-1?'rtgo':'rtdone'}" data-i="${i+1}">${i<n-1?'Next':'Done'}</button></div>`;
-  card.classList.remove('rt-in');void card.offsetWidth;card.classList.add('rt-in');setTimeout(()=>{rtPlace();o.classList.remove('rt-busy');const b=card.querySelector('.btn');if(b)b.focus({preventScroll:true})},el?350:30)}
-function rtEnd(done){RT=null;const o=$('#rtov');if(o)o.remove();S.toured=true;save();if(done)toast('You’re all set. Search is up top if you need anything.')}
-addEventListener('resize',()=>rtPlace());addEventListener('scroll',()=>rtPlace(),true);
-document.addEventListener('keydown',e=>{if(!RT)return;if(e.key=='Escape'){e.preventDefault();rtEnd()}else if(e.key=='ArrowRight'){const n=RTOURS[RT.k].steps.length;if(RT.i<n-1)rtShow(RT.i+1)}else if(e.key=='ArrowLeft'&&RT.i>0)rtShow(RT.i-1)});
-Object.assign(ACT,{rtstart:b=>{$('#modal').hidden=true;const tp=$('#tourpill');if(tp)tp.remove();RT={k:b.dataset.k,i:0};rtShow(0)},rtgo:b=>rtShow(+b.dataset.i),rtend:()=>rtEnd(),rtdone:()=>rtEnd(true)});
-/* end role tours */
+
 
 
 
@@ -7822,6 +7774,56 @@ async function stuTodayPaint(){const body=$('#pbody');if(!body||!sb||!USER||!USE
   body.insertAdjacentHTML('afterbegin',html)}
 {const _rc3=renderClasses;renderClasses=async function(){await _rc3.apply(this,arguments);try{await stuTodayPaint()}catch(e){console.warn(e)}}}
 /* end student today */
+
+/* role tours */
+const RTOURS={
+ new:{name:'The basics',steps:[
+  {go:'home',sel:'.nh-btns .hbtn.pri',t:'Start a paper',d:'Pick a template or start blank. Everything saves as you type, no account needed.'},
+  {sel:'.mn[data-mn=work] .mn-top',t:'Your work',d:'Every paper lives here, with folders, starred papers, papers shared with you, and the trash.'},
+  {sel:'.mn[data-mn=tools] .mn-top',t:'Tools',d:'The citation generator, code lab, source search, quote finder and originality check.'},
+  {sel:'.mn[data-mn=classes] .mn-top',t:'Classes',d:'Join your class with a code, or make one if you teach.'},
+  {sel:'.hsearch',t:'Lost? Just search',d:'Type what you want to do, like “dark mode” or “cite a book”. Press Ctrl K from anywhere.'},
+  {sel:'[aria-label="Settings"]',t:'Make it yours',d:'Theme, fonts, read-aloud and writing defaults are all in Settings.'}]},
+ student:{name:'For students',steps:[
+  {go:'classes',sel:'[data-act=cljoin]',t:'Join your class',d:'Hit Join a class and type the code or open the link your teacher gave you.',miss:'Log in first, then open Classes and join with the code your teacher gave you.'},
+  {sel:'.clgrid>*',t:'Your class at a glance',d:'Each class card shows what’s due and what’s missing. Open an assignment to start it or turn in your paper.',miss:'Once you join, each class gets a card here showing what’s due and what’s missing.'},
+  {go:'home',sel:'.mn[data-mn=tools] .mn-top',t:'Cite while you research',d:'Find sources, paste a link into the citation generator, and keep quotes with their page numbers.'},
+  {t:'Check before you hand in',d:'Inside a paper, open Review. Grammar, wording and the originality check that finds anything you forgot to cite.'},
+  {t:'Read your feedback',d:'Your teacher’s comments show up as bubbles right next to the words they’re about. Reply to them, or mark them resolved once you’ve fixed it.'},
+  {sel:'.hsearch',t:'Stuck? Search',d:'Search finds any tool, setting or how-to. Ctrl K works everywhere.'}]},
+ teacher:{name:'For teachers',steps:[
+  {go:'classes',sel:'[data-act=clmake]',t:'Make a class',d:'Name it, pick a color, done. Students join with a code or a link.',miss:'Log in and set “I’m in” to Teacher on your profile, then make a class from the Classes page.'},
+  {sel:'.clgrid>*',t:'Open a class',d:'Post assignments with due dates, rubrics, AI rules and test mode. Turned-in papers show up here.',miss:'Your classes show up here once you make one.'},
+  {t:'Grade right on the paper',d:'Highlight any text to leave a comment. It shows up as a bubble in the margin, in the color you pick, and students can reply.'},
+  {t:'See how it was written',d:'Writing replay plays back every paper keystroke by keystroke, with big pastes flagged. Process, not guesses.'},
+  {sel:'.mn[data-mn=classes] .mn-top',t:'School dashboard',d:'Every class and teacher at your school in one place, under Classes.'},
+  {sel:'.hsearch',t:'Find anything',d:'Search for any tool or how-to. Ctrl K works everywhere.'}]}};
+let RT=null;
+function tour(){const c=(k,ic,t,d)=>`<button class="tchoose" data-act="rtstart" data-k="${k}"><span class="tc-ic" aria-hidden="true">${ic}</span><b>${t}</b><span>${d}</span></button>`;
+  $('#mbox').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><span class="logo" role="img" aria-label="Citenest" style="font-size:22px">${LOGO}</span><button class="x" data-act="tourend" aria-label="Close">×</button></div>
+<h2 style="font-size:28px;margin:14px 0 4px">Welcome to Citenest</h2><p class="mute" style="margin:0 0 18px">Pick a quick tour. Each one takes about 30 seconds.</p>
+<div class="tchoices">${c('new','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 9.5l-4 4 1 5.5-5-2.8-5 2.8 1-5.5-4-4 5.5-1z"/></svg>','I’m new here','The basics in six steps')}
+${c('student','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>','I’m a student','Join a class, cite, turn in')}
+${c('teacher','<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>','I’m a teacher','Classes, grading, replay')}</div>
+<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="ghost sm" data-act="tourend">Maybe later</button></div>`;$('#modal').hidden=false}
+function rtWait(sel,ms){return new Promise(r=>{if(!sel)return r(null);const t0=Date.now();(function f(){const e=$(sel);if(e&&e.getBoundingClientRect().width)return r(e);if(Date.now()-t0>ms)return r(null);setTimeout(f,80)})()})}
+function rtEls(){let o=$('#rtov');if(!o){o=document.createElement('div');o.id='rtov';o.innerHTML='<div class="rt-block"></div><div class="rt-ring"></div><div class="rt-card" role="dialog" aria-live="polite"></div>';document.body.appendChild(o)}return o}
+function rtPlace(){if(!RT)return;const o=$('#rtov');if(!o)return;const ring=o.querySelector('.rt-ring'),card=o.querySelector('.rt-card');if(RT.el&&!document.body.contains(RT.el)&&RT.sel){const n=$(RT.sel);RT.el=n&&n.getBoundingClientRect().width?n:null}const e=RT.el;const W=innerWidth,H=innerHeight,cw=Math.min(340,W-24);card.style.width=cw+'px';
+  if(e&&document.body.contains(e)){const r=e.getBoundingClientRect(),p=8;ring.classList.remove('rt-none');Object.assign(ring.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});
+    const ch=card.offsetHeight;let top=r.bottom+p+14;if(top+ch>H-12)top=Math.max(12,r.top-p-14-ch);let left=Math.min(Math.max(12,r.left+r.width/2-cw/2),W-cw-12);card.style.left=left+'px';card.style.top=top+'px'}
+  else{ring.classList.add('rt-none');Object.assign(ring.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});card.style.left=(W-cw)/2+'px';card.style.top=Math.max(12,(H-card.offsetHeight)/2)+'px'}}
+async function rtShow(i){const T=RTOURS[RT.k],st=T.steps[i];RT.i=i;const o=rtEls();o.hidden=false;o.classList.add('rt-busy');
+  RT.sel=st.sel;if(st.go&&location.hash.slice(1).split('/')[0]!==st.go){location.hash=st.go;await new Promise(r=>setTimeout(r,450))}
+  const el=await rtWait(st.sel,st.go?1600:600);if(!RT||RT.i!==i)return;RT.el=el;if(el)el.scrollIntoView({block:'center',behavior:'smooth'});
+  const n=T.steps.length,card=o.querySelector('.rt-card');
+  card.innerHTML=`<p class="rt-k">${esc(T.name)} · ${i+1} of ${n}</p><h3>${esc(st.t)}</h3><p>${esc(!el&&st.miss?st.miss:st.d)}</p><div class="rt-bar" aria-hidden="true"><i style="width:${(i+1)/n*100}%"></i></div>
+<div class="row rt-btns"><button class="ghost sm" data-act="rtend">Skip tour</button><span style="flex:1"></span>${i?`<button class="ghost sm" data-act="rtgo" data-i="${i-1}">Back</button>`:''}<button class="btn sm" data-act="${i<n-1?'rtgo':'rtdone'}" data-i="${i+1}">${i<n-1?'Next':'Done'}</button></div>`;
+  card.classList.remove('rt-in');void card.offsetWidth;card.classList.add('rt-in');setTimeout(()=>{rtPlace();o.classList.remove('rt-busy');const b=card.querySelector('.btn');if(b)b.focus({preventScroll:true})},el?350:30)}
+function rtEnd(done){RT=null;const o=$('#rtov');if(o)o.remove();S.toured=true;save();if(done)toast('You’re all set. Search is up top if you need anything.')}
+addEventListener('resize',()=>rtPlace());addEventListener('scroll',()=>rtPlace(),true);
+document.addEventListener('keydown',e=>{if(!RT)return;if(e.key=='Escape'){e.preventDefault();rtEnd()}else if(e.key=='ArrowRight'){const n=RTOURS[RT.k].steps.length;if(RT.i<n-1)rtShow(RT.i+1)}else if(e.key=='ArrowLeft'&&RT.i>0)rtShow(RT.i-1)});
+Object.assign(ACT,{rtstart:b=>{$('#modal').hidden=true;const tp=$('#tourpill');if(tp)tp.remove();RT={k:b.dataset.k,i:0};rtShow(0)},rtgo:b=>rtShow(+b.dataset.i),rtend:()=>rtEnd(),rtdone:()=>rtEnd(true)});
+/* end role tours */
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
