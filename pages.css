@@ -216,3 +216,7 @@ footer.foot{color:#a9bac5}footer.foot a{color:#a9bac5}footer.foot .small{border-
 .top .in{height:70px}
 .top{border-bottom:0}
 .top .in{margin:0 clamp(20px,3vw,48px);padding-left:0;padding-right:0;border-bottom:1px solid var(--ink)}
+.callout{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:0 0 22px}
+.btn,.cta,.gen button{white-space:nowrap;flex-shrink:0}
+.ex p,.cite,article p,article li{overflow-wrap:anywhere}
+@media(max-width:700px){.top .in{height:auto;padding-top:10px;padding-bottom:8px;flex-wrap:wrap}.top nav.htabs{order:3;width:100%;margin:6px 0 0}}
