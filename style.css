@@ -2891,6 +2891,14 @@ html,body{overflow-x:clip}
 :root:root .home>header::before,:root:root .top{-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important}
 :root:root :is(.mn-panel,.mbox,.cpbox,.rt-card,.cpal,.modal){-webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important}
 
+/* typing check */
+#tcwarn{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:96;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:min(640px,calc(100vw - 24px));padding:14px 16px;border-radius:18px;background:#fff8ec;color:#5a3a00;border:1px solid #f2d39a;box-shadow:0 20px 50px -20px rgba(19,33,43,.45)}
+#tcwarn[hidden]{display:none}
+#tcwarn b{flex-basis:100%;font-size:14px}#tcwarn span{flex:1;font-size:13px;line-height:1.45}
+.tccard ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.tccard li.tcok{color:var(--mute)}.tccard li.tcbad{color:var(--bad);font-weight:600}
+.tccard.tcwarnc{border-color:color-mix(in srgb,var(--bad) 35%,transparent)!important}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}
