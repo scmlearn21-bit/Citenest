@@ -578,6 +578,26 @@ html,body{overflow-x:clip}
 :root:root[data-look=ocean] :is(.chip,.wkc):not([aria-pressed=true]){border-radius:999px!important}
 :root:root[data-look=ocean] .clgrid>*{border-radius:22px!important;overflow:hidden}
 
+/* nav: arrow is its own target */
+.mnav .mn-chev{box-sizing:content-box;padding:6px 5px;margin:-6px -7px -6px -2px;border-radius:7px;opacity:.6;transition:transform .2s cubic-bezier(.2,.7,.2,1),background .15s,opacity .15s}
+.mnav .mn-chev:hover{opacity:1;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+
+/* school finder */
+.schsetup.schfind{display:block!important;max-width:760px}
+.schsetup.schfind>*{max-width:none!important;width:auto}
+.schstep{font:600 11.5px var(--fm,ui-monospace),monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mus);margin:22px 0 10px}
+.schkinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.schkinds{grid-template-columns:1fr}}
+.schkind{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:16px 18px;border-radius:20px;border:1px solid rgba(19,33,43,.1);background:rgba(255,255,255,.7);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(19,33,43,.08);transition:box-shadow .25s,border-color .2s,transform .25s cubic-bezier(.22,1,.36,1)}
+.schkind:hover{box-shadow:0 1px 3px rgba(19,33,43,.12),0 6px 14px 2px rgba(19,33,43,.07)}
+.schkind.on{border-color:#0e7490;box-shadow:0 0 0 3px rgba(14,116,144,.18)}
+.schkind b{font-size:16px}.schkind>span:last-child{font-size:13px;color:var(--mute)}
+.schki{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:#0e7490;background:rgba(14,116,144,.1);margin-bottom:6px}
+.schq{display:flex;gap:8px;flex-wrap:wrap}.schq #schzip{width:130px;flex:none}.schq #schname{flex:1;min-width:180px}
+.schres{display:flex;flex-direction:column;gap:8px;margin-top:14px;max-height:420px;overflow:auto;padding:2px}
+.schr{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(19,33,43,.08)}
+.schr>div{display:flex;flex-direction:column;min-width:0}.schr b{font-size:15px}.schr .mute{font-size:12.5px}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}

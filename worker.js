@@ -110,9 +110,79 @@ async function run(req) {
   } finally { clearTimeout(t); }
 }
 
+
+/* ---- school finder: official NCES directory (public + private K-12, colleges) ---- */
+const NCES = 'https://nces.ed.gov/opengis/rest/services/';
+const SCH_LAYERS = {
+  hs: [
+    { tag: 'nces', idf: ['NCESSCH'], urls: ['K12_School_Locations/EDGE_GEOCODE_PUBLICSCH_2425/MapServer/0', 'K12_School_Locations/EDGE_GEOCODE_PUBLICSCH_2324/MapServer/0', 'K12_School_Locations/EDGE_GEOCODE_PUBLICSCH_2223/MapServer/0'] },
+    { tag: 'pss', idf: ['PPIN', 'SCHID', 'NCESSCH'], urls: ['K12_School_Locations/EDGE_GEOCODE_PRIVATESCH_2324/MapServer/0', 'K12_School_Locations/EDGE_GEOCODE_PRIVATESCH_2122/MapServer/0'] }],
+  college: [
+    { tag: 'ipeds', idf: ['UNITID'], urls: ['Postsecondary_School_Locations/EDGE_GEOCODE_POSTSECONDARYSCH_2425/MapServer/0', 'Postsecondary_School_Locations/EDGE_GEOCODE_POSTSECONDARYSCH_2324/MapServer/0', 'Postsecondary_School_Locations/EDGE_GEOCODE_POSTSECONDARYSCH_2223/MapServer/0'] }]
+};
+const NOT_HS = ['ELEMENTARY', 'MIDDLE SCHOOL', 'PRIMARY', 'INTERMEDIATE', 'PRESCHOOL', 'PRE-K', 'PRE K', 'EARLY CHILDHOOD', 'KINDERGARTEN', 'NURSERY', 'DAY CARE', 'DAYCARE', 'LEARNING CENTER'];
+async function arc(layer, params) {
+  let last;
+  for (const path of layer.urls) {
+    try {
+      const r = await fetch(NCES + path + '/query?' + new URLSearchParams({ f: 'json', outSR: '4326', returnGeometry: 'true', outFields: '*', ...params }), { cf: { cacheTtl: 86400, cacheEverything: true } });
+      if (!r.ok) { last = 'HTTP ' + r.status; continue }
+      const j = await r.json();
+      if (j.error) { last = j.error.message || 'error'; continue }
+      return j.features || [];
+    } catch (e) { last = e.message }
+  }
+  throw new Error(last || 'directory unavailable');
+}
+const tcase = s => /[a-z]/.test(s) ? s : s.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).replace(/\b(Of|And|The|For|At|In)\b/g, m => m.toLowerCase()).replace(/^./, m => m.toUpperCase()).replace(/\b(Hs|Ms|Jhs|Usd|Isd|Cuny|Suny|Mit)\b/gi, m => m.toUpperCase());
+function milesBetween(a, b, c, d) { const R = 3958.8, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)) }
+async function schools(u) {
+  const kind = u.searchParams.get('kind') == 'college' ? 'college' : 'hs';
+  const zip = (u.searchParams.get('zip') || '').replace(/\D/g, '').slice(0, 5);
+  const q = (u.searchParams.get('q') || '').toUpperCase().replace(/[^A-Z0-9 &.\-']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (zip.length !== 5 && q.length < 3) return J({ error: 'Type a 5-digit ZIP code or at least 3 letters of the name.' }, 400);
+  const cache = caches.default, key = new Request('https://citenest.org/__schools_v1?' + kind + '|' + zip + '|' + q);
+  const hit = await cache.match(key); if (hit) return hit;
+  const conds = [];
+  if (q) conds.push(`UPPER(NAME) LIKE '%${q.replace(/'/g, "''")}%'`);
+  if (kind == 'hs') NOT_HS.forEach(w => conds.push(`UPPER(NAME) NOT LIKE '%${w}%'`));
+  const where = conds.length ? conds.join(' AND ') : '1=1';
+  let center = null;
+  if (zip.length === 5) {
+    for (const L of [SCH_LAYERS.hs[0], SCH_LAYERS.college[0]]) {
+      try { const f = await arc(L, { where: `ZIP LIKE '${zip}%'`, resultRecordCount: '1', outFields: 'ZIP' }); if (f[0] && f[0].geometry) { center = { y: f[0].geometry.y, x: f[0].geometry.x }; break } } catch (_) {}
+    }
+  }
+  const out = [], seen = new Set();
+  for (const L of SCH_LAYERS[kind]) {
+    let feats = [];
+    try {
+      if (center) feats = await arc(L, { where, geometry: `${center.x},${center.y}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: '20', units: 'esriSRUnit_StatuteMile', resultRecordCount: '1000' });
+      else if (zip.length === 5) feats = await arc(L, { where: `ZIP LIKE '${zip.slice(0, 3)}%'` + (where != '1=1' ? ' AND ' + where : ''), resultRecordCount: '1000' });
+      else feats = await arc(L, { where, resultRecordCount: '200' });
+    } catch (e) { if (L === SCH_LAYERS[kind][0]) return J({ error: 'The school directory isn’t answering right now. Try again in a minute.' }, 502); continue }
+    for (const f of feats) {
+      const a = f.attributes || {}, g = f.geometry || {};
+      const idv = L.idf.map(k => a[k]).find(v => v != null && String(v).trim());
+      if (!idv || !a.NAME) continue;
+      const id = L.tag + ':' + String(idv).trim().toUpperCase();
+      if (seen.has(id)) continue; seen.add(id);
+      const lat = g.y ?? a.LAT, lon = g.x ?? a.LON;
+      out.push({ id, name: tcase(String(a.NAME).trim()), city: a.CITY ? tcase(String(a.CITY).trim()) : '', state: a.STATE || '', zip: String(a.ZIP || '').slice(0, 5), kind: L.tag == 'ipeds' ? 'college' : 'hs', private: L.tag == 'pss',
+        mi: center && lat != null && lon != null ? Math.round(milesBetween(center.y, center.x, lat, lon) * 10) / 10 : null });
+    }
+  }
+  const hi = s => /\b(HIGH|SECONDARY|ACADEMY|PREP|REGIONAL|VOCATIONAL|TECHNICAL|EARLY COLLEGE)\b/i.test(s.name) ? 0 : 1;
+  out.sort((a, b) => (kind == 'hs' ? hi(a) - hi(b) : 0) || ((a.mi ?? 1e9) - (b.mi ?? 1e9)) || a.name.localeCompare(b.name));
+  const res = J({ results: out.slice(0, 60), center: !!center });
+  await cache.put(key, res.clone());
+  return res;
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === '/api/schools') return schools(u);
     if (u.pathname === '/api/langs') return langs();
     if (u.pathname === '/api/template') return template(u.searchParams.get('name'));
     if (u.pathname === '/api/run' && req.method === 'POST') return run(req);
