@@ -1,0 +1,106 @@
+/* Citenest Code lab, standalone page */
+.labpage{--panel:#fff;--panel2:#f1f5f8;--line:#cdd8df;--ink:#13212b;--mute:#4c5d69;--mus:#0e7490;--bad:#b4372b;--ok:#1f7a4d;--bg:#e9eef2;--fm:'IBM Plex Mono',ui-monospace,monospace;--fb:'Inter',system-ui,sans-serif;--codebg:#fff;--gutbg:#f3f6f8;max-width:1320px;margin:0 auto 40px;padding:0 24px;color:var(--ink);font-family:var(--fb)}
+.labpage .lab{margin-top:0;min-height:640px}
+.labpage button{font-family:inherit}
+.labpage .btn{background:var(--ink);color:#f3f7f9;border:1px solid var(--ink);border-radius:6px;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer}
+.labpage .btn:disabled{opacity:.6;cursor:default}
+.labpage .ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.labpage .ghost:hover{border-color:var(--ink)}
+.labpage .ghost[aria-pressed=true]{background:var(--panel2);border-color:var(--ink)}
+.labpage .sm{font-size:13px}
+.labpage .x{background:none;border:0;width:28px;height:28px;border-radius:6px;color:var(--mute);font-size:16px;cursor:pointer}
+.labpage .x:hover{background:var(--panel2);color:var(--ink)}
+.labpage .row{display:flex;gap:8px}
+.labpage .mute{color:var(--mute)}
+.labpage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.labpage .labrun{background:var(--mus);border-color:var(--mus)}
+#labtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#13212b;color:#f3f7f9;padding:10px 16px;border-radius:8px;font:600 14px Inter,system-ui;opacity:0;transition:.2s;pointer-events:none;z-index:99}
+#labtoast.on{opacity:1;transform:translateX(-50%)}
+/* ==================== Code lab ==================== */
+.lab{display:flex;gap:16px;align-items:stretch;margin-top:14px;min-height:calc(100vh - 230px)}
+.labfiles{flex:0 0 200px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.labfiles ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.labfiles li{display:flex;align-items:center;border-radius:6px}
+.labfiles li.on{background:var(--panel)}
+.labf{flex:1;min-width:0;text-align:left;background:none;border:0;padding:8px;font:inherit;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.labext{font:500 11px var(--fm,ui-monospace);color:var(--mus);margin-right:6px}
+.labfiles .x.sure{width:auto;padding:0 6px;font-size:12px;color:var(--bad)}
+.labfa{margin-top:auto}
+.labmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.labbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.labbar select,.labbar input{height:36px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
+.labname{width:150px;font-family:var(--fm,ui-monospace)!important}
+.labdot{font:500 13px var(--fm,ui-monospace);color:var(--mute);margin-left:-6px}
+.labbar .sp{flex:1}
+.labrun{min-width:96px}
+.labopts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;font-size:13px;color:var(--mute)}
+.labopts label{display:grid;gap:4px}
+.labopts textarea,.labopts input{font:13px var(--fm,ui-monospace);border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:var(--panel);color:var(--ink)}
+.labed{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--codebg,var(--panel));flex:1 1 360px;min-height:320px;display:flex}
+.labed .CodeMirror{flex:1;height:auto;min-height:320px;font:13.5px/1.55 var(--fm,ui-monospace),monospace;background:transparent;color:var(--ink)}
+.labed textarea.labplain{flex:1;border:0;padding:12px;font:13.5px/1.55 var(--fm,ui-monospace),monospace;background:transparent;color:var(--ink);resize:none;tab-size:4}
+.labed .CodeMirror-gutters{background:var(--gutbg,var(--panel2));border-right:1px solid var(--line)}
+.labed .CodeMirror-linenumber{color:var(--mute);opacity:.75}
+.labed .CodeMirror-cursor{border-left-color:var(--ink)}
+.labed .CodeMirror-activeline-background{background:color-mix(in srgb,var(--mus) 7%,transparent)}
+.labed .CodeMirror-selected,.labed .CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--mus) 22%,transparent)}
+.labed .CodeMirror-matchingbracket{color:inherit!important;background:color-mix(in srgb,var(--mus) 25%,transparent);outline:1px solid var(--mus)}
+.labgut{width:16px}
+.labgm{color:#c0392b;font-size:11px;cursor:help;display:block;text-align:center}.labgm.warn{color:#d18a00;font-weight:700}
+.laberrline{background:rgba(192,57,43,.12)}.labwarnline{background:rgba(224,161,0,.12)}
+.labwidget{font:12.5px/1.45 var(--fb);color:#9b2c20;background:#fdecea;border-left:3px solid #c0392b;padding:5px 10px;margin:2px 0 4px 6px;border-radius:0 4px 4px 0;white-space:pre-wrap}
+.labwidget.warn{color:#7a5300;background:#fff5d6;border-left-color:#d18a00}
+:root:not([data-theme=light]) .labwidget{background:#3a1a17;color:#ffb3a8}:root:not([data-theme=light]) .labwidget.warn{background:#3a2e10;color:#f6d27a}
+/* syntax colors: light */
+.labed .cm-keyword{color:#8a3fb8}.labed .cm-def{color:#0b5c8c}.labed .cm-variable-2,.labed .cm-variable-3,.labed .cm-type{color:#0e7490}
+.labed .cm-string,.labed .cm-string-2{color:#2f7d32}.labed .cm-number{color:#b5560f}.labed .cm-comment{color:#7b8790;font-style:italic}
+.labed .cm-atom,.labed .cm-builtin{color:#b23a6b}.labed .cm-operator{color:#5a6670}.labed .cm-property{color:#1e5aa8}.labed .cm-meta,.labed .cm-qualifier{color:#7a5a00}
+.labed .cm-tag{color:#b23a6b}.labed .cm-attribute{color:#b5560f}.labed .cm-bracket{color:#5a6670}.labed .cm-error{color:#c0392b}
+/* syntax colors: dark */
+:root:not([data-theme=light]) .labed .cm-keyword{color:#d2a8ff}:root:not([data-theme=light]) .labed .cm-def{color:#79c0ff}
+:root:not([data-theme=light]) .labed .cm-variable-2,:root:not([data-theme=light]) .labed .cm-variable-3,:root:not([data-theme=light]) .labed .cm-type{color:#7ee0e6}
+:root:not([data-theme=light]) .labed .cm-string,:root:not([data-theme=light]) .labed .cm-string-2{color:#a5d6a7}:root:not([data-theme=light]) .labed .cm-number{color:#ffb86b}
+:root:not([data-theme=light]) .labed .cm-comment{color:#8b949e}:root:not([data-theme=light]) .labed .cm-atom,:root:not([data-theme=light]) .labed .cm-builtin,:root:not([data-theme=light]) .labed .cm-tag{color:#ff8fbf}
+:root:not([data-theme=light]) .labed .cm-property{color:#9ecbff}:root:not([data-theme=light]) .labed .cm-operator{color:#c9d1d9}
+.labout{border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;min-height:220px;max-height:46vh}
+.labtabs{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line);padding:4px 6px}
+.labtabs [role=tab]{background:none;border:0;padding:7px 12px;border-radius:6px;font:inherit;font-size:13.5px;font-weight:600;color:var(--mute);cursor:pointer}
+.labtabs [role=tab][aria-selected=true]{color:var(--ink);background:var(--panel2)}
+.labtabs .sp{flex:1}#labstat{font-size:12.5px;margin-right:8px}
+.labpn{background:#c0392b;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:3px}
+.labpane{flex:1;overflow:auto;min-height:0}
+#labcon{margin:0;padding:10px 12px;font:13px/1.5 var(--fm,ui-monospace),monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+#labcon .stderr{color:#c0392b}#labcon .warn{color:#a66b00}
+:root:not([data-theme=light]) #labcon .stderr{color:#ff9a8a}
+.labprev{padding:10px;display:grid;gap:10px;justify-items:center}
+.labprev img{max-width:100%;border-radius:6px;background:#fff}
+.labframe{width:100%;height:420px;border:0;border-radius:6px;background:#fff}
+.labtbl{border-collapse:collapse;font-size:13px;justify-self:stretch}.labtbl th,.labtbl td{border:1px solid var(--line);padding:5px 9px;text-align:left}.labtbl th{background:var(--panel2)}
+.labprob{list-style:none;margin:0;padding:8px;display:grid;gap:6px}
+.labprob li{padding:8px 10px;border-radius:6px;background:var(--panel2);font-size:13.5px}
+.labprob li.err{border-left:3px solid #c0392b}.labprob li.warn{border-left:3px solid #d18a00}
+.labjump{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.labjump b{color:var(--mus);margin-right:6px}
+.labhint{margin:5px 0 0;color:var(--mute);font-size:13px}
+@media(max-width:820px){.lab{flex-direction:column}.labfiles{flex:none}.labfiles ul{display:flex;overflow-x:auto}.labopts{grid-template-columns:1fr}.labfa{display:none}}
+.labbar select{width:auto;max-width:280px;flex:0 1 auto}
+.labbar #lablang{min-width:200px}
+/* Code lab docked next to the writing area */
+#labdock{position:fixed;top:0;right:0;bottom:0;width:min(560px,44vw);z-index:40;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(15,30,45,.12);display:flex;flex-direction:column}
+body.labdock-on .mainwrap{margin-right:min(560px,44vw)}
+.labdh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.labdh .sp{flex:1}.labdh .linkb{color:var(--mus);font-weight:600;font-size:13px}
+#labdock .lbody{flex:1;overflow:auto;padding:10px 12px}
+.lab.dock{flex-direction:column;margin-top:0;min-height:0;gap:8px}
+.labfsel{display:flex;gap:8px;align-items:center}
+.labfsel select{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:13px var(--fm,ui-monospace)}
+.lab.dock .labname{width:110px}
+.lab.dock .labed{flex:none;min-height:260px}.lab.dock .labed .CodeMirror{min-height:260px;max-height:46vh}
+.lab.dock .labout{max-height:38vh;min-height:180px}
+.lab.dock .labframe{height:300px}
+.lab.dock .labopts{grid-template-columns:1fr}
+@media(max-width:900px){#labdock{width:100vw;top:auto;height:70vh;border-left:0;border-top:1px solid var(--line)}body.labdock-on .mainwrap{margin-right:0;padding-bottom:70vh}}
+pre.codeblk{background:var(--panel2,#f1f5f8);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:13px/1.5 var(--fm,ui-monospace),monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.page pre.codeblk,.hvpage pre.codeblk{background:#f6f8fa;border-color:#d8dee4;color:#1f2328}
+pre.codeblk.out{border-style:dashed}
+.labopts[hidden],.labpane[hidden]{display:none}
