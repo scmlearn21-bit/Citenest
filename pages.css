@@ -220,3 +220,12 @@ footer.foot{color:#a9bac5}footer.foot a{color:#a9bac5}footer.foot .small{border-
 .btn,.cta,.gen button{white-space:nowrap;flex-shrink:0}
 .ex p,.cite,article p,article li{overflow-wrap:anywhere}
 @media(max-width:700px){.top .in{height:auto;padding-top:10px;padding-bottom:8px;flex-wrap:wrap}.top nav.htabs{order:3;width:100%;margin:6px 0 0}}
+/* no awkward empty space: content fills its column (Dec 14) */
+article p,article li,.ex,.note,.toc,table.t,.faq details,form.lead,.sec .sub,.hero h1,.hero p.lede,.lede,.sch-hero h1,.sch-hero p{max-width:none}
+.toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));column-gap:28px;row-gap:6px;columns:auto;margin:8px 0 0;padding-left:22px}
+.toc ol li{margin:0;break-inside:avoid}
+footer.foot .in{max-width:none;margin:0;padding:0 clamp(20px,3vw,48px);grid-template-columns:1.4fr repeat(3,1fr)}
+footer.foot .in .small{grid-column:1/-1}
+.feat,.hub{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.hero+.grid{padding-top:8px}
+article>.lede:first-child,article>p:first-child{margin-top:0}
