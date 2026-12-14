@@ -329,6 +329,7 @@ input,select,textarea{border-radius:10px}
 .rv.rv-in,.rv.rv-now{animation:cnReveal .7s cubic-bezier(.22,1,.36,1) both}
 .rv.rv-in{animation-delay:0s}
 .hub>a,.feat,.nh-card,.cls-card,.asgcard,.ccard,.tile,.spot{position:relative}
+.clgrid>*{position:relative}.clgrid>*::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--mus,var(--acc,#0e7490)) 9%,transparent),transparent 60%)}.clgrid>*:hover::after{opacity:1}
 .hub>a::before,.feat::before,.nh-card::before,.cls-card::before,.asgcard::before,.ccard::before,.tile::before,.spot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s ease;
   background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--mus,var(--acc,#0e7490)) 10%,transparent),transparent 60%)}
 .hub>a:hover::before,.feat:hover::before,.nh-card:hover::before,.cls-card:hover::before,.asgcard:hover::before,.ccard:hover::before,.tile:hover::before,.spot:hover::before{opacity:1}

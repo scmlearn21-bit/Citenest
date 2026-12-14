@@ -116,14 +116,14 @@ function type(el){if(el.__typed)return;el.__typed=1;var t=el.textContent.trim();
 var IO='IntersectionObserver' in window&&!RM?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('rv-in');IO.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.08}):null;
 function reveal(list){if(!IO)return;var n=0;list.forEach(function(el){if(el.__rv)return;el.__rv=1;var r=el.getBoundingClientRect();if(r.top<innerHeight*.9&&r.bottom>0){el.classList.add('rv','rv-now');el.style.animationDelay=(n++*45)+'ms'}else{el.classList.add('rv');IO.observe(el)}})}
 var TYPE='[data-type], .page-code main h1, .lab-solo h1, .labhead h1',RISE='[data-rise], .nh-copy h1, .pghead, .lh1, .wwel, main .hero h1, main .sch-hero h1, .clshero h1, .asghero h1';
-var REV='.hub>*, .feat, .trust>*, .gen-steps>*, .nh-grid>*, .nh-modes>*, .nh-card, .about>*:not(.about-v), .tiles>*, .clsgrid>*, .cls-card, .asgcard, .ccard';
+var REV='.hub>*, .feat, .trust>*, .gen-steps>*, .nh-grid>*, .nh-modes>*, .nh-card, .about>*:not(.about-v), .tiles>*, .clgrid>*, .cls-card, .asgcard, .ccard';
 function scan(){document.querySelectorAll('.mnav').forEach(setup);if(/^\/code\/(index\.html)?$/.test(location.pathname))document.querySelectorAll('main h1').forEach(type);document.querySelectorAll(TYPE).forEach(type);document.querySelectorAll(RISE).forEach(function(h){if(!h.matches(TYPE))rise(h)});reveal([].slice.call(document.querySelectorAll(REV)))}
 var q=0;function sched(){if(q)return;q=requestAnimationFrame(function(){q=0;scan()})}
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){if(ms[i].addedNodes.length&&!(ms[i].target.closest&&ms[i].target.closest('#ed,.CodeMirror,.ProseMirror,[contenteditable]'))){sched();return}}}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('resize',function(){document.querySelectorAll('.mnav.has-ind').forEach(function(n){line(n,true);pill(n,null)})});
 /* card spotlight: a soft light follows the pointer */
-if(FINE&&!RM)document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.hub>a, .feat, .nh-card, .cls-card, .asgcard, .ccard, .tile, .spot');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
+if(FINE&&!RM)document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.hub>a, .feat, .nh-card, .clgrid>*, .cls-card, .asgcard, .ccard, .tile, .spot');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 })();</script>
 </body>
 </html>
