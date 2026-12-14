@@ -2118,3 +2118,65 @@ html:not(.dys) #ed{letter-spacing:var(--dys-ls,0)}
 @media(min-width:701px){.htabs{flex-wrap:nowrap;white-space:nowrap;min-width:0;margin-right:16px}.home.nh>header .acct{flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}}
 @media(min-width:701px) and (max-width:1250px){.home.nh>header .acct .credits{max-width:120px!important}}
 @media(min-width:701px) and (max-width:1000px){.home.nh>header .acct .credits{display:none}.htabs a{padding:7px 9px}}
+
+/* =====================================================================
+   OCEAN look (Dec 2026): Instrument Serif headings, Inter UI, IBM Plex Mono
+   labels, cool blue-grey paper with teal and navy. Dark stays available
+   in Settings > Appearance as "Dark (classic)".
+   ===================================================================== */
+:root[data-look=ocean]{color-scheme:light;
+  --fh:'Instrument Serif',Georgia,serif;--fb:'Inter',system-ui,sans-serif;--fm:'IBM Plex Mono',ui-monospace,monospace;--fn:'Instrument Serif',Georgia,serif;
+  --bg:#e9eef2;--panel:#ffffff;--panel2:#f1f5f8;--line:#cdd8df;--ghostb:#b7c6cf;
+  --ink:#13212b;--mute:#4c5d69;
+  --mus:#0e7490;--onacc:#ffffff;--acc:#0e7490;--sky:#0e7490;--cream:#d6e9ef;--pen:#0e7490;
+  --canvas:#dfe6eb;--codebg:#ffffff;--gutbg:#f3f6f8;--hl:#cfe6ee;
+  --ok:#1f7a4d;--bad:#b4372b;--grid:#e9eef2;--orange:#c4602f}
+:root[data-look=ocean] h1,:root[data-look=ocean] h2,:root[data-look=ocean] .logo{font-family:var(--fh);font-weight:400;letter-spacing:-.01em}
+:root[data-look=ocean] h3{font-family:var(--fb);font-weight:600;letter-spacing:-.01em}
+:root[data-look=ocean] h1 em,:root[data-look=ocean] h2 em{color:var(--mus);font-style:italic}
+.nh-copy h1 em{font-style:normal}
+:root[data-look=ocean] .nh-copy h1{font-size:clamp(54px,7.4vw,96px);line-height:.95;letter-spacing:-.02em;font-weight:400}
+:root[data-look=ocean] .nh-copy h1 em{font-style:italic}
+:root[data-look=ocean] .nh-kick{font-family:var(--fm);letter-spacing:.03em}
+:root[data-look=ocean] .nh-note{font-style:italic;font-size:22px;font-weight:400}
+:root[data-look=ocean] .nh-grid{background-image:none}
+:root[data-look=ocean] .home.nh>header{border-bottom:1px solid var(--ink)}
+/* buttons: navy primary, outlined secondary, squarer corners */
+:root[data-look=ocean] .hbtn{border-radius:4px}
+:root[data-look=ocean] .hbtn.pri{background:var(--ink);border-color:var(--ink);color:#f3f7f9}
+:root[data-look=ocean] .hbtn.sec{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+:root[data-look=ocean] .btn{border-radius:4px}
+/* top nav: text links with a teal underline instead of pills */
+:root[data-look=ocean] .htabs a{border-radius:0;padding:8px 2px;margin:0 10px;color:var(--ink);font-weight:500;border-bottom:2px solid transparent}
+:root[data-look=ocean] .htabs a:hover{background:none;color:var(--mus)}
+:root[data-look=ocean] .htabs a[aria-current=page]{background:none;border-bottom-color:var(--mus)}
+/* cards: white index cards, thin border, small mono label feel */
+:root[data-look=ocean] .hri,:root[data-look=ocean] .nh-card,:root[data-look=ocean] .pcard{border-radius:4px}
+:root[data-look=ocean] .hri{padding:18px 20px;gap:6px}
+:root[data-look=ocean] .hri i{display:none}
+:root[data-look=ocean] .hri b{font-family:var(--fh);font-weight:400;font-size:24px;line-height:1.15}
+:root[data-look=ocean] .hrh h2{font-size:40px}
+:root[data-look=ocean] .nh-card{box-shadow:0 14px 30px -12px rgba(15,40,60,.18);transform:rotate(-1deg)}
+:root[data-look=ocean] .nh-card b{font-family:var(--fh);font-weight:400;font-size:24px}
+:root[data-look=ocean] .toast{background:var(--ink);color:#f3f7f9}
+:root[data-look=ocean] .seg button[aria-pressed=true],:root[data-look=ocean] .chip[aria-pressed=true]{background:var(--ink);color:#f3f7f9;border-color:var(--ink)}
+/* the shelf in ocean colors (the books have inline colors, so these win with !important) */
+:root[data-look=ocean] .nh-book:nth-child(1){background:#ffffff!important;color:#13212b!important;box-shadow:inset 0 0 0 1px #cdd8df}
+:root[data-look=ocean] .nh-book:nth-child(2){background:#0e7490!important;color:#ffffff!important}
+:root[data-look=ocean] .nh-book:nth-child(3){background:#cfe0e8!important;color:#13212b!important}
+:root[data-look=ocean] .nh-book:nth-child(4){background:#13212b!important;color:#ffffff!important}
+:root[data-look=ocean] .nh-book:nth-child(5){background:#e0794a!important;color:#13212b!important}
+:root[data-look=ocean] .nh-book:nth-child(6){background:#3d5a8a!important;color:#ffffff!important}
+:root[data-look=ocean] .nh-book:nth-child(7){background:#8cc3d2!important;color:#13212b!important}
+:root[data-look=ocean] .nh-book:nth-child(8){background:#1f4f5f!important;color:#ffffff!important}
+:root[data-look=ocean] .nh-book:nth-child(9){background:#f0c9a0!important;color:#13212b!important}
+:root[data-look=ocean] .nh-book:nth-child(10){background:#5c7180!important;color:#ffffff!important}
+:root[data-look=ocean] .nh-book span{font-family:var(--fm);font-weight:500}
+:root[data-look=ocean] .nh-stack b:nth-child(1){background:#8cc3d2!important}
+:root[data-look=ocean] .nh-stack b:nth-child(2){background:#3d5a8a!important}
+:root[data-look=ocean] .nh-stack b:nth-child(3){background:#e0794a!important}
+:root[data-look=ocean] .nh-card>i{background:var(--mus)!important}
+:root[data-look=ocean] .nh-win{box-shadow:6px 6px 0 var(--ink)}
+.thp-ocean{background:#e9eef2!important}.thp-ocean i:nth-child(1){background:#13212b!important}.thp-ocean i:nth-child(2){background:#0e7490!important}.thp-ocean i:nth-child(3){background:#ffffff!important}
+
+:root[data-look=ocean]{font-synthesis-weight:none}
