@@ -1,0 +1,894 @@
+-- Citenest: run this once in Supabase → SQL Editor → New query → Run.
+-- Safe to run again.
+
+-- 1. Share links (anyone with the link can read; only you can change yours)
+create table if not exists shared_papers (
+  id uuid primary key,
+  owner uuid not null references auth.users on delete cascade,
+  title text,
+  html text,
+  data jsonb,
+  updated_at timestamptz default now()
+);
+alter table shared_papers enable row level security;
+drop policy if exists "anyone can read shared papers" on shared_papers;
+create policy "anyone can read shared papers" on shared_papers for select using (true);
+drop policy if exists "owners manage their shared papers" on shared_papers;
+create policy "owners manage their shared papers" on shared_papers for all to authenticated
+  using (auth.uid() = owner) with check (auth.uid() = owner);
+grant select on shared_papers to anon, authenticated;
+grant insert, update, delete on shared_papers to authenticated;
+
+-- 2. Feedback (anyone can send, nobody can read it from the site; you read it in the Table Editor)
+create table if not exists feedback (
+  id bigint generated always as identity primary key,
+  message text not null,
+  email text,
+  page text,
+  user_id uuid,
+  created_at timestamptz default now()
+);
+alter table feedback enable row level security;
+drop policy if exists "anyone can send feedback" on feedback;
+create policy "anyone can send feedback" on feedback for insert to anon, authenticated
+  with check (char_length(message) <= 5000);
+grant insert on feedback to anon, authenticated;
+
+-- 3. AI usage counter (only the AI server function can read or change it)
+create table if not exists ai_usage (
+  user_id uuid primary key references auth.users on delete cascade,
+  used int not null default 0,
+  pro boolean not null default false,
+  updated_at timestamptz default now()
+);
+alter table ai_usage enable row level security;
+
+-- 4. Let people delete their own saved papers (Privacy page button)
+grant delete on user_data to authenticated;
+
+-- 5. Share by email (added Dec 2026). Safe to run again.
+alter table shared_papers add column if not exists link_public boolean not null default true;
+alter table shared_papers add column if not exists owner_email text;
+
+create table if not exists paper_invites (
+  id bigint generated always as identity primary key,
+  paper_id uuid not null references shared_papers(id) on delete cascade,
+  owner uuid not null references auth.users on delete cascade,
+  owner_email text,
+  to_email text not null check (to_email = lower(to_email)),
+  created_at timestamptz default now(),
+  unique (paper_id, to_email)
+);
+alter table paper_invites enable row level security;
+
+-- is the logged-in person invited to this paper? (security definer avoids policy loops)
+create or replace function public.cn_invited(pid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from paper_invites
+    where paper_id = pid and to_email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+grant execute on function public.cn_invited(uuid) to anon, authenticated;
+
+create or replace function public.cn_owns(pid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from shared_papers where id = pid and owner = auth.uid());
+$$;
+grant execute on function public.cn_owns(uuid) to authenticated;
+
+drop policy if exists "anyone can read shared papers" on shared_papers;
+drop policy if exists "read shared papers" on shared_papers;
+create policy "read shared papers" on shared_papers for select
+  using (link_public or auth.uid() = owner or public.cn_invited(id));
+
+drop policy if exists "owners manage invites" on paper_invites;
+create policy "owners manage invites" on paper_invites for all to authenticated
+  using (auth.uid() = owner) with check (auth.uid() = owner and public.cn_owns(paper_id));
+drop policy if exists "people see invites sent to them" on paper_invites;
+create policy "people see invites sent to them" on paper_invites for select to authenticated
+  using (to_email = lower(coalesce(auth.jwt() ->> 'email', '')));
+grant select, insert, update, delete on paper_invites to authenticated;
+
+-- 6. Daily AI counter (only used if you set a DAILY_LIMIT secret). Safe to run again.
+alter table ai_usage add column if not exists day text;
+alter table ai_usage add column if not exists today int not null default 0;
+
+-- 7. Live co-editing (Google Docs style). Safe to run again.
+alter table paper_invites add column if not exists role text not null default 'edit' check (role in ('edit','view'));
+
+create or replace function public.cn_can_edit(pid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from shared_papers where id = pid and owner = auth.uid())
+      or exists (select 1 from paper_invites where paper_id = pid and role = 'edit'
+                 and to_email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+grant execute on function public.cn_can_edit(uuid) to authenticated;
+
+create table if not exists paper_live (
+  id uuid primary key references shared_papers(id) on delete cascade,
+  state text,
+  updated_at timestamptz default now()
+);
+alter table paper_live enable row level security;
+drop policy if exists "editors read live state" on paper_live;
+create policy "editors read live state" on paper_live for select to authenticated using (public.cn_can_edit(id));
+drop policy if exists "editors write live state" on paper_live;
+create policy "editors write live state" on paper_live for insert to authenticated with check (public.cn_can_edit(id));
+drop policy if exists "editors update live state" on paper_live;
+create policy "editors update live state" on paper_live for update to authenticated using (public.cn_can_edit(id)) with check (public.cn_can_edit(id));
+grant select, insert, update on paper_live to authenticated;
+
+-- 8. Profiles, finding people, project board, safety, classes
+create table if not exists public.profiles(
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text not null default '' check (char_length(name) <= 60),
+  icon text not null default 'owl',
+  level text not null default 'hs' check (level in ('ms','hs','college','grad','research','teacher')),
+  subjects text[] not null default '{}',
+  bio text not null default '' check (char_length(bio) <= 400),
+  looking text not null default '' check (char_length(looking) <= 200),
+  discoverable boolean not null default false,
+  over13 boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.blocks(
+  blocker uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  blocked uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker, blocked)
+);
+create table if not exists public.posts(
+  id bigint generated always as identity primary key,
+  author_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null check (char_length(title) between 3 and 120),
+  body text not null default '' check (char_length(body) <= 1000),
+  subjects text[] not null default '{}',
+  k12 boolean not null default true,
+  open boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.collab_requests(
+  id bigint generated always as identity primary key,
+  from_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  post_id bigint references public.posts(id) on delete set null,
+  message text not null default '' check (char_length(message) <= 300),
+  status text not null default 'pending' check (status in ('pending','accepted','declined')),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.reports(
+  id bigint generated always as identity primary key,
+  reporter uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  target_user uuid references auth.users(id) on delete cascade,
+  target_post bigint references public.posts(id) on delete cascade,
+  reason text not null default '' check (char_length(reason) <= 500),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.classes(
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 80),
+  code text not null unique default upper(substr(md5(random()::text), 1, 6)),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.class_members(
+  class_id uuid not null references public.classes(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (class_id, user_id)
+);
+create table if not exists public.submissions(
+  id bigint generated always as identity primary key,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  student_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  student_name text not null default '',
+  title text not null default '',
+  paper jsonb not null,
+  submitted_at timestamptz not null default now(),
+  check (pg_column_size(paper) < 8000000)
+);
+
+-- helper checks (security definer so policies don't loop)
+create or replace function public.cn_k12(uid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select level in ('ms','hs') from profiles where id = uid), true) $$;
+create or replace function public.cn_over13(uid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce((select over13 from profiles where id = uid), false) $$;
+create or replace function public.cn_blocked(a uuid, b uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from blocks where (blocker = a and blocked = b) or (blocker = b and blocked = a)) $$;
+create or replace function public.cn_class_teacher(cid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from classes where id = cid and teacher_id = auth.uid()) $$;
+create or replace function public.cn_in_class(cid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from class_members where class_id = cid and user_id = auth.uid()) $$;
+create or replace function public.cn_teaches(t uuid, s uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from classes c join class_members m on m.class_id = c.id where c.teacher_id = t and m.user_id = s) $$;
+create or replace function public.cn_connected(a uuid, b uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from collab_requests r where r.status = 'accepted' and ((r.from_id = a and r.to_id = b) or (r.from_id = b and r.to_id = a))) $$;
+-- who can see whose profile:
+-- yourself, your teacher/students, people you've connected with, and otherwise only
+-- people in the same age group (K-12 sees K-12, adults see adults), never under-13s, never blocked.
+create or replace function public.cn_can_see(viewer uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select viewer = target
+    or public.cn_teaches(viewer, target) or public.cn_teaches(target, viewer)
+    or public.cn_connected(viewer, target)
+    or (public.cn_over13(viewer) and public.cn_over13(target)
+        and not public.cn_blocked(viewer, target)
+        and public.cn_k12(viewer) = public.cn_k12(target)
+        and (exists(select 1 from profiles where id = target and discoverable)
+             or exists(select 1 from posts where author_id = target and open))) $$;
+
+create or replace function public.cn_posts_k12() returns trigger language plpgsql security definer set search_path = public as $$
+begin new.k12 := public.cn_k12(new.author_id); return new; end $$;
+drop trigger if exists cn_posts_k12 on public.posts;
+create trigger cn_posts_k12 before insert or update on public.posts for each row execute function public.cn_posts_k12();
+
+-- after two people accept a collab request, either can look up the other's email to share a paper
+create or replace function public.cn_collab_email(target uuid) returns text language sql stable security definer set search_path = public as $$
+  select case when public.cn_connected(auth.uid(), target) then (select email from auth.users where id = target) end $$;
+-- students join a class with its code
+create or replace function public.cn_join_class(join_code text) returns uuid language plpgsql security definer set search_path = public as $$
+declare cid uuid;
+begin
+  select id into cid from classes where code = upper(trim(join_code));
+  if cid is null then raise exception 'No class with that code'; end if;
+  insert into class_members(class_id, user_id) values (cid, auth.uid()) on conflict do nothing;
+  return cid;
+end $$;
+grant execute on function public.cn_collab_email(uuid), public.cn_join_class(text), public.cn_can_see(uuid,uuid) to authenticated;
+
+alter table public.profiles enable row level security;
+alter table public.blocks enable row level security;
+alter table public.posts enable row level security;
+alter table public.collab_requests enable row level security;
+alter table public.reports enable row level security;
+alter table public.classes enable row level security;
+alter table public.class_members enable row level security;
+alter table public.submissions enable row level security;
+
+drop policy if exists "see allowed profiles" on profiles;
+create policy "see allowed profiles" on profiles for select to authenticated using (public.cn_can_see(auth.uid(), id));
+drop policy if exists "make own profile" on profiles;
+create policy "make own profile" on profiles for insert to authenticated with check (id = auth.uid() and (over13 or not discoverable));
+drop policy if exists "edit own profile" on profiles;
+create policy "edit own profile" on profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid() and (over13 or not discoverable));
+drop policy if exists "delete own profile" on profiles;
+create policy "delete own profile" on profiles for delete to authenticated using (id = auth.uid());
+
+drop policy if exists "own blocks" on blocks;
+create policy "own blocks" on blocks for all to authenticated using (blocker = auth.uid()) with check (blocker = auth.uid());
+
+drop policy if exists "see posts in your group" on posts;
+create policy "see posts in your group" on posts for select to authenticated using (
+  author_id = auth.uid() or (open and public.cn_over13(auth.uid()) and k12 = public.cn_k12(auth.uid()) and not public.cn_blocked(auth.uid(), author_id)));
+drop policy if exists "write own posts" on posts;
+create policy "write own posts" on posts for insert to authenticated with check (author_id = auth.uid() and public.cn_over13(auth.uid()));
+drop policy if exists "edit own posts" on posts;
+create policy "edit own posts" on posts for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
+drop policy if exists "delete own posts" on posts;
+create policy "delete own posts" on posts for delete to authenticated using (author_id = auth.uid());
+
+drop policy if exists "see own requests" on collab_requests;
+create policy "see own requests" on collab_requests for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+drop policy if exists "send requests" on collab_requests;
+create policy "send requests" on collab_requests for insert to authenticated with check (
+  from_id = auth.uid() and to_id <> auth.uid() and status = 'pending' and not public.cn_blocked(auth.uid(), to_id)
+  and public.cn_can_see(auth.uid(), to_id));
+drop policy if exists "answer requests" on collab_requests;
+create policy "answer requests" on collab_requests for update to authenticated using (to_id = auth.uid()) with check (to_id = auth.uid());
+drop policy if exists "cancel requests" on collab_requests;
+create policy "cancel requests" on collab_requests for delete to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+
+drop policy if exists "file reports" on reports;
+create policy "file reports" on reports for insert to authenticated with check (reporter = auth.uid());
+
+drop policy if exists "see my classes" on classes;
+create policy "see my classes" on classes for select to authenticated using (teacher_id = auth.uid() or public.cn_in_class(id));
+drop policy if exists "teachers make classes" on classes;
+create policy "teachers make classes" on classes for insert to authenticated with check (teacher_id = auth.uid() and exists(select 1 from profiles where id = auth.uid() and level = 'teacher'));
+drop policy if exists "teachers edit classes" on classes;
+create policy "teachers edit classes" on classes for update to authenticated using (teacher_id = auth.uid()) with check (teacher_id = auth.uid());
+drop policy if exists "teachers delete classes" on classes;
+create policy "teachers delete classes" on classes for delete to authenticated using (teacher_id = auth.uid());
+
+drop policy if exists "see class members" on class_members;
+create policy "see class members" on class_members for select to authenticated using (user_id = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "leave or remove" on class_members;
+create policy "leave or remove" on class_members for delete to authenticated using (user_id = auth.uid() or public.cn_class_teacher(class_id));
+
+drop policy if exists "see submissions" on submissions;
+create policy "see submissions" on submissions for select to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "turn in" on submissions;
+create policy "turn in" on submissions for insert to authenticated with check (student_id = auth.uid() and public.cn_in_class(class_id));
+drop policy if exists "unsubmit" on submissions;
+create policy "unsubmit" on submissions for delete to authenticated using (student_id = auth.uid());
+
+grant select, insert, update, delete on profiles, blocks, posts, collab_requests, classes, class_members, submissions to authenticated;
+grant insert on reports to authenticated;
+
+-- 9. Class assignments with due dates, and email reminder sign-ups
+create table if not exists public.assignments(
+  id bigint generated always as identity primary key,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  title text not null check (char_length(title) between 1 and 120),
+  due date,
+  created_at timestamptz not null default now()
+);
+alter table public.submissions add column if not exists assignment_id bigint references public.assignments(id) on delete set null;
+alter table public.assignments enable row level security;
+drop policy if exists "see class assignments" on assignments;
+create policy "see class assignments" on assignments for select to authenticated using (public.cn_class_teacher(class_id) or public.cn_in_class(class_id));
+drop policy if exists "teachers add assignments" on assignments;
+create policy "teachers add assignments" on assignments for insert to authenticated with check (public.cn_class_teacher(class_id));
+drop policy if exists "teachers edit assignments" on assignments;
+create policy "teachers edit assignments" on assignments for update to authenticated using (public.cn_class_teacher(class_id)) with check (public.cn_class_teacher(class_id));
+drop policy if exists "teachers delete assignments" on assignments;
+create policy "teachers delete assignments" on assignments for delete to authenticated using (public.cn_class_teacher(class_id));
+grant select, insert, update, delete on assignments to authenticated;
+
+create table if not exists public.reminder_prefs(
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  email_on boolean not null default true,
+  last_sent date
+);
+alter table public.reminder_prefs enable row level security;
+drop policy if exists "own reminder prefs" on reminder_prefs;
+create policy "own reminder prefs" on reminder_prefs for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on reminder_prefs to authenticated;
+
+-- 10. Peer review: people who can only suggest edits. Safe to run again.
+alter table paper_invites drop constraint if exists paper_invites_role_check;
+alter table paper_invites add constraint paper_invites_role_check check (role in ('edit','view','suggest'));
+create or replace function public.cn_can_edit(pid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from shared_papers where id = pid and owner = auth.uid())
+      or exists (select 1 from paper_invites where paper_id = pid and role in ('edit','suggest')
+                 and to_email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+grant execute on function public.cn_can_edit(uuid) to authenticated;
+
+-- 11. Creator badges and the analytics page. Safe to run again.
+create table if not exists public.site_admins(email text primary key);
+insert into public.site_admins(email) values ('scm.learn21@gmail.com'), ('jerryqiu2021@gmail.com') on conflict do nothing;
+alter table public.site_admins enable row level security;
+create or replace function public.cn_is_admin() returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from site_admins where email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+grant execute on function public.cn_is_admin() to anon, authenticated;
+
+alter table public.profiles add column if not exists creator boolean not null default false;
+create or replace function public.cn_keep_creator() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.creator := exists (select 1 from auth.users u join site_admins a on lower(u.email) = a.email where u.id = new.id);
+  return new;
+end $$;
+drop trigger if exists cn_keep_creator on public.profiles;
+create trigger cn_keep_creator before insert or update on public.profiles for each row execute function public.cn_keep_creator();
+update public.profiles set updated_at = updated_at where id in (select u.id from auth.users u join site_admins a on lower(u.email) = a.email);
+
+create table if not exists public.site_events(
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  kind text not null check (kind in ('view','signup','paper','export','share')),
+  path text check (char_length(path) <= 80),
+  ref text check (char_length(ref) <= 120),
+  visitor text check (char_length(visitor) <= 40),
+  device text check (device in ('phone','tablet','desktop')),
+  country text check (char_length(country) <= 60),
+  signed_in boolean not null default false
+);
+create index if not exists site_events_at on public.site_events(at);
+alter table public.site_events enable row level security;
+drop policy if exists "anyone logs visits" on public.site_events;
+create policy "anyone logs visits" on public.site_events for insert to anon, authenticated with check (true);
+drop policy if exists "creators read visits" on public.site_events;
+create policy "creators read visits" on public.site_events for select to authenticated using (public.cn_is_admin());
+grant insert on public.site_events to anon, authenticated;
+grant select on public.site_events to authenticated;
+
+create or replace function public.cn_admin_stats() returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.cn_is_admin() then raise exception 'not allowed'; end if;
+  return json_build_object(
+    'users',    (select count(*) from auth.users),
+    'users7',   (select count(*) from auth.users where created_at > now() - interval '7 days'),
+    'shared',   (select count(*) from shared_papers),
+    'synced',   (select count(*) from user_data),
+    'feedback', (select count(*) from feedback));
+end $$;
+grant execute on function public.cn_admin_stats() to authenticated;
+
+-- 12. Class rules: teachers lock templates, citation style, writing modes, pasting and tools. Safe to run again.
+alter table public.classes add column if not exists settings jsonb not null default '{}'::jsonb;
+alter table public.assignments add column if not exists settings jsonb not null default '{}'::jsonb;
+grant update on public.classes to authenticated;
+grant update on public.assignments to authenticated;
+
+-- 13. Classroom upgrade: due times, instructions, points, rubrics, grading, comments, announcements. Safe to run again.
+alter table public.assignments add column if not exists due_time text;
+alter table public.assignments add column if not exists instructions text not null default '';
+alter table public.assignments add column if not exists points int;
+alter table public.assignments add column if not exists rubric jsonb not null default '[]'::jsonb;
+alter table public.classes add column if not exists section text not null default '';
+alter table public.classes add column if not exists theme text;
+alter table public.classes add column if not exists posts jsonb not null default '[]'::jsonb;
+alter table public.submissions add column if not exists stats jsonb not null default '{}'::jsonb;
+alter table public.submissions add column if not exists grade numeric;
+alter table public.submissions add column if not exists feedback text not null default '';
+alter table public.submissions add column if not exists marks jsonb not null default '{}'::jsonb;
+alter table public.submissions add column if not exists returned_at timestamptz;
+drop policy if exists "teachers grade" on submissions;
+create policy "teachers grade" on submissions for update to authenticated using (public.cn_class_teacher(class_id)) with check (public.cn_class_teacher(class_id));
+grant update on public.submissions to authenticated;
+
+-- 14. Student class page + assignment attachments: questions, class sources, word goals, attachments, file uploads. Safe to run again.
+alter table public.classes add column if not exists sources jsonb not null default '[]'::jsonb;
+alter table public.assignments add column if not exists word_min int;
+alter table public.assignments add column if not exists word_max int;
+alter table public.assignments add column if not exists attachments jsonb not null default '[]'::jsonb;
+create table if not exists public.class_questions(
+  id bigint generated always as identity primary key,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  assignment_id bigint references public.assignments(id) on delete set null,
+  student_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  student_name text not null default '',
+  body text not null check (char_length(body) between 1 and 2000),
+  answer text,
+  answered_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.class_questions enable row level security;
+drop policy if exists "students ask in their class" on class_questions;
+create policy "students ask in their class" on class_questions for insert to authenticated with check (student_id = auth.uid() and public.cn_in_class(class_id));
+drop policy if exists "see your own or ones you teach" on class_questions;
+create policy "see your own or ones you teach" on class_questions for select to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "teachers answer" on class_questions;
+create policy "teachers answer" on class_questions for update to authenticated using (public.cn_class_teacher(class_id)) with check (public.cn_class_teacher(class_id));
+drop policy if exists "delete your own or ones you teach" on class_questions;
+create policy "delete your own or ones you teach" on class_questions for delete to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+grant select, insert, update, delete on public.class_questions to authenticated;
+-- files teachers attach to assignments (private: only the teacher and students in that class can open them)
+insert into storage.buckets (id, name, public, file_size_limit) values ('class-files', 'class-files', false, 26214400) on conflict (id) do nothing;
+drop policy if exists "class files: class can read" on storage.objects;
+create policy "class files: class can read" on storage.objects for select to authenticated using (bucket_id = 'class-files' and (public.cn_class_teacher(((storage.foldername(name))[1])::uuid) or public.cn_in_class(((storage.foldername(name))[1])::uuid)));
+drop policy if exists "class files: teacher uploads" on storage.objects;
+create policy "class files: teacher uploads" on storage.objects for insert to authenticated with check (bucket_id = 'class-files' and public.cn_class_teacher(((storage.foldername(name))[1])::uuid));
+drop policy if exists "class files: teacher deletes" on storage.objects;
+create policy "class files: teacher deletes" on storage.objects for delete to authenticated using (bucket_id = 'class-files' and public.cn_class_teacher(((storage.foldername(name))[1])::uuid));
+
+-- 15. Detailed analytics: sessions, time on page, every feature, writing, errors, speed, and a full stats summary for creators. Safe to run again.
+alter table public.site_events drop constraint if exists site_events_kind_check;
+alter table public.site_events add constraint site_events_kind_check check (kind ~ '^[a-z_]{1,24}$');
+alter table public.site_events add column if not exists session text check (char_length(session) <= 40);
+alter table public.site_events add column if not exists dur int;
+alter table public.site_events add column if not exists meta jsonb check (meta is null or pg_column_size(meta) < 2000);
+alter table public.site_events add column if not exists browser text check (char_length(browser) <= 20);
+alter table public.site_events add column if not exists os text check (char_length(os) <= 20);
+alter table public.site_events add column if not exists screen text check (char_length(screen) <= 30);
+alter table public.site_events add column if not exists lang text check (char_length(lang) <= 16);
+alter table public.site_events add column if not exists src text check (char_length(src) <= 80);
+alter table public.site_events add column if not exists role text check (char_length(role) <= 16);
+alter table public.site_events add column if not exists theme text check (char_length(theme) <= 16);
+create index if not exists site_events_kind_at on public.site_events(kind, at);
+create index if not exists site_events_visitor on public.site_events(visitor);
+
+create or replace function public.cn_admin_stats2() returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not public.cn_is_admin() then raise exception 'not allowed'; end if;
+  select json_build_object(
+    'users',      (select count(*) from auth.users),
+    'users7',     (select count(*) from auth.users where created_at > now() - interval '7 days'),
+    'confirmed',  (select count(*) from auth.users where email_confirmed_at is not null),
+    'active7',    (select count(*) from auth.users where last_sign_in_at > now() - interval '7 days'),
+    'active30',   (select count(*) from auth.users where last_sign_in_at > now() - interval '30 days'),
+    'signup_days',(select coalesce(json_object_agg(d, n), '{}'::json) from (select to_char(created_at at time zone 'America/New_York', 'YYYY-MM-DD') d, count(*) n from auth.users where created_at > now() - interval '120 days' group by 1) x),
+    'providers',  (select coalesce(json_object_agg(provider, n), '{}'::json) from (select provider, count(distinct user_id) n from auth.identities group by 1) x),
+    'levels',     (select coalesce(json_object_agg(level, n), '{}'::json) from (select level, count(*) n from profiles group by 1) x),
+    'profiles',   (select count(*) from profiles),
+    'discoverable',(select count(*) from profiles where discoverable),
+    'synced',     (select count(*) from user_data),
+    'papers',     (select coalesce(sum(jsonb_array_length(data->'papers')), 0) from user_data where jsonb_typeof(data->'papers') = 'array'),
+    'sources',    (select coalesce(sum(case when jsonb_typeof(p->'sources') = 'array' then jsonb_array_length(p->'sources') else 0 end), 0) from user_data, jsonb_array_elements(case when jsonb_typeof(data->'papers') = 'array' then data->'papers' else '[]'::jsonb end) p),
+    'paper_modes',(select coalesce(json_object_agg(m, n), '{}'::json) from (select coalesce(p->>'mode', 'docs') m, count(*) n from user_data, jsonb_array_elements(case when jsonb_typeof(data->'papers') = 'array' then data->'papers' else '[]'::jsonb end) p group by 1) x),
+    'paper_fmts', (select coalesce(json_object_agg(m, n), '{}'::json) from (select coalesce(nullif(p->>'fmt', ''), 'none') m, count(*) n from user_data, jsonb_array_elements(case when jsonb_typeof(data->'papers') = 'array' then data->'papers' else '[]'::jsonb end) p group by 1) x),
+    'shared',     (select count(*) from shared_papers),
+    'feedback',   (select count(*) from feedback),
+    'classes',    (select count(*) from classes),
+    'teachers',   (select count(distinct teacher_id) from classes),
+    'students',   (select count(distinct user_id) from class_members),
+    'assignments',(select count(*) from assignments),
+    'submissions',(select count(*) from submissions),
+    'graded',     (select count(*) from submissions where grade is not null),
+    'returned',   (select count(*) from submissions where returned_at is not null),
+    'flagged',    (select count(*) from submissions where coalesce((stats->>'red')::int, 0) > 0),
+    'questions',  (select count(*) from class_questions),
+    'answered',   (select count(*) from class_questions where answer is not null),
+    'class_sizes',(select coalesce(json_agg(n order by n desc), '[]'::json) from (select count(*) n from class_members group by class_id) x)
+  ) into r;
+  return r;
+end $$;
+grant execute on function public.cn_admin_stats2() to authenticated;
+
+-- 16. Teacher tools round 1: engagement tracking, test mode alerts, nudges, group projects. Safe to run again.
+create table if not exists public.class_events(
+  id bigint generated always as identity primary key,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  assignment_id bigint references public.assignments(id) on delete cascade,
+  student_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  student_name text not null default '' check (char_length(student_name) <= 80),
+  kind text not null check (kind ~ '^[a-z_]{1,20}$'),
+  dur int,
+  body text check (char_length(body) <= 500),
+  status text check (status in ('pending','approved','denied')),
+  created_at timestamptz not null default now()
+);
+create index if not exists class_events_asg on public.class_events(assignment_id, created_at);
+create index if not exists class_events_student on public.class_events(student_id, kind);
+alter table public.class_events enable row level security;
+drop policy if exists "students log their own, teachers log for their class" on class_events;
+create policy "students log their own, teachers log for their class" on class_events for insert to authenticated
+  with check ((student_id = auth.uid() and public.cn_in_class(class_id)) or public.cn_class_teacher(class_id));
+drop policy if exists "see your own or your class" on class_events;
+create policy "see your own or your class" on class_events for select to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "teachers answer hand raises" on class_events;
+create policy "teachers answer hand raises" on class_events for update to authenticated using (public.cn_class_teacher(class_id)) with check (public.cn_class_teacher(class_id));
+drop policy if exists "teachers clean up" on class_events;
+create policy "teachers clean up" on class_events for delete to authenticated using (public.cn_class_teacher(class_id));
+grant select, insert, update, delete on public.class_events to authenticated;
+
+-- groups: one shared doc per group that only its members (and the teacher) can edit
+alter table public.assignments add column if not exists groups jsonb not null default '[]'::jsonb;
+alter table public.shared_papers add column if not exists group_members uuid[] not null default '{}';
+alter table public.shared_papers add column if not exists class_id uuid references public.classes(id) on delete cascade;
+create or replace function public.cn_can_edit(pid uuid) returns boolean
+language sql security definer stable set search_path = public as $$
+  select exists (select 1 from shared_papers where id = pid and owner = auth.uid())
+      or exists (select 1 from shared_papers where id = pid and auth.uid() = any(group_members))
+      or exists (select 1 from paper_invites where paper_id = pid and role in ('edit','suggest')
+                 and to_email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+grant execute on function public.cn_can_edit(uuid) to authenticated;
+-- one turn-in covers the whole group, and everyone in the group can see the grade
+alter table public.submissions add column if not exists group_id text;
+alter table public.submissions add column if not exists group_members uuid[] not null default '{}';
+drop policy if exists "group members see their group's work" on submissions;
+create policy "group members see their group's work" on submissions for select to authenticated using (auth.uid() = any(group_members));
+
+-- 17. Teacher tools round 2: co-teachers and TAs, roster invites, drafts and scheduled posts,
+--     live drafts (peek, live comments, projector), messages, private notes. Safe to run again.
+
+-- co-teachers ('co': full teacher) and TAs ('ta': can see and grade, can't change assignments or the class)
+create table if not exists public.class_staff(
+  class_id uuid not null references public.classes(id) on delete cascade,
+  email text not null check (char_length(email) between 3 and 200),
+  user_id uuid references auth.users(id) on delete cascade,
+  role text not null default 'ta' check (role in ('co','ta')),
+  added_at timestamptz not null default now(),
+  primary key (class_id, email)
+);
+alter table public.class_staff enable row level security;
+create or replace function public.cn_class_teacher(cid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from classes where id = cid and teacher_id = auth.uid())
+      or exists(select 1 from class_staff where class_id = cid and user_id = auth.uid()) $$;
+create or replace function public.cn_class_lead(cid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from classes where id = cid and teacher_id = auth.uid())
+      or exists(select 1 from class_staff where class_id = cid and user_id = auth.uid() and role = 'co') $$;
+create or replace function public.cn_class_owner(cid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from classes where id = cid and teacher_id = auth.uid()) $$;
+create or replace function public.cn_teaches(t uuid, s uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from classes c join class_members m on m.class_id = c.id where c.teacher_id = t and m.user_id = s)
+      or exists(select 1 from class_staff st join class_members m on m.class_id = st.class_id where st.user_id = t and m.user_id = s)
+      or exists(select 1 from class_staff st join classes c on c.id = st.class_id where st.user_id = t and c.teacher_id = s)
+      or exists(select 1 from class_staff st join classes c on c.id = st.class_id where st.user_id = s and c.teacher_id = t) $$;
+drop policy if exists "staff: class teachers see" on class_staff;
+create policy "staff: class teachers see" on class_staff for select to authenticated using (public.cn_class_teacher(class_id) or lower(email) = lower(coalesce(auth.jwt() ->> 'email','')));
+drop policy if exists "staff: owner adds" on class_staff;
+create policy "staff: owner adds" on class_staff for insert to authenticated with check (public.cn_class_owner(class_id));
+drop policy if exists "staff: owner changes" on class_staff;
+create policy "staff: owner changes" on class_staff for update to authenticated using (public.cn_class_owner(class_id)) with check (public.cn_class_owner(class_id));
+drop policy if exists "staff: owner removes or you leave" on class_staff;
+create policy "staff: owner removes or you leave" on class_staff for delete to authenticated using (public.cn_class_owner(class_id) or user_id = auth.uid());
+grant select, insert, update, delete on public.class_staff to authenticated;
+-- co-teachers and TAs can see the class; only the owner and co-teachers change it
+drop policy if exists "see my classes" on classes;
+create policy "see my classes" on classes for select to authenticated using (teacher_id = auth.uid() or public.cn_in_class(id) or public.cn_class_teacher(id));
+drop policy if exists "teachers edit classes" on classes;
+create policy "teachers edit classes" on classes for update to authenticated using (public.cn_class_lead(id)) with check (public.cn_class_lead(id));
+drop policy if exists "teachers add assignments" on assignments;
+create policy "teachers add assignments" on assignments for insert to authenticated with check (public.cn_class_lead(class_id));
+drop policy if exists "teachers edit assignments" on assignments;
+create policy "teachers edit assignments" on assignments for update to authenticated using (public.cn_class_lead(class_id)) with check (public.cn_class_lead(class_id));
+drop policy if exists "teachers delete assignments" on assignments;
+create policy "teachers delete assignments" on assignments for delete to authenticated using (public.cn_class_lead(class_id));
+
+-- roster invites (Google Classroom import or pasted emails): the student joins automatically when they sign in with that email
+create table if not exists public.class_invites(
+  class_id uuid not null references public.classes(id) on delete cascade,
+  email text not null check (char_length(email) between 3 and 200),
+  name text not null default '' check (char_length(name) <= 80),
+  added_at timestamptz not null default now(),
+  primary key (class_id, email)
+);
+alter table public.class_invites enable row level security;
+drop policy if exists "invites: teachers manage" on class_invites;
+create policy "invites: teachers manage" on class_invites for all to authenticated using (public.cn_class_lead(class_id)) with check (public.cn_class_lead(class_id));
+grant select, insert, update, delete on public.class_invites to authenticated;
+create or replace function public.cn_claim_invites() returns int language plpgsql security definer set search_path = public as $$
+declare em text := lower(coalesce(auth.jwt() ->> 'email','')); n int := 0;
+begin
+  if em = '' or auth.uid() is null then return 0; end if;
+  insert into class_members(class_id, user_id) select class_id, auth.uid() from class_invites where lower(email) = em on conflict do nothing;
+  get diagnostics n = row_count;
+  delete from class_invites where lower(email) = em;
+  update class_staff set user_id = auth.uid() where lower(email) = em and user_id is null;
+  return n;
+end $$;
+grant execute on function public.cn_claim_invites() to authenticated;
+
+-- drafts and scheduled posts: students don't see an assignment until it's posted
+alter table public.assignments add column if not exists draft boolean not null default false;
+alter table public.assignments add column if not exists post_at timestamptz;
+drop policy if exists "see class assignments" on assignments;
+create policy "see class assignments" on assignments for select to authenticated using (
+  public.cn_class_teacher(class_id) or (public.cn_in_class(class_id) and not draft and (post_at is null or post_at <= now())));
+
+-- what a student is writing right now (for peeking, live comments and the projector view)
+create table if not exists public.live_drafts(
+  assignment_id bigint not null references public.assignments(id) on delete cascade,
+  student_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  student_name text not null default '' check (char_length(student_name) <= 80),
+  html text not null default '' check (char_length(html) <= 400000),
+  words int not null default 0,
+  updated_at timestamptz not null default now(),
+  primary key (assignment_id, student_id)
+);
+alter table public.live_drafts enable row level security;
+drop policy if exists "drafts: student writes own" on live_drafts;
+create policy "drafts: student writes own" on live_drafts for insert to authenticated with check (student_id = auth.uid() and public.cn_in_class(class_id));
+drop policy if exists "drafts: student updates own" on live_drafts;
+create policy "drafts: student updates own" on live_drafts for update to authenticated using (student_id = auth.uid()) with check (student_id = auth.uid() and public.cn_in_class(class_id));
+drop policy if exists "drafts: see own or teach" on live_drafts;
+create policy "drafts: see own or teach" on live_drafts for select to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "drafts: delete own" on live_drafts;
+create policy "drafts: delete own" on live_drafts for delete to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+grant select, insert, update, delete on public.live_drafts to authenticated;
+
+-- teacher-only notes about a student (IEP/504 notes, reminders). Students can never read these.
+create table if not exists public.student_notes(
+  class_id uuid not null references public.classes(id) on delete cascade,
+  student_id uuid not null references auth.users(id) on delete cascade,
+  body text not null default '' check (char_length(body) <= 4000),
+  updated_by uuid default auth.uid(),
+  updated_at timestamptz not null default now(),
+  primary key (class_id, student_id)
+);
+alter table public.student_notes enable row level security;
+drop policy if exists "notes: teachers only" on student_notes;
+create policy "notes: teachers only" on student_notes for all to authenticated using (public.cn_class_teacher(class_id)) with check (public.cn_class_teacher(class_id));
+grant select, insert, update, delete on public.student_notes to authenticated;
+
+-- messages and live comments use class_events (kinds msg, msg_s, lcom), so nothing new to set up for them.
+
+-- 18. Round 3: accommodations, peer review, comment bank, school dashboard. Safe to run again.
+
+-- accommodations per student per class (extra time, dyslexia font, read aloud). The student can see their own.
+create table if not exists public.student_accom(
+  class_id uuid not null references public.classes(id) on delete cascade,
+  student_id uuid not null references auth.users(id) on delete cascade,
+  extra_time numeric not null default 1 check (extra_time between 1 and 4),
+  dys boolean not null default false,
+  tts boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (class_id, student_id)
+);
+alter table public.student_accom enable row level security;
+drop policy if exists "accom: see own or teach" on student_accom;
+create policy "accom: see own or teach" on student_accom for select to authenticated using (student_id = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "accom: teachers set" on student_accom;
+create policy "accom: teachers set" on student_accom for all to authenticated using (public.cn_class_teacher(class_id)) with check (public.cn_class_teacher(class_id));
+grant select, insert, update, delete on public.student_accom to authenticated;
+
+-- peer review: who reviews which turned-in paper
+create table if not exists public.peer_reviews(
+  id bigint generated always as identity primary key,
+  class_id uuid not null references public.classes(id) on delete cascade,
+  assignment_id bigint not null references public.assignments(id) on delete cascade,
+  sub_id bigint not null references public.submissions(id) on delete cascade,
+  author uuid not null references auth.users(id) on delete cascade,
+  reviewer uuid not null references auth.users(id) on delete cascade,
+  anon boolean not null default true,
+  scores jsonb not null default '[]'::jsonb,
+  glow text not null default '' check (char_length(glow) <= 2000),
+  grow text not null default '' check (char_length(grow) <= 2000),
+  done_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (sub_id, reviewer)
+);
+alter table public.peer_reviews enable row level security;
+drop policy if exists "peer: reviewer or teacher sees" on peer_reviews;
+create policy "peer: reviewer or teacher sees" on peer_reviews for select to authenticated using (reviewer = auth.uid() or public.cn_class_teacher(class_id));
+drop policy if exists "peer: teacher assigns" on peer_reviews;
+create policy "peer: teacher assigns" on peer_reviews for insert to authenticated with check (public.cn_class_teacher(class_id));
+drop policy if exists "peer: teacher removes" on peer_reviews;
+create policy "peer: teacher removes" on peer_reviews for delete to authenticated using (public.cn_class_teacher(class_id));
+drop policy if exists "peer: reviewer writes" on peer_reviews;
+create policy "peer: reviewer writes" on peer_reviews for update to authenticated using (reviewer = auth.uid()) with check (reviewer = auth.uid());
+grant select, insert, update, delete on public.peer_reviews to authenticated;
+-- a reviewer can read the one paper they were given
+drop policy if exists "peer reviewers read their paper" on submissions;
+create policy "peer reviewers read their paper" on submissions for select to authenticated using (exists(select 1 from peer_reviews pr where pr.sub_id = submissions.id and pr.reviewer = auth.uid()));
+-- the writer sees feedback on their own papers; the reviewer's name only if the review isn't anonymous
+create or replace function public.cn_peer_for_me(aid bigint) returns table(sub_id bigint, reviewer_name text, scores jsonb, glow text, grow text, done_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select pr.sub_id, case when pr.anon then '' else coalesce(p.name,'') end, pr.scores, pr.glow, pr.grow, pr.done_at
+  from peer_reviews pr left join profiles p on p.id = pr.reviewer
+  where pr.assignment_id = aid and pr.done_at is not null
+    and (pr.author = auth.uid() or exists(select 1 from submissions s where s.id = pr.sub_id and auth.uid() = any(s.group_members)))
+$$;
+grant execute on function public.cn_peer_for_me(bigint) to authenticated;
+
+-- saved feedback teachers reuse
+create table if not exists public.comment_bank(
+  id bigint generated always as identity primary key,
+  owner uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  body text not null check (char_length(body) between 1 and 1000),
+  tag text not null default '' check (char_length(tag) <= 40),
+  created_at timestamptz not null default now()
+);
+alter table public.comment_bank enable row level security;
+drop policy if exists "bank: your own" on comment_bank;
+create policy "bank: your own" on comment_bank for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+grant select, insert, update, delete on public.comment_bank to authenticated;
+
+-- schools: an admin sees every teacher at their school (matched by email domain)
+create table if not exists public.schools(
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 120),
+  domain text not null unique check (domain ~ '^[a-z0-9.-]+\.[a-z]{2,}$'),
+  seats int not null default 0 check (seats between 0 and 100000),
+  plan text not null default 'pilot' check (plan in ('pilot','school','district')),
+  created_by uuid default auth.uid(),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.school_admins(
+  school_id uuid not null references public.schools(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  primary key (school_id, user_id)
+);
+alter table public.schools enable row level security;
+alter table public.school_admins enable row level security;
+create or replace function public.cn_school_admin(sid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from school_admins where school_id = sid and user_id = auth.uid()) or public.cn_is_admin() $$;
+drop policy if exists "schools: admins see" on schools;
+create policy "schools: admins see" on schools for select to authenticated using (public.cn_school_admin(id));
+drop policy if exists "schools: admins edit" on schools;
+create policy "schools: admins edit" on schools for update to authenticated using (public.cn_school_admin(id)) with check (public.cn_school_admin(id));
+drop policy if exists "school admins: see" on school_admins;
+create policy "school admins: see" on school_admins for select to authenticated using (user_id = auth.uid() or public.cn_school_admin(school_id));
+drop policy if exists "school admins: add" on school_admins;
+create policy "school admins: add" on school_admins for insert to authenticated with check (public.cn_school_admin(school_id));
+drop policy if exists "school admins: remove" on school_admins;
+create policy "school admins: remove" on school_admins for delete to authenticated using (public.cn_school_admin(school_id));
+grant select, update on public.schools to authenticated;
+grant select, insert, delete on public.school_admins to authenticated;
+-- a teacher sets up their school for their own email domain (first one becomes admin). Gmail-style domains are refused.
+create or replace function public.cn_school_create(nm text) returns uuid language plpgsql security definer set search_path = public as $$
+declare em text := lower(coalesce(auth.jwt() ->> 'email','')); dom text; sid uuid;
+begin
+  if auth.uid() is null or position('@' in em) = 0 then raise exception 'Sign in first'; end if;
+  dom := split_part(em, '@', 2);
+  if dom in ('gmail.com','googlemail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','aol.com','proton.me','protonmail.com','live.com','msn.com') then
+    raise exception 'Use your school email to set up a school'; end if;
+  if exists(select 1 from schools where domain = dom) then raise exception 'Your school is already set up. Ask its admin to add you.'; end if;
+  insert into schools(name, domain) values (left(trim(nm),120), dom) returning id into sid;
+  insert into school_admins(school_id, user_id) values (sid, auth.uid());
+  return sid;
+end $$;
+grant execute on function public.cn_school_create(text) to authenticated;
+-- the numbers on the school dashboard
+create or replace function public.cn_school_stats(sid uuid) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare dom text; out jsonb;
+begin
+  if not public.cn_school_admin(sid) then raise exception 'Not an admin of this school'; end if;
+  select domain into dom from schools where id = sid;
+  with t as (
+    select u.id, coalesce(p.name,'') as name, u.email, u.last_sign_in_at
+    from auth.users u left join profiles p on p.id = u.id
+    where lower(u.email) like '%@' || dom
+      and (p.level = 'teacher' or exists(select 1 from classes c where c.teacher_id = u.id))
+  ), tc as (
+    select t.*, (select count(*) from classes c where c.teacher_id = t.id) as classes,
+      (select count(distinct m.user_id) from classes c join class_members m on m.class_id = c.id where c.teacher_id = t.id) as students,
+      (select count(*) from assignments a join classes c on c.id = a.class_id where c.teacher_id = t.id) as assignments,
+      (select count(*) from submissions s join classes c on c.id = s.class_id where c.teacher_id = t.id and s.submitted_at > now() - interval '30 days') as subs30,
+      (select max(s.submitted_at) from submissions s join classes c on c.id = s.class_id where c.teacher_id = t.id) as last_sub
+    from t
+  )
+  select jsonb_build_object(
+    'school', (select to_jsonb(s) from schools s where s.id = sid),
+    'teachers', coalesce((select jsonb_agg(to_jsonb(tc) - 'email' || jsonb_build_object('email', tc.email) order by tc.subs30 desc) from tc), '[]'::jsonb),
+    'students', (select count(distinct m.user_id) from class_members m join classes c on c.id = m.class_id where c.teacher_id in (select id from t)),
+    'active7', (select count(distinct s.student_id) from submissions s join classes c on c.id = s.class_id where c.teacher_id in (select id from t) and s.submitted_at > now() - interval '7 days'),
+    'subs30', (select count(*) from submissions s join classes c on c.id = s.class_id where c.teacher_id in (select id from t) and s.submitted_at > now() - interval '30 days'),
+    'weeks', coalesce((select jsonb_agg(jsonb_build_object('w', w, 'n', n) order by w) from (
+        select date_trunc('week', s.submitted_at)::date as w, count(*) as n from submissions s join classes c on c.id = s.class_id
+        where c.teacher_id in (select id from t) and s.submitted_at > now() - interval '12 weeks' group by 1) x), '[]'::jsonb),
+    'admins', coalesce((select jsonb_agg(jsonb_build_object('id', a.user_id, 'name', coalesce(p.name,''), 'email', u.email)) from school_admins a join auth.users u on u.id = a.user_id left join profiles p on p.id = a.user_id where a.school_id = sid), '[]'::jsonb)
+  ) into out;
+  return out;
+end $$;
+grant execute on function public.cn_school_stats(uuid) to authenticated;
+-- an admin adds another admin by email (they must already have a Citenest account)
+create or replace function public.cn_school_add_admin(sid uuid, em text) returns boolean language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  if not public.cn_school_admin(sid) then raise exception 'Not an admin of this school'; end if;
+  select id into uid from auth.users where lower(email) = lower(trim(em));
+  if uid is null then raise exception 'No Citenest account with that email yet'; end if;
+  insert into school_admins(school_id, user_id) values (sid, uid) on conflict do nothing;
+  return true;
+end $$;
+grant execute on function public.cn_school_add_admin(uuid, text) to authenticated;
+-- which school am I an admin of
+create or replace function public.cn_my_schools() returns setof schools language sql stable security definer set search_path = public as $$
+  select s.* from schools s join school_admins a on a.school_id = s.id where a.user_id = auth.uid() $$;
+grant execute on function public.cn_my_schools() to authenticated;
+-- teachers get their students' sign-in emails (to match Google Classroom, Canvas or Schoology gradebooks)
+create or replace function public.cn_class_emails(cid uuid) returns table(user_id uuid, email text) language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.cn_class_teacher(cid) then raise exception 'Not a teacher of this class'; end if;
+  return query select m.user_id, lower(u.email)::text from class_members m join auth.users u on u.id = m.user_id where m.class_id = cid;
+end $$;
+grant execute on function public.cn_class_emails(uuid) to authenticated;
+
+-- 19. School pilot requests from citenest.org/schools (anyone can send one; only site creators can read them). Safe to run again.
+create table if not exists public.school_leads(
+  id bigint generated always as identity primary key,
+  name text not null check (char_length(name) between 1 and 120),
+  email text not null check (char_length(email) between 3 and 200 and email ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
+  role text not null default '' check (char_length(role) <= 60),
+  school text not null check (char_length(school) between 1 and 160),
+  district text not null default '' check (char_length(district) <= 160),
+  state text not null default '' check (char_length(state) <= 60),
+  size text not null default '' check (char_length(size) <= 40),
+  timing text not null default '' check (char_length(timing) <= 40),
+  message text not null default '' check (char_length(message) <= 2000),
+  page text not null default '' check (char_length(page) <= 120),
+  created_at timestamptz not null default now()
+);
+alter table public.school_leads enable row level security;
+drop policy if exists "anyone can request a pilot" on school_leads;
+create policy "anyone can request a pilot" on school_leads for insert to anon, authenticated with check (true);
+drop policy if exists "creators read pilot requests" on school_leads;
+create policy "creators read pilot requests" on school_leads for select to authenticated using (public.cn_is_admin());
+grant insert on public.school_leads to anon, authenticated;
+grant select on public.school_leads to authenticated;
+
+-- 20. Replies and "resolved" on teacher comments. The student who wrote the paper and the class's teachers can reply to a comment or mark it resolved. Safe to run again.
+create or replace function public.cn_comment_act(p_sub bigint, p_ci int, p_txt text default null, p_resolve boolean default null)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare s public.submissions; m jsonb; c jsonb; is_t boolean;
+begin
+  select * into s from public.submissions where id = p_sub;
+  if not found then raise exception 'Paper not found'; end if;
+  is_t := public.cn_class_teacher(s.class_id);
+  if not (s.student_id = auth.uid() or is_t) then raise exception 'Not allowed'; end if;
+  m := coalesce(s.marks, '{}'::jsonb);
+  if jsonb_typeof(m->'c') is distinct from 'array' or p_ci < 0 or p_ci >= jsonb_array_length(m->'c') then raise exception 'Comment not found'; end if;
+  c := m->'c'->p_ci;
+  if p_txt is not null and length(trim(p_txt)) > 0 then
+    if jsonb_array_length(coalesce(c->'r', '[]'::jsonb)) >= 50 then raise exception 'Too many replies'; end if;
+    c := jsonb_set(c, '{r}', coalesce(c->'r', '[]'::jsonb) || jsonb_build_array(jsonb_build_object(
+      'u', auth.uid(), 'who', case when is_t then 't' else 's' end,
+      't', (extract(epoch from now()) * 1000)::bigint, 'txt', left(trim(p_txt), 2000))));
+  end if;
+  if p_resolve is not null then c := jsonb_set(c, '{done}', to_jsonb(p_resolve)); end if;
+  m := jsonb_set(m, array['c', p_ci::text], c);
+  update public.submissions set marks = m where id = p_sub;
+  return m;
+end $$;
+revoke all on function public.cn_comment_act(bigint, int, text, boolean) from public;
+grant execute on function public.cn_comment_act(bigint, int, text, boolean) to authenticated;
