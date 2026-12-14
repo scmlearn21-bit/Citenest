@@ -190,3 +190,29 @@ footer.foot{color:#a9bac5}footer.foot a{color:#a9bac5}footer.foot .small{border-
 .linkb{color:var(--acc2)}
 .hub b,.feat b,.steps b{font-family:var(--fb)!important;font-weight:600}
 .gen .chips button[aria-pressed=true],.gen .types button[aria-pressed=true],.gen button.chip[aria-pressed=true]{border-color:var(--acc)!important;background:#d6e9ef!important;color:var(--ink)!important}
+
+/* ===== same header as the app + use the whole screen (Dec 14) ===== */
+:root{--logo-bm:#D9583D}
+.top{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--ink);position:sticky;top:0;z-index:20}
+.top .in{max-width:none;display:flex;align-items:center;gap:0;padding:16px clamp(20px,3vw,48px) 14px}
+.top .logo{display:inline-flex;align-items:center;line-height:0;color:var(--ink);font:inherit;text-decoration:none}
+.top .logo .lgsvg{height:28px;width:auto;display:block;color:var(--ink)}
+.top nav.htabs{display:flex;flex-wrap:nowrap;white-space:nowrap;gap:0;margin:0 16px 0 24px;overflow-x:auto;scrollbar-width:none}
+.top nav.htabs a{font:500 14px/1.2 Inter,system-ui,sans-serif;color:var(--ink);text-decoration:none;padding:8px 2px;margin:0 10px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none}
+.top nav.htabs a:hover{color:var(--acc);background:none}
+.top nav.htabs a[aria-current]{border-bottom-color:var(--acc);color:var(--ink)}
+.top .cta{margin-left:auto;flex-shrink:0;font:600 14px Inter,system-ui,sans-serif;padding:9px 16px}
+.wrap{max-width:none;padding:0 clamp(20px,3vw,48px)}
+.foot .in{max-width:none;padding:0 clamp(20px,3vw,48px)}
+.grid{grid-template-columns:minmax(0,1fr) 380px}
+.grid.wide{grid-template-columns:minmax(0,1fr)}
+.labpage{max-width:none!important;padding:0 clamp(20px,3vw,48px)!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+@media(max-width:700px){.top .in{flex-wrap:wrap;gap:8px}.top nav.htabs{order:3;width:100%;margin:4px 0 0}.top nav.htabs a{margin:0 12px 0 0}}
+.top .in{height:69px;padding-top:0;padding-bottom:0;box-sizing:border-box}
+.top .logo .lgsvg{height:32px}
+.gen,.gen.full{max-width:none}
+.lede{max-width:900px}
+.top .in{height:70px}
+.top{border-bottom:0}
+.top .in{margin:0 clamp(20px,3vw,48px);padding-left:0;padding-right:0;border-bottom:1px solid var(--ink)}

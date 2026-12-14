@@ -2351,3 +2351,16 @@ pre.codeblk{background:var(--panel2,#f1f5f8);border:1px solid var(--line);border
 .page pre.codeblk,.hvpage pre.codeblk{background:#f6f8fa;border-color:#d8dee4;color:#1f2328}
 pre.codeblk.out{border-style:dashed}
 .labopts[hidden],.labpane[hidden]{display:none}
+
+/* ===== one header everywhere + use the whole screen (Dec 14) ===== */
+.home{max-width:none!important;margin:0!important;padding:0 clamp(20px,3vw,48px) 60px}
+.home>header,.home>header.tophd,.home.nh>header{display:flex;align-items:center;flex-wrap:nowrap;gap:0;padding:16px 0 14px;margin:0 0 28px;border-bottom:1px solid var(--line)}
+:root[data-look=ocean] .home>header{border-bottom-color:var(--ink)}
+.home.nh>header{margin-bottom:0}
+.home>header .acct{margin-left:auto;flex-shrink:0}
+.nh-wrap{max-width:none!important;padding:0!important}
+.home .wlay{grid-template-columns:240px minmax(0,1fr)}
+@media(max-width:700px){.home{padding:0 14px 50px}.home>header,.home.nh>header{flex-wrap:wrap;gap:10px}.home>header .htabs{order:3;width:100%;margin:6px 0 0;overflow-x:auto}.home .wlay{grid-template-columns:minmax(0,1fr)}}
+.home.nh{padding:0 clamp(20px,3vw,48px) 60px!important}
+.home.work,.whome,.home.wz{max-width:none!important}
+.wsearch{max-width:560px}
