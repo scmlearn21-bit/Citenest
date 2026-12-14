@@ -2215,3 +2215,16 @@ mark.svcm.on{filter:saturate(1.6) brightness(.95)}
 .svhlpick input:focus-visible+i{outline:2px solid var(--mus);outline-offset:3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:900px){.svmc::before{display:none}}
+
+/* comment replies + resolved */
+.svrp{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:12.5px;overflow-wrap:anywhere}
+.svrp b{font-weight:600;margin-right:3px}
+.svca{display:flex;gap:12px;margin-top:8px;font-size:12px}
+.svca .linkb{background:none;border:0;padding:0;color:var(--mus);font:inherit;font-weight:600;cursor:pointer}
+.svca .linkb:hover{text-decoration:underline}
+.svrbox{margin-top:8px;display:grid;gap:6px}
+.svrbox textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);resize:vertical}
+.svmc.done{opacity:.7;padding-bottom:8px}
+.svmc.done q{filter:grayscale(.6)}
+.svdone{color:var(--ok);font-weight:600;font-size:12px}
+mark.svcm.done{background:transparent!important;border-bottom-style:dotted}
