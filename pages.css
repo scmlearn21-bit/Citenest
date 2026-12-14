@@ -383,6 +383,16 @@ header.top{view-transition-name:cn-top}
 .seg{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.5));backdrop-filter:blur(14px) saturate(160%);border-color:rgba(255,255,255,.8)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 8px 22px -16px rgba(19,33,43,.3)}
 :is(input[type=text],input[type=url],input[type=date],input[type=number],select,textarea):not(#cpq){background-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 2px rgba(19,33,43,.06)}
 
+body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;background:radial-gradient(40vmax 32vmax at 18% 22%,rgba(14,116,144,.12),transparent 62%),radial-gradient(36vmax 30vmax at 82% 12%,rgba(61,90,138,.10),transparent 62%),radial-gradient(34vmax 28vmax at 70% 88%,rgba(224,121,74,.07),transparent 62%);animation:cnAurora 38s ease-in-out infinite alternate}
+@keyframes cnAurora{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-2.5vmax,1.5vmax,0) scale(1.06)}100%{transform:translate3d(2vmax,-1.5vmax,0) scale(1.02)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+:is(.feat,.hub>a,.gen,.full,.toc,.card,.box,.cpbox){border:1px solid transparent!important;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.68)) padding-box,linear-gradient(170deg,#fff,rgba(255,255,255,.35) 40%,rgba(19,33,43,.10)) border-box!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 14px -8px rgba(19,33,43,.12),0 24px 48px -28px rgba(19,33,43,.35)!important}
+.top{background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.55))!important;-webkit-backdrop-filter:blur(24px) saturate(190%)!important;backdrop-filter:blur(24px) saturate(190%)!important}
+.mn-panel{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.78))!important;-webkit-backdrop-filter:blur(24px) saturate(190%)!important;backdrop-filter:blur(24px) saturate(190%)!important;box-shadow:inset 0 1px 0 #fff,0 30px 60px -24px rgba(19,33,43,.4)!important}
+:is(.btn,.cta,.go,.primary){background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.38) 48%,transparent 62%),linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.05) 48%,rgba(0,0,0,.08))!important;background-size:260% 100%,100% 100%!important;background-position:130% 0,0 0!important;background-repeat:no-repeat!important;transition:background-position .9s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.34,1.56,.64,1)!important}
+:is(.btn,.cta,.go,.primary):hover{background-position:-30% 0,0 0!important}
+.mn-line{height:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--mus) 60%,#fff),var(--mus),color-mix(in srgb,var(--mus) 60%,#fff))}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}
