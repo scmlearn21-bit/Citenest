@@ -2234,6 +2234,12 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 14, 2026',[
+  ['new','New menus up top. Your work, Classes, People, Tools and Learn each open a little dropdown so everything is one click away, on every page.'],
+  ['new','A search bar in the header. Type what you want to do (“dark mode”, “cite a book”, “join a class”) and it takes you there. Ctrl K works too.'],
+  ['new','Tours! Pick “I’m new”, “I’m a student” or “I’m a teacher” and it walks you around the real buttons instead of a slideshow.'],
+  ['new','Things move now: the line under the menu slides to where you go, headings float in, and the Code lab title types itself out.'],
+  ['fix','Classes got a glow-up: bigger numbers, calmer labels, two columns on the class board, and no more emoji where icons belong.'],
+  ['fix','Test mode now always shows its full-screen screen, even on assignments where the teacher didn’t lock any tools.'],
   ['new','Code lab: Python turtle works now and draws in Preview (with a replay and a download button), and missing Python libraries install themselves the first time you import them. Python also gets ready in the background as soon as you open the Code lab, so your first run is way faster.'],
   ['fix','Cleaner look: emoji in buttons swapped for simple icons or plain words.'],
   ['new','Originality check now finds what you forgot to cite: sentences that match your own sources or published research but have no citation. One click adds the citation (and the source, if you didn’t have it yet).'],
