@@ -310,6 +310,11 @@ input,select,textarea{border-radius:10px}
 .cpfoot{display:flex;gap:16px;margin:0;padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .cpnone{padding:16px;color:var(--mute);margin:0}
 
+/* new citation lands softly */
+@keyframes cnLand{0%{opacity:0;transform:translateY(-8px) scale(.985);background:color-mix(in srgb,var(--mus,var(--acc,#0e7490)) 14%,transparent)}60%{opacity:1;transform:none}100%{background:transparent}}
+.clist li.fresh{animation:cnLand 1.4s cubic-bezier(.22,1,.36,1);border-radius:10px}
+@media(prefers-reduced-motion:reduce){.clist li.fresh{animation:none}}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}
