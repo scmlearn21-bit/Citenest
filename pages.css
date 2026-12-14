@@ -435,6 +435,10 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 :root:root :is(.btn,.cta,.go,.primary){background:linear-gradient(180deg,rgba(14,116,144,.14),rgba(14,116,144,.08)) padding-box,linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.4)) padding-box,linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 35%,rgba(255,255,255,.08) 60%,rgba(255,255,255,.55)) border-box!important}
 :root:root :is(.btn,.cta,.go,.primary,.ghost):hover{box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.4),0 1px 3px rgba(19,33,43,.12),0 6px 14px 2px rgba(19,33,43,.07)!important;transform:none}
 
+/* nav: arrow is its own target */
+.mnav .mn-chev{box-sizing:content-box;padding:6px 5px;margin:-6px -7px -6px -2px;border-radius:7px;opacity:.6;transition:transform .2s cubic-bezier(.2,.7,.2,1),background .15s,opacity .15s}
+.mnav .mn-chev:hover{opacity:1;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}
