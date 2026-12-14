@@ -2622,6 +2622,11 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 .cseg{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.cseg>*{flex:none!important;white-space:nowrap}
 @media(max-width:640px){.labtabs{flex-wrap:wrap;row-gap:4px}.labtabs #labstat{order:5;flex-basis:100%;font-size:12px;padding:0 6px}.labtabs [data-act=labcopy]{margin-left:auto}}
 
+/* a11y contrast + structure */
+.labtl{display:flex;gap:2px;flex:none}
+.tmlive{color:#c0392b!important}
+:root[data-theme=dark] .tmlive,:root:not([data-theme]) .tmlive{color:#ff8a80!important}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}

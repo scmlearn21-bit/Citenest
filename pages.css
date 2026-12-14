@@ -315,6 +315,11 @@ input,select,textarea{border-radius:10px}
 .clist li.fresh{animation:cnLand 1.4s cubic-bezier(.22,1,.36,1);border-radius:10px}
 @media(prefers-reduced-motion:reduce){.clist li.fresh{animation:none}}
 
+/* a11y contrast */
+.cite.empty,.cite.empty i{color:#67637c!important}
+.fields small,.gen.full .empty-l{color:#67637c!important}
+.list li button{color:#6f6a85!important}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}
