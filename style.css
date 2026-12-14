@@ -2866,6 +2866,9 @@ html,body{overflow-x:clip}
 .atcb b,.att b{-webkit-line-clamp:3!important;line-clamp:3}
 .dcard>span{min-width:0}
 
+/* disabled school type */
+.schkind.off,.schkind:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}

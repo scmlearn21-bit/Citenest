@@ -1201,3 +1201,59 @@ begin
   end if;
 end $$;
 grant execute on function public.cn_school_admin_decide(bigint, boolean) to authenticated;
+
+-- 27. Professor accounts, TAs, and school roles that match your account type. Safe to run again.
+alter table public.profiles drop constraint if exists profiles_level_check;
+alter table public.profiles add constraint profiles_level_check check (level in ('ms','hs','college','grad','research','teacher','professor'));
+drop policy if exists "teachers make classes" on classes;
+create policy "teachers make classes" on classes for insert to authenticated with check (teacher_id = auth.uid() and exists(select 1 from profiles where id = auth.uid() and level in ('teacher','professor')));
+alter table public.school_members drop constraint if exists school_members_role_check;
+alter table public.school_members add constraint school_members_role_check check (role in ('student','teacher','ta'));
+alter table public.profiles add column if not exists teach_role text;
+create or replace function public.cn_keep_teacher_at() returns trigger language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  select s.name, m.role, s.kind into r from school_members m join schools s on s.id = m.school_id where m.user_id = new.id and m.role in ('teacher','ta') and m.status = 'ok' limit 1;
+  new.teacher_at := r.name;
+  new.teach_role := case when r.role = 'ta' then 'ta' when r.role = 'teacher' and r.kind = 'college' then 'professor' when r.role = 'teacher' then 'teacher' else null end;
+  return new;
+end $$;
+drop function if exists public.cn_school_join(text, text, text, text, text, text, text);
+create or replace function public.cn_school_join(dir_id text, nm text, knd text, cty text, st text, rl text, nt text) returns uuid language plpgsql security definer set search_path = public as $$
+declare d text := lower(trim(dir_id)); sid uuid; lv text; r text := case when rl in ('teacher','ta') then rl else 'student' end;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if upper(d) !~ '^(NCES|PSS|IPEDS):[A-Z0-9]{6,12}$' then raise exception 'Pick your school from the list'; end if;
+  if knd not in ('hs','college') then raise exception 'Pick high school or college'; end if;
+  select level into lv from profiles where id = auth.uid();
+  if lv in ('ms','hs') and (knd <> 'hs' or r <> 'student') then raise exception 'High school accounts can join a high school as a student'; end if;
+  if lv in ('college','grad') and (knd <> 'college' or r = 'teacher') then raise exception 'College accounts can join a college as a student or a TA'; end if;
+  if r = 'ta' and knd <> 'college' then raise exception 'TAs are for colleges'; end if;
+  select id into sid from schools s where s.dir_id = d;
+  if sid is null then
+    if length(trim(coalesce(nm,''))) < 3 then raise exception 'Pick your school from the list'; end if;
+    insert into schools(name, dir_id, kind, city, state) values (left(trim(nm),120), d, knd, left(trim(coalesce(cty,'')),60), upper(left(trim(coalesce(st,'')),2))) returning id into sid;
+  end if;
+  delete from school_members where user_id = auth.uid() and school_id <> sid;
+  insert into school_members(school_id, user_id, role, status, note) values (sid, auth.uid(), r, case when r = 'student' then 'ok' else 'pending' end, left(coalesce(nt,''),300))
+    on conflict (school_id, user_id) do update set role = excluded.role, note = excluded.note,
+      status = case when excluded.role = 'student' then 'ok' when school_members.role = excluded.role and school_members.status = 'ok' then 'ok' else 'pending' end;
+  update profiles set updated_at = updated_at where id = auth.uid();
+  return sid;
+end $$;
+grant execute on function public.cn_school_join(text, text, text, text, text, text, text) to authenticated;
+create or replace function public.cn_teacher_queue() returns table(school_id uuid, user_id uuid, school text, name text, email text, note text, joined_at timestamptz, role text) language sql stable security definer set search_path = public as $$
+  select m.school_id, m.user_id, s.name, coalesce(p.name,''), u.email::text, m.note, m.joined_at, m.role
+  from school_members m join schools s on s.id = m.school_id join auth.users u on u.id = m.user_id left join profiles p on p.id = m.user_id
+  where m.role in ('teacher','ta') and m.status = 'pending'
+    and exists(select 1 from school_admins a where a.school_id = m.school_id and a.user_id = auth.uid())
+  order by m.joined_at $$;
+grant execute on function public.cn_teacher_queue() to authenticated;
+create or replace function public.cn_teacher_decide(sid uuid, uid uuid, ok boolean) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.cn_school_admin(sid) then raise exception 'not allowed'; end if;
+  update school_members set status = case when ok then 'ok' else 'declined' end where school_id = sid and user_id = uid and role in ('teacher','ta');
+  update profiles set updated_at = updated_at where id = uid;
+end $$;
+grant execute on function public.cn_teacher_decide(uuid, uuid, boolean) to authenticated;
+update public.profiles set updated_at = updated_at where id in (select user_id from school_members where role in ('teacher','ta') and status = 'ok');
