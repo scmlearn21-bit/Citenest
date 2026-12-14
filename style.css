@@ -2702,6 +2702,24 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 /* team member avatar ring */
 .pavs{position:relative;border-color:#7cc8e8!important;box-shadow:0 0 0 2.5px #a5e4f0,0 0 10px 1px rgba(124,200,232,.45)}
 
+/* ===== gloss layer ===== */
+.nh-book span{font-size:13.5px!important;letter-spacing:.07em!important}
+.nh-book{min-width:34px}
+:root[data-look=ocean]{--gl-card:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,255,255,.76));--gl-hi:inset 0 1px 0 rgba(255,255,255,.95);--gl-edge:rgba(255,255,255,.8);--gl-drop:0 1px 2px rgba(19,33,43,.05),0 14px 34px -20px rgba(19,33,43,.3)}
+:root[data-look=ocean] :is(.scard,.tdc,.astat,.atc,.chd,.gwrap,.engcard,.tmmon,.cpbox,.rt-card,.mbox,.tchoose,.pcard,.nh-card,.clog ul,.sbox,.cbsec>.card,.ccard,.wcard,.pempty){background:var(--gl-card)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border-color:var(--gl-edge)!important;box-shadow:var(--gl-hi),var(--gl-drop)!important}
+:root[data-look=ocean] .clog ul{background:none!important;box-shadow:none!important;backdrop-filter:none}
+:root[data-look=ocean] .clgrid>*{box-shadow:var(--gl-hi),var(--gl-drop)}
+:root[data-look=ocean] :is(.btn,.hbtn.pri,.labrun,.wnew){background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.04) 48%,rgba(0,0,0,.06))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(19,33,43,.12),0 8px 18px -10px rgba(19,33,43,.45)}
+:root[data-look=ocean] :is(.ghost,.hbtn.sec,.hsearch,.pt-find,.chcb,.wkc,.chip){background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.78))!important;border-color:rgba(19,33,43,.12)!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(19,33,43,.06),0 4px 10px -6px rgba(19,33,43,.2)}
+:root[data-look=ocean] .wkc[aria-pressed=true]{background:transparent!important;border-color:transparent!important;box-shadow:none}
+:root[data-look=ocean] :is(.seg,.cseg,.wvt3,.setnav){background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border:1px solid var(--gl-edge);box-shadow:var(--gl-hi),0 1px 2px rgba(19,33,43,.05),0 8px 22px -16px rgba(19,33,43,.3)}
+:root[data-look=ocean] .setnav{border-radius:14px;padding:6px}
+:root[data-look=ocean] :is(input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=date],input[type=password],select,textarea):not(#cpq){background-color:rgba(255,255,255,.82);border-color:rgba(19,33,43,.13);box-shadow:inset 0 1px 2px rgba(19,33,43,.06),0 1px 0 rgba(255,255,255,.9)}
+:root[data-look=ocean] :is(label,div,span):has(>svg)>input{background:transparent!important;box-shadow:none!important}
+:root[data-look=ocean] .home.nh>header,:root[data-look=ocean] .home>header{border-bottom-color:rgba(19,33,43,.1)!important}
+:root[data-look=ocean] :is(input,select,textarea):focus{box-shadow:inset 0 1px 2px rgba(19,33,43,.06),0 0 0 3px color-mix(in srgb,var(--mus) 22%,transparent)}
+:root[data-look=ocean] .home>header{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -24px rgba(19,33,43,.35)}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}
