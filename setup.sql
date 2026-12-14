@@ -892,3 +892,65 @@ begin
 end $$;
 revoke all on function public.cn_comment_act(bigint, int, text, boolean) from public;
 grant execute on function public.cn_comment_act(bigint, int, text, boolean) to authenticated;
+
+-- 21. Analytics viewers: people who can see the Analytics page and nothing else creators can. Safe to run again.
+--     Add someone:    insert into public.site_analysts(email) values (lower('their@email.here')) on conflict do nothing;
+--     Remove someone: delete from public.site_analysts where email = lower('their@email.here');
+create table if not exists public.site_analysts(email text primary key, added_at timestamptz not null default now());
+alter table public.site_analysts enable row level security;
+revoke all on public.site_analysts from anon, authenticated;
+create or replace function public.cn_can_analytics() returns boolean
+language sql security definer stable set search_path = public as $$
+  select public.cn_is_admin() or exists (select 1 from site_analysts where email = lower(coalesce(auth.jwt() ->> 'email', '')));
+$$;
+grant execute on function public.cn_can_analytics() to anon, authenticated;
+drop policy if exists "creators read visits" on public.site_events;
+create policy "creators read visits" on public.site_events for select to authenticated using (public.cn_can_analytics());
+create or replace function public.cn_admin_stats() returns json
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.cn_can_analytics() then raise exception 'not allowed'; end if;
+  return json_build_object(
+    'users',    (select count(*) from auth.users),
+    'users7',   (select count(*) from auth.users where created_at > now() - interval '7 days'),
+    'shared',   (select count(*) from shared_papers),
+    'synced',   (select count(*) from user_data),
+    'feedback', (select count(*) from feedback));
+end $$;
+create or replace function public.cn_admin_stats2() returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not public.cn_can_analytics() then raise exception 'not allowed'; end if;
+  select json_build_object(
+    'users',      (select count(*) from auth.users),
+    'users7',     (select count(*) from auth.users where created_at > now() - interval '7 days'),
+    'confirmed',  (select count(*) from auth.users where email_confirmed_at is not null),
+    'active7',    (select count(*) from auth.users where last_sign_in_at > now() - interval '7 days'),
+    'active30',   (select count(*) from auth.users where last_sign_in_at > now() - interval '30 days'),
+    'signup_days',(select coalesce(json_object_agg(d, n), '{}'::json) from (select to_char(created_at at time zone 'America/New_York', 'YYYY-MM-DD') d, count(*) n from auth.users where created_at > now() - interval '120 days' group by 1) x),
+    'providers',  (select coalesce(json_object_agg(provider, n), '{}'::json) from (select provider, count(distinct user_id) n from auth.identities group by 1) x),
+    'levels',     (select coalesce(json_object_agg(level, n), '{}'::json) from (select level, count(*) n from profiles group by 1) x),
+    'profiles',   (select count(*) from profiles),
+    'discoverable',(select count(*) from profiles where discoverable),
+    'synced',     (select count(*) from user_data),
+    'papers',     (select coalesce(sum(jsonb_array_length(data->'papers')), 0) from user_data where jsonb_typeof(data->'papers') = 'array'),
+    'sources',    (select coalesce(sum(case when jsonb_typeof(p->'sources') = 'array' then jsonb_array_length(p->'sources') else 0 end), 0) from user_data, jsonb_array_elements(case when jsonb_typeof(data->'papers') = 'array' then data->'papers' else '[]'::jsonb end) p),
+    'paper_modes',(select coalesce(json_object_agg(m, n), '{}'::json) from (select coalesce(p->>'mode', 'docs') m, count(*) n from user_data, jsonb_array_elements(case when jsonb_typeof(data->'papers') = 'array' then data->'papers' else '[]'::jsonb end) p group by 1) x),
+    'paper_fmts', (select coalesce(json_object_agg(m, n), '{}'::json) from (select coalesce(nullif(p->>'fmt', ''), 'none') m, count(*) n from user_data, jsonb_array_elements(case when jsonb_typeof(data->'papers') = 'array' then data->'papers' else '[]'::jsonb end) p group by 1) x),
+    'shared',     (select count(*) from shared_papers),
+    'feedback',   (select count(*) from feedback),
+    'classes',    (select count(*) from classes),
+    'teachers',   (select count(distinct teacher_id) from classes),
+    'students',   (select count(distinct user_id) from class_members),
+    'assignments',(select count(*) from assignments),
+    'submissions',(select count(*) from submissions),
+    'graded',     (select count(*) from submissions where grade is not null),
+    'returned',   (select count(*) from submissions where returned_at is not null),
+    'flagged',    (select count(*) from submissions where coalesce((stats->>'red')::int, 0) > 0),
+    'questions',  (select count(*) from class_questions),
+    'answered',   (select count(*) from class_questions where answer is not null),
+    'class_sizes',(select coalesce(json_agg(n order by n desc), '[]'::json) from (select count(*) n from class_members group by class_id) x)
+  ) into r;
+  return r;
+end $$;
