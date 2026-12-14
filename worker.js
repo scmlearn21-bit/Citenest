@@ -120,7 +120,7 @@ const SCH_LAYERS = {
   college: [
     { tag: 'ipeds', idf: ['UNITID'], urls: ['Postsecondary_School_Locations/EDGE_GEOCODE_POSTSECONDARYSCH_2425/MapServer/0', 'Postsecondary_School_Locations/EDGE_GEOCODE_POSTSECONDARYSCH_2324/MapServer/0', 'Postsecondary_School_Locations/EDGE_GEOCODE_POSTSECONDARYSCH_2223/MapServer/0'] }]
 };
-const NOT_HS = ['ELEMENTARY', 'MIDDLE SCHOOL', 'PRIMARY', 'INTERMEDIATE', 'PRESCHOOL', 'PRE-K', 'PRE K', 'EARLY CHILDHOOD', 'KINDERGARTEN', 'NURSERY', 'DAY CARE', 'DAYCARE', 'LEARNING CENTER'];
+const NOT_HS = ['ELEMENTARY', 'MIDDLE SCHOOL', 'PRIMARY', 'INTERMEDIATE', 'PRESCHOOL', 'PRE-K', 'PRE K', 'EARLY CHILDHOOD', 'KINDERGARTEN', 'NURSERY', 'DAY CARE', 'DAYCARE', 'LEARNING CENTER', 'MONTESSORI', 'LOWER SCHOOL', 'GRAMMAR SCHOOL'];
 async function arc(layer, params) {
   let last;
   for (const path of layer.urls) {
@@ -141,7 +141,7 @@ async function schools(u) {
   const zip = (u.searchParams.get('zip') || '').replace(/\D/g, '').slice(0, 5);
   const q = (u.searchParams.get('q') || '').toUpperCase().replace(/[^A-Z0-9 &.\-']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (zip.length !== 5 && q.length < 3) return J({ error: 'Type a 5-digit ZIP code or at least 3 letters of the name.' }, 400);
-  const cache = caches.default, key = new Request('https://citenest.org/__schools_v1?' + kind + '|' + zip + '|' + q);
+  const cache = caches.default, key = new Request('https://citenest.org/__schools_v2?' + kind + '|' + zip + '|' + q);
   const hit = await cache.match(key); if (hit) return hit;
   const conds = [];
   if (q) conds.push(`UPPER(NAME) LIKE '%${q.replace(/'/g, "''")}%'`);
@@ -157,7 +157,12 @@ async function schools(u) {
   for (const L of SCH_LAYERS[kind]) {
     let feats = [];
     try {
-      if (center) feats = await arc(L, { where, geometry: `${center.x},${center.y}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: '20', units: 'esriSRUnit_StatuteMile', resultRecordCount: '1000' });
+      if (center) {
+        const near = d => arc(L, { where, geometry: `${center.x},${center.y}`, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', distance: String(d), units: 'esriSRUnit_StatuteMile', resultRecordCount: '1000' });
+        feats = await near(q ? 60 : 15);
+        if (!q && feats.length < 4) feats = await near(35);
+        if (q && !feats.length) feats = await arc(L, { where, resultRecordCount: '200' });
+      }
       else if (zip.length === 5) feats = await arc(L, { where: `ZIP LIKE '${zip.slice(0, 3)}%'` + (where != '1=1' ? ' AND ' + where : ''), resultRecordCount: '1000' });
       else feats = await arc(L, { where, resultRecordCount: '200' });
     } catch (e) { if (L === SCH_LAYERS[kind][0]) return J({ error: 'The school directory isn’t answering right now. Try again in a minute.' }, 502); continue }
@@ -173,7 +178,8 @@ async function schools(u) {
     }
   }
   const hi = s => /\b(HIGH|SECONDARY|ACADEMY|PREP|REGIONAL|VOCATIONAL|TECHNICAL|EARLY COLLEGE)\b/i.test(s.name) ? 0 : 1;
-  out.sort((a, b) => (kind == 'hs' ? hi(a) - hi(b) : 0) || ((a.mi ?? 1e9) - (b.mi ?? 1e9)) || a.name.localeCompare(b.name));
+  const qq = q.toLowerCase(), qm = s => !qq ? 0 : s.name.toLowerCase().startsWith(qq) ? 0 : 1;
+  out.sort((a, b) => qm(a) - qm(b) || (kind == 'hs' ? hi(a) - hi(b) : 0) || ((a.mi ?? 1e9) - (b.mi ?? 1e9)) || a.name.localeCompare(b.name));
   const res = J({ results: out.slice(0, 60), center: !!center });
   await cache.put(key, res.clone());
   return res;
