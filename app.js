@@ -7967,6 +7967,29 @@ ACT.schpick=b=>{const r=(SCHF.res||[])[+b.dataset.i];if(!r)return;SCHPICK=r;cons
 ACT.schrole=b=>{if(b.dataset.r=='student')return ACT.schjoin(b);$$('[data-act=schrole]').forEach(x=>x.classList.toggle('on',x===b));const n=$('#schtnote');if(n){n.hidden=false;const g=$('#schtgo');if(g)g.dataset.r=b.dataset.r;$('#schtn').focus()}};
 {const _rs3=renderSchool;renderSchool=async function(){try{await myProfile()}catch(_){}return _rs3.apply(this,arguments)}}
 /* end roles */
+
+
+
+
+
+/* ---- template preview ---- */
+let TPV=null;
+function tplPageHTML(t){const S0=(typeof TSAMPLE!='undefined'&&TSAMPLE[t.id])||[];const md=x=>esc(String(x)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+  const tbl=b=>{const rows=b.split(/\n/).filter(l=>/^\s*\|/.test(l)&&!/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));return`<table>${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${md(c)}</td>`:`<th>${md(c)}</th>`).join('')}</tr>`).join('')}</table>`};
+  const para=x=>String(x).split(/\n{2,}/).map(b=>/^\s*\|/.test(b)?tbl(b):/^[-*] /.test(b)?`<ul>${b.split(/\n/).map(l=>`<li>${md(l.replace(/^[-*] /,''))}</li>`).join('')}</ul>`:`<p>${md(b).replace(/\n/g,'<br>')}</p>`).join('');
+  const head=t.fmt=='mla'?'<p>Your Name<br>Teacher Name<br>Course<br>Date</p>':'';
+  return head+`<p style="text-align:center;font-weight:bold">${esc(t.name)}</p>`+t.s.map(([k,h],i)=>`<h2 style="font-size:1.15em;margin:1.2em 0 .4em">${esc(k)}</h2>${S0[i]?para(S0[i]):`<p style="color:#8a8f98;font-style:italic">${esc(h||'')}</p>`}`).join('')}
+function tPrevHTML(id){const t=id&&tplById(id);if(!t)return`<div class="tpvempty"><span class="tsk" aria-hidden="true"><i style="width:78%"></i><i style="width:92%"></i><i style="width:64%"></i><i style="width:86%"></i></span><p class="mute">Point at a template to preview it here.</p></div>`;
+  return`<div class="tpvpage"><div class="tpvbox"><div class="tpvdoc">${tplPageHTML(t)}</div></div></div>
+<p class="tpvk">${t.fmt=='none'?'No format':esc(FMTN[t.fmt]||'')} · ${t.s.length} sections</p><h2 class="tpvt">${esc(t.name)}</h2><p class="mute tpvd">${esc(t.desc)}</p>
+<ol class="tpvs">${t.s.map(([k])=>`<li>${esc(k)}</li>`).join('')}</ol>
+<button class="btn" data-act="tplpick" data-id="${t.id}">Use this template</button>`}
+{const _tl=tplLibHTML;tplLibHTML=function(blank){const h=_tl.apply(this,arguments);if(TL.kind=='design')return h;return`<div class="tsplit"><div class="tsplit-l">${h}</div><aside class="tprev" id="tprev" aria-live="polite">${tPrevHTML(TPV)}</aside></div>`}}
+let TPVT=null;
+function tpvShow(id){if(!id||id===TPV)return;TPV=id;const a=$('#tprev');if(!a)return;clearTimeout(TPVT);TPVT=setTimeout(()=>{a.classList.add('tpvfade');setTimeout(()=>{a.innerHTML=tPrevHTML(TPV);a.classList.remove('tpvfade')},90)},60)}
+document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.tsplit-l .tcard[data-act=tplpick]');if(c&&c.dataset.id)tpvShow(c.dataset.id)});
+document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.tsplit-l .tcard[data-act=tplpick]');if(c&&c.dataset.id)tpvShow(c.dataset.id)});
+/* end template preview */
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
