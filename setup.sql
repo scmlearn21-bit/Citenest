@@ -954,3 +954,26 @@ begin
   ) into r;
   return r;
 end $$;
+
+-- 22. Team labels (like "Marketing head") shown next to someone's name. Only settable here, not by the person. Safe to run again.
+--     Set one:   update public.site_analysts set title = 'Marketing head' where email = lower('their@email.here');
+--     (they need a row in site_analysts first; see step 21)
+alter table public.site_analysts add column if not exists title text check (char_length(title) <= 40);
+alter table public.profiles add column if not exists staff_title text;
+create or replace function public.cn_keep_staff_title() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.staff_title := (select a.title from auth.users u join site_analysts a on lower(u.email) = a.email where u.id = new.id);
+  return new;
+end $$;
+drop trigger if exists cn_keep_staff_title on public.profiles;
+create trigger cn_keep_staff_title before insert or update on public.profiles for each row execute function public.cn_keep_staff_title();
+create or replace function public.cn_sync_staff_title() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update profiles set updated_at = updated_at where id in (select u.id from auth.users u where lower(u.email) in (coalesce(new.email, ''), coalesce(old.email, '')));
+  return null;
+end $$;
+drop trigger if exists cn_sync_staff_title on public.site_analysts;
+create trigger cn_sync_staff_title after insert or update or delete on public.site_analysts for each row execute function public.cn_sync_staff_title();
+update public.profiles set updated_at = updated_at where id in (select u.id from auth.users u join site_analysts a on lower(u.email) = a.email);
