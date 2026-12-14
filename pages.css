@@ -320,6 +320,15 @@ input,select,textarea{border-radius:10px}
 .fields small,.gen.full .empty-l{color:#67637c!important}
 .list li button{color:#6f6a85!important}
 
+/* smooth page-to-page transitions (Chrome, Edge, Safari 18+) */
+@view-transition{navigation:auto}
+header.top{view-transition-name:cn-top}
+::view-transition-old(root){animation:.22s ease both cnVtOut}
+::view-transition-new(root){animation:.38s cubic-bezier(.22,1,.36,1) both cnVtIn}
+@keyframes cnVtOut{to{opacity:0}}
+@keyframes cnVtIn{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}
