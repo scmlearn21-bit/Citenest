@@ -2112,3 +2112,9 @@ html:not(.dys) #ed{letter-spacing:var(--dys-ls,0)}
 .schw{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;height:150px;align-items:end;padding-bottom:20px}.schw>div{position:relative;height:100%;display:flex;align-items:flex-end}.schw i{width:100%;background:#a98af0;border-radius:5px 5px 0 0}.schw small{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10.5px;color:var(--mute)}
 .clipprev{display:grid;gap:3px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:6px}.clipprev q{font-size:13px;color:var(--mute);margin-top:6px}
 @media(max-width:800px){.peergrid{grid-template-columns:1fr}#ncdock{left:16px;width:auto;max-height:45vh}}
+
+/* header uses the full screen width; nav stays on one row */
+.home.nh>header{max-width:none;padding:18px clamp(20px,3vw,48px) 14px;flex-wrap:nowrap}
+@media(min-width:701px){.htabs{flex-wrap:nowrap;white-space:nowrap;min-width:0;margin-right:16px}.home.nh>header .acct{flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}}
+@media(min-width:701px) and (max-width:1250px){.home.nh>header .acct .credits{max-width:120px!important}}
+@media(min-width:701px) and (max-width:1000px){.home.nh>header .acct .credits{display:none}.htabs a{padding:7px 9px}}
