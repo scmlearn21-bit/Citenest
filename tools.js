@@ -108,8 +108,87 @@ function mount(root){const st={style:root.dataset.style||'mla',type:root.dataset
     else if(b.dataset.act=='clearall'){st.list=st.list.filter(x=>x.s!=st.style);drawList()}
     else if(b.dataset.del){st.list=st.list.filter(x=>x.id!==b.dataset.del);drawList()}});
   draw()}
-document.addEventListener('DOMContentLoaded',()=>$$('[data-cite-gen]').forEach(mount));
-window.CitenestCite={cite,mla,apa,chicago,chiNote,mlaIn,apaIn};
+/* ---------- full generator: paste → autofill → fix highlighted boxes → checklist → PDF ---------- */
+const NEED={website:['authors','title','site','date','url'],book:['authors','title','publisher','year'],journal:['authors','title','journal','volume','issue','year','pages'],news:['authors','title','paper','date'],video:['title','channel','date','url']};
+const OPTIONAL={website:['publisher','accessed','org'],book:['edition','place','doi','org'],journal:['doi'],news:['pages','url'],video:['authors']};
+function isoDate(d){if(!d)return'';const p=parseDate(d);if(!p)return'';if(!p.m)return String(p.y);return`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d||1).padStart(2,'0')}`}
+const pd2=s=>{const p=parseDate(s);return p&&p.m&&p.d?`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`:''};
+async function getJ(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+function fromCrossref(x){const a=(x.author||[]).filter(p=>p.family||p.name).slice(0,20).map(p=>p.name||((p.given?p.given+' ':'')+p.family)).join('\n');const dp=((x.issued||x.published||{})['date-parts']||[[]])[0];const date=dp[0]?dp.join('-'):'';const isBook=/book/.test(x.type||'')&&!/chapter/.test(x.type||'');
+  if(isBook)return{type:'book',v:{authors:a,title:(x.title||[''])[0]+((x.subtitle||[])[0]?': '+x.subtitle[0]:''),publisher:x.publisher||'',year:dp[0]?String(dp[0]):'',doi:x.DOI||''}};
+  return{type:'journal',v:{authors:a,title:(x.title||[''])[0],journal:(x['container-title']||[''])[0],volume:x.volume||'',issue:x.issue||'',year:dp[0]?String(dp[0]):'',pages:x.page||'',doi:x.DOI||''}}}
+async function autofill(q){q=String(q||'').trim();let m;
+  if((m=q.match(/10\.\d{4,9}\/[^\s"<>?#]+/))){const doi=m[0].replace(/[.,;)\]]+$/,'');const j=await getJ('https://api.crossref.org/works/'+encodeURIComponent(doi));return fromCrossref(j.message)}
+  const isbn=q.replace(/^isbn[:\s]*/i,'').replace(/[-\s]/g,'');
+  if(/^(97[89])?\d{9}[\dXx]$/.test(isbn)){const j=await getJ('https://openlibrary.org/api/books?format=json&jscmd=data&bibkeys=ISBN:'+isbn);const d=j['ISBN:'+isbn];if(!d)throw new Error('No book found for that ISBN');
+    return{type:'book',v:{authors:(d.authors||[]).slice(0,10).map(a=>a.name).join('\n'),title:d.title+(d.subtitle?': '+d.subtitle:''),publisher:((d.publishers||[])[0]||{}).name||'',year:((d.publish_date||'').match(/\d{4}/)||[''])[0],place:((d.publish_places||[])[0]||{}).name||''}}}
+  if(/^https?:\/\/|^www\.|^[\w-]+(\.[\w-]+)+\//i.test(q)){const u=/^https?:/i.test(q)?q:'https://'+q;let d=null;
+    try{d=await getJ('/api/meta?url='+encodeURIComponent(u))}catch(_){try{const j=await getJ('https://api.microlink.io/?url='+encodeURIComponent(u));const x=j.data||{};d={title:x.title,authors:x.author?[x.author]:[],date:x.date,site:x.publisher,type:/youtu/.test(u)?'video':'website'}}catch(__){d={}}}
+    if(d.doi){try{const j=await getJ('https://api.crossref.org/works/'+encodeURIComponent(d.doi));const r=fromCrossref(j.message);r.v.url=u;return r}catch(_){}}
+    const host=(()=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(_){return''}})();const type=d.type||'website';const A=(d.authors||[]).join('\n');
+    if(type=='video')return{type,v:{title:d.title||'',channel:d.channel||(d.authors||[])[0]||'',date:pd2(d.date),url:u}};
+    if(type=='news')return{type,v:{authors:A,title:d.title||'',paper:d.site||host,date:pd2(d.date),url:u}};
+    if(type=='journal')return{type,v:{authors:A,title:d.title||'',journal:d.site||'',volume:d.volume||'',issue:d.issue||'',year:(parseDate(d.date)||{}).y?String(parseDate(d.date).y):'',pages:d.pages||'',doi:u}};
+    return{type:'website',v:{authors:A,title:d.title||'',site:d.site||host,date:pd2(d.date),url:u,accessed:pd2(new Date().toISOString().slice(0,10))}}}
+  const j=await getJ('https://api.crossref.org/works?rows=1&select=title,author,container-title,issued,volume,issue,page,DOI,type,publisher,subtitle&query.bibliographic='+encodeURIComponent(q));const x=(j.message.items||[])[0];if(!x)throw new Error('Nothing found. Try pasting the link instead.');return fromCrossref(x)}
+let JSPDF=null;function loadPdf(){if(JSPDF)return JSPDF;JSPDF=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>ok(window.jspdf.jsPDF);s.onerror=()=>no(new Error('PDF tool didn’t load'));document.head.appendChild(s)});return JSPDF}
+function runsOf(html){const out=[];const re=/<i>(.*?)<\/i>|([^<]+)/g;let m;const un=s=>s.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"');while((m=re.exec(html))){if(m[1]!=null)out.push({t:un(m[1]),i:true});else out.push({t:un(m[2]),i:false})}return out}
+async function makePdf(style,entries,last){const jsPDF=await loadPdf();const doc=new jsPDF({unit:'pt',format:'letter'});const L=72,R=612-72,W=R-L,IND=36,LH=24,TOP=72,BOT=792-72;let page=1,y=TOP;
+  const hdr=()=>{if(style=='mla'&&last){doc.setFont('times','normal');doc.setFontSize(12);const s=last.trim()+' '+page;doc.text(s,R-doc.getTextWidth(s),36+12)}else if(style=='apa'){doc.setFont('times','normal');doc.setFontSize(12);const s=String(page);doc.text(s,R-doc.getTextWidth(s),36+12)}};
+  const title={mla:'Works Cited',apa:'References',chicago:'Bibliography'}[style];doc.setFontSize(12);hdr();doc.setFont('times',style=='apa'?'bold':'normal');doc.text(title,306-doc.getTextWidth(title)/2,y+12);y+=LH;
+  for(const h of entries){const words=[];runsOf(h).forEach(r=>r.t.split(/(\s+)/).forEach(w=>{if(w)words.push({t:w,i:r.i})}));let line=[],lw=0,first=true;
+    const flush=()=>{if(y+12>BOT){doc.addPage();page++;y=TOP;hdr()}let x=L+(first?0:IND);while(line.length&&/^\s+$/.test(line[line.length-1].t))line.pop();for(const w of line){doc.setFont('times',w.i?'italic':'normal');doc.text(w.t,x,y+12);x+=doc.getTextWidth(w.t)}y+=style=='chicago'?16:LH;first=false;line=[];lw=0};
+    for(const w of words){doc.setFont('times',w.i?'italic':'normal');let ww=doc.getTextWidth(w.t);const max=W-(first?0:IND);if(/^\s+$/.test(w.t)&&!line.length)continue;
+      if(lw+ww>max&&line.length){flush();if(/^\s+$/.test(w.t))continue}
+      if(ww>max){/* very long URL: break it */let s=w.t;while(s){let k=s.length;while(k>1&&doc.getTextWidth(s.slice(0,k))>max-lw)k--;line.push({t:s.slice(0,k),i:w.i});lw+=doc.getTextWidth(s.slice(0,k));s=s.slice(k);if(s)flush()}continue}
+      line.push(w);lw+=ww}if(line.length)flush();if(style=='chicago')y+=8}
+  doc.save(title.replace(/\s+/g,'-')+'.pdf')}
+function mountFull(root){const st={style:root.dataset.style||'mla',type:'website',v:{},found:{},open:false,edit:null,list:[],busy:false,msg:''};root.classList.add('gen','full');
+  try{const L=JSON.parse(localStorage.getItem('cn.gen.v2')||'null');if(L&&Array.isArray(L.list)){st.list=L.list;if(!root.dataset.style&&L.style)st.style=L.style}}catch(_){}
+  const persist=()=>{try{localStorage.setItem('cn.gen.v2',JSON.stringify({style:st.style,list:st.list.slice(-300)}))}catch(_){}};
+  const sortKey=h=>h.replace(/<[^>]+>/g,'').replace(/^[“"']/,'').replace(/^(the|a|an)\s+/i,'').toLowerCase();
+  const inText=(t,v)=>st.style=='chicago'?chiNote(t,v):st.style=='mla'?mlaIn(t,v):apaIn(t,v);
+  function formHTML(){const need=NEED[st.type],opt=OPTIONAL[st.type];return FIELDS[st.type].filter(k=>!(k=='place'&&st.style!='chicago')&&!(k=='accessed'&&st.style=='apa')).map(k=>{const [lab,hint]=LABEL[k];const id='f-'+k;const val=esc(st.v[k]||'');const miss=st.found._done&&need.includes(k)&&!String(st.v[k]||'').trim();const got=st.found[k];
+    const cls=miss?'miss':got?'got':'';const note=miss?'<em class="flag">We couldn’t find this. Fill it in, or leave it blank if the source doesn’t have one.</em>':'';
+    if(k=='org')return`<label class="chk full" for="${id}"><input type="checkbox" id="${id}" data-k="org" ${st.v.org?'checked':''}> The author is a group or organization</label>`;
+    if(k=='authors')return`<label class="full ${cls}" for="${id}">${lab} <small>${hint}</small>${note}<textarea id="${id}" data-k="authors" rows="2">${val}</textarea></label>`;
+    const ty=k=='date'||k=='accessed'?'date':'text';return`<label class="${/title|url|doi|site|journal|paper/.test(k)?'full':''} ${cls}" for="${id}">${lab}${hint?` <small>${hint}</small>`:''}${note}<input id="${id}" type="${ty}" data-k="${k}" value="${val}" autocomplete="off"></label>`}).join('')}
+  function draw(){const N=st.list.length,sel=st.list.filter(x=>x.on!==false).length;
+    root.innerHTML=`<div class="seg" role="group" aria-label="Citation style">${Object.entries(STYLES).map(([k,l])=>`<button type="button" data-style="${k}" aria-pressed="${st.style==k}">${l}</button>`).join('')}</div>
+<form class="paste" data-f="paste"><label for="pq" class="sr">Paste a link, DOI, ISBN or title</label><input id="pq" placeholder="Paste a link, DOI, ISBN or title" autocomplete="off" ${st.busy?'disabled':''}><button class="btn" type="submit" ${st.busy?'disabled':''}>${st.busy?'Looking it up…':'Cite it'}</button></form>
+<p class="pq-help">${st.msg?`<b class="${/couldn/i.test(st.msg)?'warn':''}">${esc(st.msg)}</b> `:''}${st.open?'':'Websites, news articles and YouTube videos: paste the link. Books: the ISBN. Journal articles: the DOI. <button type="button" class="linkb" data-act="manual">Or fill it in yourself</button>'}</p>
+${st.open?`<div class="ed"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b>${st.edit?'Edit this source':'Check the details'}</b><div class="seg types" role="group" aria-label="What is it?">${Object.entries(TYPES).map(([k,l])=>`<button type="button" data-type="${k}" aria-pressed="${st.type==k}">${l}</button>`).join('')}</div></div><div class="fields">${formHTML()}</div><div class="out"><span class="lab">Preview</span><p class="cite"></p><p class="intext"></p></div><div class="acts"><button type="button" class="btn" data-act="add">${st.edit?'Save changes':'✓ Add to my list'}</button><button type="button" class="btn ghost" data-act="cancel">Cancel</button></div></div>`:''}
+<section class="clist" aria-label="My citations"><div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>My ${LISTNAME[st.style]} <span class="cnt">${N}</span></h3>${N?`<label class="chk"><input type="checkbox" data-act="all" ${sel==N?'checked':''}> Select all</label>`:''}</div>
+${N?`<ol>${st.list.map((x,i)=>({x,i,h:cite(st.style,x.type,x.v)})).sort((a,b)=>sortKey(a.h).localeCompare(sortKey(b.h))).map(({x,h})=>`<li class="${x.on===false?'off':''}"><input type="checkbox" data-on="${x.id}" ${x.on!==false?'checked':''} aria-label="Include in export"><div class="ct"><p class="cite">${h}</p><p class="in">${st.style=='chicago'?'Footnote':'In-text'}: <span>${inText(x.type,x.v)}</span></p></div><div class="ib"><button type="button" data-edit="${x.id}" aria-label="Edit">✎</button><button type="button" data-del="${x.id}" aria-label="Remove">×</button></div></li>`).join('')}</ol>
+<div class="exp"><label class="lname">${st.style=='mla'?`Your last name <small>for the page header</small><input data-k2="last" value="${esc(st.last||'')}" maxlength="40" placeholder="Doe">`:''}</label><div class="acts"><button type="button" class="btn" data-act="pdf" ${sel?'':'disabled'}>⬇ Download PDF (${sel})</button><button type="button" class="btn ghost" data-act="copysel" ${sel?'':'disabled'}>Copy selected</button><a class="btn ghost" data-act="toapp" href="/">Write the paper in Citenest →</a><button type="button" class="btn ghost" data-act="clearall">Clear list</button></div></div>`:'<p class="empty-l">Your citations show up here. Add as many as you need, then pick which ones to download.</p>'}</section>`;
+    if(st.open)preview();const f=st.open&&!st.edit?$('.ed .miss input,.ed .miss textarea',root):null;if(f)f.focus()}
+  function preview(){const c=$('.ed .cite',root);if(!c)return;c.innerHTML=cite(st.style,st.type,st.v)||'<span style="color:#9a95ad">Fill in the boxes</span>';$('.ed .intext',root).innerHTML=`${st.style=='chicago'?'Footnote':'In-text'}: <code>${inText(st.type,st.v)}</code>`;
+    $$('.ed label',root).forEach(l=>{const i=$('[data-k]',l);if(i&&l.classList.contains('miss')&&String(i.value||'').trim()){l.classList.remove('miss');const fl=$('.flag',l);if(fl)fl.remove()}})}
+  root.addEventListener('submit',async e=>{if(e.target.dataset.f!='paste')return;e.preventDefault();const q=$('#pq',root).value.trim();if(!q)return;st.busy=true;st.msg='';draw();
+    try{const r=await autofill(q);st.type=r.type;st.v=r.v;st.found={_done:true};Object.entries(r.v).forEach(([k,x])=>{if(String(x||'').trim())st.found[k]=1});const miss=NEED[st.type].filter(k=>!String(st.v[k]||'').trim());st.msg=miss.length?`Found it. We couldn’t find ${miss.length} thing${miss.length==1?'':'s'}, highlighted below.`:'Found everything. Give it a quick check, then add it.'}
+    catch(x){st.type=/^https?:|^www\./i.test(q)?'website':'website';st.v=/^https?:|^www\./i.test(q)?{url:q}:{title:q};st.found={_done:true};st.msg='We couldn’t read that one automatically. Fill in the highlighted boxes.'}
+    st.busy=false;st.open=true;st.edit=null;draw()});
+  root.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){st.v[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;preview()}if(e.target.dataset.k2=='last'){st.last=e.target.value;try{localStorage.setItem('cn.gen.last',st.last)}catch(_){}}});
+  root.addEventListener('change',e=>{const t=e.target;if(t.dataset.k=='org'){st.v.org=t.checked;preview()}if(t.dataset.on){const x=st.list.find(y=>y.id==t.dataset.on);if(x)x.on=t.checked;persist();draw()}if(t.dataset.act=='all'){st.list.forEach(x=>x.on=t.checked);persist();draw()}});
+  root.addEventListener('click',async e=>{const b=e.target.closest('button,a');if(!b||!root.contains(b))return;
+    if(b.dataset.style){st.style=b.dataset.style;persist();draw()}
+    else if(b.dataset.type){st.type=b.dataset.type;draw()}
+    else if(b.dataset.act=='manual'){st.open=true;st.edit=null;st.v={};st.found={};st.msg='';draw();const f=$('.ed input,.ed textarea',root);if(f)f.focus()}
+    else if(b.dataset.act=='cancel'){st.open=false;st.edit=null;st.v={};st.msg='';draw()}
+    else if(b.dataset.act=='add'){if(!String(st.v.title||'').trim()&&!String(st.v.authors||'').trim()){toast('Add at least a title');return}if(st.edit){const x=st.list.find(y=>y.id==st.edit);if(x){x.type=st.type;x.v={...st.v}}toast('Saved')}else{st.list.push({id:Date.now().toString(36),type:st.type,v:{...st.v},on:true});toast('Added to your list')}
+      st.open=false;st.edit=null;st.v={};st.msg='';persist();draw();const pq=$('#pq',root);if(pq)pq.focus()}
+    else if(b.dataset.edit){const x=st.list.find(y=>y.id==b.dataset.edit);if(!x)return;st.type=x.type;st.v={...x.v};st.found={};st.edit=x.id;st.open=true;st.msg='';draw();root.scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(b.dataset.del){st.list=st.list.filter(y=>y.id!=b.dataset.del);persist();draw()}
+    else if(b.dataset.act=='clearall'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to clear';return}st.list=[];persist();draw()}
+    else if(b.dataset.act=='copysel'){const L=sel();copyRich(L.join('</p><p style="font-family:\'Times New Roman\',serif;font-size:12pt;padding-left:.5in;text-indent:-.5in">'))}
+    else if(b.dataset.act=='pdf'){const L=sel();b.disabled=true;b.textContent='Making your PDF…';try{await makePdf(st.style,L,st.style=='mla'?st.last:'');toast('Downloaded')}catch(x){toast('Couldn’t make the PDF. Try Copy selected instead.')}b.disabled=false;b.textContent=`⬇ Download PDF (${L.length})`}
+    else if(b.dataset.act=='toapp'){const x=st.list.find(y=>y.on!==false);if(x){e.preventDefault();location.href=clipLink(x.type,x.v)}}});
+  function sel(){return st.list.filter(x=>x.on!==false).map(x=>cite(st.style,x.type,x.v)).sort((a,b)=>sortKey(a).localeCompare(sortKey(b)))}
+  try{st.last=localStorage.getItem('cn.gen.last')||''}catch(_){}
+  draw()}
+
+document.addEventListener('DOMContentLoaded',()=>$$('[data-cite-gen]').forEach(el=>el.hasAttribute('data-list')?mountFull(el):mount(el)));
+window.CitenestCite={cite,mla,apa,chicago,chiNote,mlaIn,apaIn,autofill,makePdf};
 /* ---------- school pilot form ---------- */
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('form.lead'))return;e.preventDefault();const err=$('.err',f);err.textContent='';const d=Object.fromEntries(new FormData(f).entries());
   if(d.website){f.classList.add('done');return}delete d.website;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email||'')){err.textContent='Please check the email address.';return}
