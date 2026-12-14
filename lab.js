@@ -179,7 +179,7 @@ Object.assign(ACT,{
       else if(info.run=='js'||info.run=='html'||info.run=='p5')r=await labRunJS(code,info.run);else if(info.run=='ts')r=await labRunTS(code);else if(info.run=='sql')r=await labRunSQL(code);else r=await labRunRemote(it,code)}
     finally{LAB.running=false;labBusy(false)}
     const ms=Math.round(performance.now()-t0);labStatus((r.ok?'✓ Ran':'✗ Stopped with errors')+` · ${ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s'}`);
-    if(!r.ok&&LAB.errs&&LAB.errs.length)labTab('problems');try{track('act',{a:'labrun',l:it.lang})}catch(_){}},
+    if(!r.ok&&LAB.errs&&LAB.errs.length)labTab('problems');try{track('act','labrun:'+it.lang)}catch(_){}},
   labstop:()=>{if(LABPY&&LAB.running){LABPY.terminate();LABPY=null;if(LABPYQ)LABPYQ({ok:false});labOut('\n[stopped]\n','stderr')}if(LAB.ctl)LAB.ctl.abort();if(LAB.frame){LAB.frame.remove();LAB.frame=null;$('#labprev').innerHTML='<p class="mute">Stopped.</p>'}LAB.running=false;labBusy(false);labStatus('Stopped')},
   labtab:b=>labTab(b.dataset.t),
   labjump:b=>{const cm=LAB.cm;if(!cm)return;const l=+b.dataset.l-1;cm.focus();cm.setCursor({line:l,ch:0});cm.scrollIntoView({line:l,ch:0},120)},

@@ -1559,7 +1559,7 @@ ${AIOK?`<div class="drsub"><b>Want a closer look?</b><p class="mute" style="font
   if(DR.kind=='rubric'){const R=P.rubric||[];const done=R.filter(r=>r.done).length;
     d.innerHTML=head+(R.length?`<div class="row" style="margin:14px 0 8px;gap:8px"><b style="font-size:15px">${done} of ${R.length} done</b><span class="sp"></span><button class="ghost sm" data-act="rubedit">Edit</button></div><div class="rubbar"><i style="width:${Math.round(done/R.length*100)}%"></i></div>${R.map((r,i)=>`<label class="rubi${r.done?' on':''}"><input type="checkbox" data-rub="${i}" ${r.done?'checked':''}><span>${esc(r.t)}</span></label>`).join('')}`
       :`<p class="mute" style="font-size:13px;margin:14px 0 8px">Paste your teacher’s rubric or upload it. Each line becomes something to check off as you write.</p><textarea id="rubin" rows="9" placeholder="Thesis is clear and arguable (20 pts)&#10;At least 3 credible sources&#10;MLA format and Works Cited&#10;…">${esc(DR.rubDraft||'')}</textarea><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-act="rubsave">Make checklist</button><button class="ghost sm" data-act="rubup">Upload .txt, .docx or .pdf</button></div>`);return}
-  if(DR.kind=='orig'){d.innerHTML=head+`<p class="mute" style="font-size:13px;margin:12px 0 10px">Looks for sentences found in published books, quotes missing citations, and signs of AI writing.</p>
+  if(DR.kind=='orig'){d.innerHTML=head+`<p class="mute" style="font-size:13px;margin:12px 0 10px">Finds sentences that came from your sources or published research but have no citation, plus copied passages, quotes missing citations, and signs of AI writing.</p>
 <button class="btn sm" data-act="runorig">${DR.ran?'Check again':'Run check'}</button><div id="origout" style="margin-top:10px">${DR.html||''}</div>`;return}
   d.innerHTML=head+`<p class="mute" style="font-size:13px;margin:12px 0 0">Highlight text or click inside a sentence in your paper, then pull it in here.</p>
 <div class="row" style="margin:8px 0 0"><button class="ghost sm" data-act="rqgrab">Use my selection</button></div>
@@ -2221,6 +2221,11 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 14, 2026',[
+  ['new','Originality check now finds what you forgot to cite: sentences that match your own sources or published research but have no citation. One click adds the citation (and the source, if you didn’t have it yet).'],
+  ['new','Teachers can set AI rules for each assignment: no AI, ideas only, feedback only, or allowed if you say how. You’ll see the rule while you write, and when you turn it in you say whether you used AI. Teachers see your answer while grading.'],
+  ['new','New pages for schools: a student data privacy agreement and an accessibility statement.'],
+  ['fix','Every page has the same header and menu now, and everything uses the whole screen.'],
+  ['fix','Button text doesn’t get squished or spill out of buttons anymore.'],
   ['new','The Code lab now opens right next to your writing (hit ‹/› Code in the toolbar), and “Insert into paper” drops your code, output and charts straight in. There’s also a free code editor anyone can use at citenest.org/code.'],
   ['new','Code lab is here 👩‍💻 Every paper now has a place to write and run code for your research: Python (with charts), JavaScript, p5.js animations, HTML, SQL and TypeScript run right in your browser, and C, C++, Java, Rust, Go, R, Julia and a bunch more get compiled on our server.'],
   ['new','Code lab shows the exact line that broke, with a plain-English tip for what probably went wrong. Your programs save with the paper, and you can download them one at a time or all at once.'],
@@ -7086,7 +7091,7 @@ ${SCK.busy?`<p class="sck-busy">Checking ${SCK.done}/${p.sources.length}…</p>`
 async function srcCheck(){const p=P;if(!p||!p.sources.length){toast('Add some sources first');return}SCK={busy:true,done:0,res:[]};dModal('Check my sources',`<div id="sckbox">${scHTML()}</div>`,true);
   const paint=()=>{const b=$('#sckbox');if(b)b.innerHTML=scHTML()};
   await poolMap(p.sources,4,async(s,k)=>{const r=await checkOne(s);SCK.res[k]=r;SCK.done++;paint();return r});
-  SCK.busy=false;paint();p.srcChecked=Date.now();const bad=SCK.res.filter(r=>r&&r.lv=='bad').length;p.srcBad=bad;touch();try{track('act',{a:'srccheck'})}catch(_){}}
+  SCK.busy=false;paint();p.srcChecked=Date.now();const bad=SCK.res.filter(r=>r&&r.lv=='bad').length;p.srcBad=bad;touch();try{track('act','srccheck')}catch(_){}}
 Object.assign(ACT,{
   srccheck:()=>srcCheck(),
   sckpub:async b=>{const s=P.sources.find(x=>x.id===b.dataset.id);if(!s)return;b.disabled=true;try{const j=await getJSON('https://api.crossref.org/works/'+encodeURIComponent(b.dataset.doi));const n=crossToSrc(j.message);Object.assign(s,n,{id:s.id,color:s.color});touch();toast('Switched to the published version');const k=P.sources.indexOf(s);SCK.res[k]=await checkOne(s);$('#sckbox').innerHTML=scHTML()}catch(e){b.disabled=false;toast('Couldn’t load the published version')}},
@@ -7135,7 +7140,7 @@ function mapPaint(){const b=$('#mapbox');if(!b||!MAP)return;if(MAP.err){b.innerH
   if(!MAP.data.mine.length){b.innerHTML='<p class="mute">We couldn’t find your sources in OpenAlex. The map works best with journal articles and books that have a DOI.</p>';return}
   b.innerHTML=`<div class="mapwrap"><div class="mapcv">${mapSVG()}</div><aside class="mapside">${mapSide()}</aside></div><p class="mute" style="font-size:12.5px;margin:8px 0 0">${MAP.data.mine.length} of your ${P.sources.length} sources found. Data from OpenAlex.</p>`}
 async function srcMap(){if(!P||!P.sources.length){toast('Add some sources first');return}MAP={sel:-1};dModal('Map my sources',`<div id="mapbox"></div>`,true);mapPaint();
-  try{MAP.data=await mapBuild()}catch(e){MAP.err='Couldn’t reach OpenAlex right now. Try again in a minute.'}mapPaint();try{track('act',{a:'srcmap'})}catch(_){}}
+  try{MAP.data=await mapBuild()}catch(e){MAP.err='Couldn’t reach OpenAlex right now. Try again in a minute.'}mapPaint();try{track('act','srcmap')}catch(_){}}
 Object.assign(ACT,{
   srcmap:()=>srcMap(),
   mapsel:b=>{MAP.sel=+b.dataset.i;mapPaint()},
@@ -7326,7 +7331,7 @@ Object.assign(ACT,{
       else if(info.run=='js'||info.run=='html'||info.run=='p5')r=await labRunJS(code,info.run);else if(info.run=='ts')r=await labRunTS(code);else if(info.run=='sql')r=await labRunSQL(code);else r=await labRunRemote(it,code)}
     finally{LAB.running=false;labBusy(false)}
     const ms=Math.round(performance.now()-t0);labStatus((r.ok?'✓ Ran':'✗ Stopped with errors')+` · ${ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s'}`);
-    if(!r.ok&&LAB.errs&&LAB.errs.length)labTab('problems');try{track('act',{a:'labrun',l:it.lang})}catch(_){}},
+    if(!r.ok&&LAB.errs&&LAB.errs.length)labTab('problems');try{track('act','labrun:'+it.lang)}catch(_){}},
   labstop:()=>{if(LABPY&&LAB.running){LABPY.terminate();LABPY=null;if(LABPYQ)LABPYQ({ok:false});labOut('\n[stopped]\n','stderr')}if(LAB.ctl)LAB.ctl.abort();if(LAB.frame){LAB.frame.remove();LAB.frame=null;$('#labprev').innerHTML='<p class="mute">Stopped.</p>'}LAB.running=false;labBusy(false);labStatus('Stopped')},
   labtab:b=>labTab(b.dataset.t),
   labjump:b=>{const cm=LAB.cm;if(!cm)return;const l=+b.dataset.l-1;cm.focus();cm.setCursor({line:l,ch:0});cm.scrollIntoView({line:l,ch:0},120)},
@@ -7365,6 +7370,76 @@ ACT.labins=async()=>{if(!P)return;const it=labCur();const code=labSrc();const ou
   else{const b=P.boxes.find(b=>/method|result|data|analysis|body/i.test(b.k))||P.boxes[P.boxes.length-1];b.v=(b.v.trim()+'\n\n'+code.replace(/\s+$/,'')+(out?'\n\nOutput:\n'+out:'')+(nm?'\n\n![]('+nm+')':'')).trim();touch();renderEditor()}
   toast(out?'Code and output added to your paper':'Code added to your paper. Run it first to include the output.')};
 {const _rw=renderWrite;renderWrite=function(){_rw.apply(this,arguments);setTimeout(labDockPaint,40)}}
+
+/* ==================== Round 5: originality "find what you forgot to cite" + AI rules ==================== */
+/* ---- originality: match the paper against your own sources and open research ---- */
+const ORSTOP=new Set('the a an and or but of to in on for with as by at from that this these those is are was were be been being it its their there which who whom whose than then so such not no can could would should may might will shall has have had do does did into about over under between'.split(' '));
+const orWords=t=>String(t||'').toLowerCase().replace(/[“”"’']/g,'').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean);
+function orShingles(t,k=6){const w=orWords(t);const out=new Set();for(let i=0;i+k<=w.length;i++){const g=w.slice(i,i+k);if(g.filter(x=>!ORSTOP.has(x)).length>=3)out.add(g.join(' '))}return out}
+const orAbs=inv=>{if(!inv)return'';const a=[];Object.entries(inv).forEach(([w,ps])=>ps.forEach(p=>a[p]=w));return a.filter(Boolean).join(' ')};
+const orHasCite=s=>/\([A-Z][^()]{1,60}\d{0,4}[^()]*\)|\[\d+[^\]]*\]|\[cite \d+[^\]]*\]|\\cite/.test(s);
+function orSents(t){return String(t||'').replace(/\s+/g,' ').split(/(?<=[.!?])\s+(?=[A-Z“"(])/).map(s=>s.trim()).filter(s=>s.split(' ').length>=8)}
+async function srcMatches(t){const p=P;if(!p)return{forgot:[],open:[],err:false};const res={forgot:[],open:[],err:false};
+  const S1=orSents(t).map(s=>({s,bare:s.replace(/[“"][^”"]*[”"]/g,' ')}));if(!S1.length)return res;
+  /* what each of your sources says: saved quotes + abstracts */
+  const src=p.sources||[];const corp=src.map(()=>'');
+  (p.quotes||[]).forEach(q=>{const k=src.findIndex(s=>s.id===q.src);if(k>=0)corp[k]+=' '+q.text});
+  const dois=src.map(s=>typeof srcDoi=='function'?srcDoi(s):'');const withD=dois.map((d,k)=>[d,k]).filter(([d])=>d).slice(0,40);
+  if(withD.length){try{const j=await getJSON('https://api.openalex.org/works?per-page=50&select=doi,abstract_inverted_index&filter=doi:'+withD.map(([d])=>encodeURIComponent(d)).join('|'));(j.results||[]).forEach(x=>{const d=String(x.doi||'').replace('https://doi.org/','').toLowerCase();const hit=withD.find(([dd])=>dd===d);if(hit)corp[hit[1]]+=' '+orAbs(x.abstract_inverted_index)})}catch(e){res.err=true}}
+  const SH=corp.map(c=>c.trim()?orShingles(c):null);
+  S1.forEach((x,i)=>{if(orHasCite(x.s))return;const sh=orShingles(x.bare);if(!sh.size)return;let best=-1,bn=0;SH.forEach((set,k)=>{if(!set)return;let n=0;sh.forEach(g=>{if(set.has(g))n++});if(n>bn){bn=n;best=k}});
+    if(best>=0&&bn>=2){x.done=1;res.forgot.push({s:x.s,n:best+1,title:src[best].title||'Untitled',strong:bn>=5})}});
+  /* open research: phrase search in OpenAlex for the longest sentences that didn't match your own sources */
+  const cand=S1.filter(x=>!x.done&&!orHasCite(x.s)).sort((a,b)=>b.bare.length-a.bare.length).slice(0,6);
+  await Promise.all(cand.map(async x=>{const w=orWords(x.bare);if(w.length<10)return;const st=Math.max(0,Math.floor((w.length-8)/2)),ph=w.slice(st,st+8).join(' ');
+    try{const j=await getJSON('https://api.openalex.org/works?per-page=3&select=id,doi,title,publication_year,authorships,primary_location,biblio,open_access,abstract_inverted_index&search='+encodeURIComponent('"'+ph+'"'));
+      const sh=orShingles(x.bare,5);const hit=(j.results||[]).find(r=>{const a=orShingles(orAbs(r.abstract_inverted_index)+' '+(r.title||''),5);let n=0;sh.forEach(g=>{if(a.has(g))n++});return n>=2});
+      if(hit)res.open.push({s:x.s,w:hit})}catch(e){res.err=true}}));
+  return res}
+{const _ro=runOrig;runOrig=async function(t,quotes){const [rep,sm]=await Promise.all([_ro.apply(this,arguments),srcMatches(t).catch(()=>({forgot:[],open:[],err:true}))]);rep.forgot=sm.forgot;rep.open=sm.open;if(sm.err)rep.err=true;ORLAST=rep;return rep}}
+let ORLAST=null;
+{const _oh=origHTML;origHTML=function(r){const F=r.forgot||[],O=r.open||[];const head=`<div class="iss orhead" style="border-color:${F.length+O.length?'var(--mus)':'var(--ok)'}"><b>Find what you forgot to cite</b><p style="margin:4px 0 0;font-size:13.5px">${F.length+O.length?`<b>${F.length+O.length}</b> sentence${F.length+O.length==1?'':'s'} look${F.length+O.length==1?'s':''} like ${F.length+O.length==1?'it comes':'they come'} from a source but ${F.length+O.length==1?'has':'have'} no citation.`:'✓ Every sentence that matches one of your sources has a citation.'}</p></div>`;
+  const fx=F.map((m,i)=>`<div class="iss"><b>${m.strong?'Very close to':'Sounds like'} source ${m.n}</b><q>${esc(m.s.slice(0,180))}${m.s.length>180?'…':''}</q><span class="mute" style="font-size:12.5px">Matches what <i>${esc(m.title)}</i> says. ${m.strong?'Put it in quotation marks, or rewrite it in your own words,':'If you got this idea from it,'} and cite it.</span><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-act="orcite" data-k="f" data-i="${i}">Add citation (${m.n})</button><button class="ghost sm" data-act="orshow" data-k="f" data-i="${i}">Show me</button></div></div>`).join('');
+  const ox=O.map((m,i)=>{const w=m.w;const au=((w.authorships||[])[0]||{}).author||{};return`<div class="iss"><b>Found in published research</b><q>${esc(m.s.slice(0,180))}${m.s.length>180?'…':''}</q><span class="mute" style="font-size:12.5px">Very close to <i>${esc(w.title||'a paper')}</i>${au.display_name?' by '+esc(au.display_name):''}${w.publication_year?' ('+w.publication_year+')':''}. If that’s where it came from, add it as a source and cite it.</span><div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-act="orcite" data-k="o" data-i="${i}">Add source &amp; cite</button>${w.doi?`<a class="ghost sm" href="${esc(w.doi)}" target="_blank" rel="noopener">Open ↗</a>`:''}</div></div>`}).join('');
+  return head+fx+ox+_oh(r)}}
+/* put a citation right after a sentence (before its final period) */
+function citeEnd(full,i,sent){const L=sent.replace(/\s+/g,' ').length;let e=Math.min(full.length,i+L);for(let d=0;d<=6;d++){for(const k of [e-1+d,e-1-d]){if(k>i&&k<full.length&&/[.!?]/.test(full[k])){let q=k;while(q>i&&/["”’)]/.test(full[q-1]))q--;return q}}}return e}
+function citeAfter(sent,n){const probe=sent.slice(0,Math.min(60,sent.length));const cite=P.mode=='code'?` \\cite{${n}}`:` [cite ${n}]`;
+  if(P.mode=='docs'){const ed=$('#ed');if(!ed)return false;const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);let full='',nodes=[];while(w.nextNode()){nodes.push([w.currentNode,full.length]);full+=w.currentNode.nodeValue}
+    let i=full.indexOf(probe);if(i<0)i=full.toLowerCase().indexOf(probe.toLowerCase());if(i<0)return false;const e=citeEnd(full,i,sent);
+    const at=k=>{for(let j=nodes.length-1;j>=0;j--)if(nodes[j][1]<=k)return[nodes[j][0],k-nodes[j][1]]};const [nd,off]=at(e);const r=document.createRange();r.setStart(nd,Math.min(off,nd.nodeValue.length));r.collapse(true);
+    const tpl=document.createElement('template');tpl.innerHTML=' '+citeSpan(n,'');r.insertNode(tpl.content);syncEd();return true}
+  const tas=P.mode=='code'?[$('#codeed')]:P.mode=='md'?[$('#mded')]:$$('[data-bv]');for(const ta of tas){if(!ta)continue;let i=ta.value.indexOf(probe);if(i<0)continue;const e=citeEnd(ta.value,i,sent);ta.value=ta.value.slice(0,e)+cite+ta.value.slice(e);ta.dispatchEvent(new Event('input',{bubbles:true}));return true}
+  return false}
+Object.assign(ACT,{
+  orshow:b=>{const r=ORLAST;const m=r&&(b.dataset.k=='f'?r.forgot:r.open)[+b.dataset.i];if(m&&!locateText(m.s.slice(0,80)))toast('Couldn’t find that sentence. It may have changed.')},
+  orcite:b=>{const r=ORLAST;if(!r||!P)return;let m,n;if(b.dataset.k=='f'){m=r.forgot[+b.dataset.i];n=m&&m.n}else{m=r.open[+b.dataset.i];if(!m)return;const d=String(m.w.doi||'').replace('https://doi.org/','').toLowerCase();let k=d?P.sources.findIndex(s=>typeof srcDoi=='function'&&srcDoi(s)===d):-1;if(k<0){P.sources.push({...blankSrc(),...mapToSrc(m.w),id:uid(),color:COLORS[P.sources.length%COLORS.length]});k=P.sources.length-1;touch()}n=k+1}
+    if(!m)return;if(citeAfter(m.s,n)){touch();b.textContent='Cited ✓';b.disabled=true;b.className='ghost sm';toast(b.dataset.k=='o'?'Added the source and the citation':'Citation added')}else toast('Couldn’t find that sentence. It may have changed.')}
+});
+
+/* ---- AI rules per assignment ---- */
+const AIRULES={off:['No AI','Don’t use AI tools for any part of this assignment.'],brainstorm:['AI for ideas only','You can use AI to brainstorm or research ideas, but every sentence you turn in has to be your own writing.'],feedback:['AI for feedback only','You can ask AI for feedback on your draft, but it can’t write or rewrite any of it for you.'],allowed:['AI allowed, if you say how','You can use AI tools. When you turn it in, you’ll say what you used and how.']};
+{const _am3=asgModal;asgModal=function(cid,a){_am3.apply(this,arguments);const s=(a&&a.settings)||{};const t=$('#am-tlim');const anchor=t?t.closest('label'):($('#am-testfs')||{}).closest&&$('#am-testfs').closest('label');if(!anchor||$('#am-ai'))return;
+  anchor.insertAdjacentHTML('afterend',`<label class="amtest amai" style="margin-top:10px;display:block"><b style="font-size:13.5px">🤖 AI rules</b><select id="am-ai" style="width:100%;margin-top:6px"><option value="">Don’t say anything about AI</option>${Object.entries(AIRULES).map(([k,[l]])=>`<option value="${k}" ${s.ai==k?'selected':''}>${l}</option>`).join('')}</select><small style="color:var(--mute);display:block;margin-top:4px">Students see the rule while they write, and tell you how they used AI when they turn it in.</small></label>`)}}
+{const _as4=ACT.amsave;ACT.amsave=async b=>{if(AM){const v=(($('#am-ai')||{}).value||'');AM.a=AM.a||{};AM.a.settings={...(AM.a.settings||{})};if(v)AM.a.settings.ai=v;else delete AM.a.settings.ai}return _as4(b)}}
+const aiRule=()=>{const r=RL();return r&&r.ai&&AIRULES[r.ai]?r.ai:null};
+{const _rw5=renderWrite;renderWrite=function(){_rw5.apply(this,arguments);const k=aiRule();const m=$('#main');if(!k||!m||$('#airule'))return;const [l,d]=AIRULES[k];const bar=m.querySelector('.bar');const h=`<div id="airule" class="airule airule-${k}" role="note"><b>🤖 ${esc(l)}</b><span>${esc(d)}</span></div>`;if(bar)bar.insertAdjacentHTML('afterend',h);else m.insertAdjacentHTML('afterbegin',h)}}
+function aiAskModal(){const k=aiRule();const [l,d]=AIRULES[k];const u=P.aiUse||{};
+  dModal('Before you turn it in',`<p class="mute" style="margin:0 0 12px">Your teacher’s rule: <b style="color:var(--ink)">${esc(l)}</b>. ${esc(d)}</p>
+<fieldset class="aiq"><legend>Did you use any AI tools (like ChatGPT, Gemini, Grammarly’s AI or Copilot) for this?</legend>
+<label><input type="radio" name="aiuse" value="no" ${u.used===false?'checked':''}> No, I didn’t use AI</label>
+<label><input type="radio" name="aiuse" value="yes" ${u.used?'checked':''}> Yes, I used AI</label></fieldset>
+<div id="aihow" ${u.used?'':'hidden'}><label for="aihowt">What did you use, and how?</label><textarea id="aihowt" rows="3" maxlength="1500" placeholder="e.g. I asked ChatGPT for counterarguments, then wrote my own paragraph about them.">${esc(u.how||'')}</textarea></div>
+<label class="aihon"><input type="checkbox" id="aihon"> This is true. I know my teacher will see it.</label>
+<div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="ghost" data-act="closem">Cancel</button><button class="btn" data-act="aiturnin">Turn it in</button></div>`)}
+document.addEventListener('change',e=>{if(e.target.name=='aiuse'){const h=$('#aihow');if(h)h.hidden=e.target.value!='yes'}});
+{const _ti=ACT.clsturnin;ACT.clsturnin=async function(){if(P&&P.cls&&aiRule()&&!P.cls.aiOk&&!P.cls.tdone){aiAskModal();return}const r=await _ti.apply(this,arguments);if(P&&P.cls){delete P.cls.aiOk;save()}return r}}
+ACT.aiturnin=()=>{const v=(document.querySelector('input[name=aiuse]:checked')||{}).value;if(!v){toast('Pick yes or no first');return}const how=(($('#aihowt')||{}).value||'').trim();if(v=='yes'&&how.length<8){toast('Say a little about what you used it for');return}if(!($('#aihon')||{}).checked){toast('Check the box to confirm');return}
+  P.aiUse={rule:aiRule(),used:v=='yes',how:v=='yes'?how.slice(0,1500):'',t:Date.now()};P.cls.aiOk=1;touch();$('#modal').hidden=true;ACT.clsturnin()};
+/* teacher sees the student's AI statement while grading */
+{const _srp=svReport;svReport=function(){const h=_srp.apply(this,arguments);const pp=SV&&SV.s&&SV.s.paper;const u=pp&&pp.aiUse;const rule=(SV.a&&SV.a.settings&&SV.a.settings.ai)||(u&&u.rule);if(!u&&!rule)return h;
+  const box=`<div class="svai ${u?(u.used?'used':'none'):'missing'}"><b>🤖 AI use</b>${rule&&AIRULES[rule]?`<span class="mute">Rule: ${esc(AIRULES[rule][0])}</span>`:''}${u?(u.used?`<p><b>The student says they used AI:</b> ${esc(u.how)}</p>`:'<p>The student says they didn’t use AI.</p>'):'<p class="mute">No AI statement with this paper. It may have been turned in before the rule was set.</p>'}</div>`;return box+h}}
+
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
-window.console.log('[Citenest] build 2026-12-14c');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
+window.console.log('[Citenest] build 2026-12-14e');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
