@@ -2234,6 +2234,8 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 14, 2026',[
+  ['new','Students get their own Today panel on Classes: what’s due this week, what’s missing, and what your teacher just handed back.'],
+  ['new','Search is in the paper view too (top right, or Ctrl K), so you can jump anywhere without leaving your draft.'],
   ['new','New menus up top. Your work, Classes, People, Tools and Learn each open a little dropdown so everything is one click away, on every page.'],
   ['new','A search bar in the header. Type what you want to do (“dark mode”, “cite a book”, “join a class”) and it takes you there. Ctrl K works too.'],
   ['new','Tours! Pick “I’m new”, “I’m a student” or “I’m a teacher” and it walks you around the real buttons instead of a slideshow.'],
@@ -2684,7 +2686,7 @@ const ICGRID='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"
 function openTab(id){S.tabs=(S.tabs||[]).filter(t=>S.papers.some(p=>p.id===t));if(!S.tabs.includes(id)){S.tabs.push(id);if(S.tabs.length>12)S.tabs.splice(S.tabs.findIndex(t=>t!==id),1)}}
 function ptabsHTML(){S.tabs=(S.tabs||[]).filter(t=>S.papers.some(p=>p.id===t));
   return`<div class="ptabs" role="navigation" aria-label="Open papers"><button class="pt-side" data-act="sidetog" aria-label="Show sidebar" title="Show sidebar">${ICO.side}</button><a class="pt-home" href="#work" title="Your work" aria-label="Your work">${ICGRID}</a>${S.tabs.map(id=>{const p=S.papers.find(x=>x.id===id),on=P&&p.id===P.id,nm=pname(p);
-    return`<div class="pt${on?' on':''}" data-id="${id}"><a ${on?'aria-current="page" ':''}href="#p/${id}/${on?TAB:(p.lastTab||'write')}" title="${esc(nm)}"><i style="background:${pcolor(p)}"></i><span>${esc(nm)}</span></a><button class="ptx" data-act="tabclose" data-id="${id}" aria-label="Close ${esc(nm)}" title="Close tab">×</button></div>`}).join('')}<a class="pt-new" href="#new" title="New paper" aria-label="New paper">+</a></div>`}
+    return`<div class="pt${on?' on':''}" data-id="${id}"><a ${on?'aria-current="page" ':''}href="#p/${id}/${on?TAB:(p.lastTab||'write')}" title="${esc(nm)}"><i style="background:${pcolor(p)}"></i><span>${esc(nm)}</span></a><button class="ptx" data-act="tabclose" data-id="${id}" aria-label="Close ${esc(nm)}" title="Close tab">×</button></div>`}).join('')}<a class="pt-new" href="#new" title="New paper" aria-label="New paper">+</a><button class="pt-find" data-act="cpopen" title="Search or get help (Ctrl K)" aria-label="Search or get help"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button></div>`}
 function closeTab(id){const i=S.tabs.indexOf(id);if(i<0)return;S.tabs.splice(i,1);save();if(P&&P.id===id){const nx=S.tabs[i]||S.tabs[i-1];const q=nx&&S.papers.find(p=>p.id===nx);location.hash=q?`p/${q.id}/${q.lastTab||'write'}`:''}else{const w=$('.ptabs');if(w)w.outerHTML=ptabsHTML()}}
 document.addEventListener('auxclick',e=>{const t=e.target.closest&&e.target.closest('.pt');if(t&&e.button===1){e.preventDefault();closeTab(t.dataset.id)}});
 
