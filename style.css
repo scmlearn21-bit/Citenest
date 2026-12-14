@@ -2720,6 +2720,22 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 :root[data-look=ocean] :is(input,select,textarea):focus{box-shadow:inset 0 1px 2px rgba(19,33,43,.06),0 0 0 3px color-mix(in srgb,var(--mus) 22%,transparent)}
 :root[data-look=ocean] .home>header{box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px -24px rgba(19,33,43,.35)}
 
+/* math snippets: type like Desmos */
+.msmfwrap{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+#msmf{flex:1;min-height:64px;font-size:26px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:#111;--caret-color:var(--mus);--selection-background-color:color-mix(in srgb,var(--mus) 22%,transparent);--contains-highlight-background-color:color-mix(in srgb,var(--mus) 8%,transparent);box-shadow:inset 0 1px 2px rgba(19,33,43,.06)}
+#msmf:focus-within{outline:none;border-color:var(--mus);box-shadow:inset 0 1px 2px rgba(19,33,43,.06),0 0 0 3px color-mix(in srgb,var(--mus) 22%,transparent)}
+#msmf::part(virtual-keyboard-toggle),#msmf::part(menu-toggle){display:none}
+.msmfwrap>.ghost{align-self:stretch;padding:0 12px}
+.msbox kbd{font:500 11px var(--fm,ui-monospace),monospace;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--panel)}
+.msbox code{font:500 12px var(--fm,ui-monospace),monospace}
+.msouts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:820px){.msouts{grid-template-columns:1fr}}
+.msfmt{margin:0!important;display:flex;flex-direction:column}
+.msfh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.msfh b{font-size:15px}.msfh .mute{font-size:12.5px}
+.mscode{flex:1;margin:10px 0 12px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--ink) 5%,var(--panel));border:1px solid var(--line);font:500 14px/1.5 var(--fm,ui-monospace),monospace;white-space:pre-wrap;word-break:break-word;min-height:48px;color:var(--ink)}
+.msbtns{gap:8px;flex-wrap:wrap}
+.msraw{margin-top:16px}.msraw summary{cursor:pointer;font-weight:600}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}

@@ -224,13 +224,23 @@ const texKind=cls=>cls=='beamer'?'slides':/poster/.test(cls)?'poster':cls=='lett
 window.__kx=()=>{if(P&&TAB=='write'){if(P.mode=='docs'){const ed=$('#ed');if(ed&&healEqs(ed))syncEd()}refreshPreview();const r=document.getElementById('mathst');if(r)r.textContent='Math ready'}if(document.getElementById('msout'))updMS()};
 const SYM=[['\\frac{a}{b}','a/b'],['x^{2}','x²'],['x_{i}','xᵢ'],['\\sqrt{x}','√x'],['\\sum_{i=1}^{n}','Σ'],['\\int_{a}^{b}','∫'],['\\lim_{x \\to 0}','lim'],['\\infty','∞'],['\\pi','π'],['\\theta','θ'],['\\alpha','α'],['\\Delta','Δ'],['\\pm','±'],['\\neq','≠'],['\\leq','≤'],['\\geq','≥'],['\\approx','≈'],['\\cdot','·'],['\\times','×'],['\\rightarrow','→'],['\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}','matrix'],['\\vec{v}','vector'],['\\ce{H2O}','H₂O']];
 let MS='x = \\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}';
-function libMath(){$('#lib').innerHTML=libHead('the math corner','Math snippets','Type LaTeX math, see it right away, then copy it into notes, Markdown, Notion, Discord, Overleaf or anywhere that shows math.')+
-`<div class="card" style="margin-top:0"><label for="msin">LaTeX</label><textarea id="msin" rows="3" spellcheck="false" style="font-family:'JetBrains Mono',monospace">${esc(MS)}</textarea>
-<div class="chips" style="margin-top:10px">${SYM.map(([t,l],i)=>`<button class="chip" data-act="msym" data-i="${i}" title="${esc(t)}">${esc(l)}</button>`).join('')}</div>
-<div id="msout" class="msout"></div>
-<div class="row" style="margin-top:12px">${[['md','Markdown inline $…$'],['mdb','Markdown block $$…$$'],['tex','LaTeX \\[ … \\]'],['raw','Just the code'],['mathml','MathML (for Word)']].map(([k,l])=>`<button class="ghost sm" data-act="mscopy" data-k="${k}">${esc(l)}</button>`).join('')}</div>
-<p class="mute" style="font-size:12.5px;margin:10px 0 0">Inline math sits inside a sentence. Block math gets its own centered line.</p></div>`;updMS()}
-function updMS(){const o=$('#msout');if(o)o.innerHTML=MS.trim()?kx(MS,true):'<span class="mute">Type something above.</span>'}
+function libMath(){$('#lib').innerHTML=libHead('the math corner','Math snippets','Type math like you would in Desmos. It turns into real math as you type, and you get the LaTeX and Markdown to copy anywhere.')+
+`<div class="card msbox" style="margin-top:0">
+<div class="row" style="justify-content:space-between;align-items:baseline"><label for="msmf" style="margin:0">Type your math</label><span class="mute" style="font-size:12.5px"><kbd>/</kbd> fraction · <kbd>^</kbd> power · <kbd>_</kbd> subscript · type <code>sqrt</code>, <code>pi</code>, <code>theta</code>, <code>int</code>, <code>sum</code></span></div>
+<div class="msmfwrap"><math-field id="msmf" aria-label="Type your math" math-virtual-keyboard-policy="manual" smart-fence smart-superscript>${esc(MS)}</math-field><button class="ghost sm" data-act="mskbd" title="Show the math keyboard" aria-label="Show the math keyboard"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button></div>
+<div class="msfb" id="msfb" hidden><div id="msout" class="msout"></div></div>
+<div class="chips" style="margin-top:12px">${SYM.map(([t,l],i)=>`<button class="chip" data-act="msym" data-i="${i}" title="${esc(t)}">${esc(l)}</button>`).join('')}</div>
+</div>
+<div class="msouts">
+<div class="card msfmt"><div class="msfh"><b>LaTeX</b><span class="mute">for Overleaf, Word equations, Google Docs add-ons</span></div><pre class="mscode" id="ms-tex"></pre>
+<div class="row msbtns"><button class="btn sm" data-act="mscopy" data-k="raw">Copy LaTeX</button><button class="ghost sm" data-act="mscopy" data-k="tex">Copy as \\[ … \\]</button><button class="ghost sm" data-act="mscopy" data-k="mathml">Copy for Word (MathML)</button></div></div>
+<div class="card msfmt"><div class="msfh"><b>Markdown</b><span class="mute">for Notion, Obsidian, GitHub, Discord bots</span></div><pre class="mscode" id="ms-md"></pre>
+<div class="row msbtns"><button class="btn sm" data-act="mscopy" data-k="md">Copy inline $…$</button><button class="ghost sm" data-act="mscopy" data-k="mdb">Copy block $$…$$</button></div></div>
+</div>
+<details class="card msraw"><summary>Edit the LaTeX directly</summary><textarea id="msin" rows="3" spellcheck="false" style="font-family:'JetBrains Mono',monospace;margin-top:10px">${esc(MS)}</textarea></details>`;
+  updMS();loadMathLive().then(ok=>{const mf=$('#msmf');if(!ok||!mf||!mf.getValue){const fb=$('#msfb');if(fb)fb.hidden=false;const w=$('.msmfwrap');if(w)w.hidden=true;const d=$('.msraw');if(d)d.open=true;updMS();return}
+    try{mf.value=MS}catch(_){}mf.addEventListener('input',()=>{MS=mf.getValue('latex-without-placeholders');const ta=$('#msin');if(ta&&document.activeElement!==ta)ta.value=MS;updMS()})})}
+function updMS(){const o=$('#msout');if(o)o.innerHTML=MS.trim()?kx(MS,true):'<span class="mute">Type something above.</span>';const t=$('#ms-tex'),m=$('#ms-md');const e=MS.trim()?MS.trim():'';if(t)t.textContent=e||'…';if(m)m.textContent=e?`$${e}$`:'…';const mf=$('#msmf');if(mf&&mf.getValue&&document.activeElement!==mf&&mf.getValue('latex-without-placeholders')!==MS){try{mf.value=MS}catch(_){}}}
 
 const shortT=s=>{const l=pa(s.authors)[0]?.l;const t=String(s.title||'Untitled');return(l?l+' — ':'')+(t.length>40?t.slice(0,38)+'…':t)};
 const SUPD=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
@@ -2235,6 +2245,7 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 14, 2026',[
+  ['new','Math snippets works like Desmos now: type / for a fraction, ^ for a power, sqrt or pi, and it turns into real math as you go. LaTeX and Markdown show up underneath, ready to copy.'],
   ['new','Students get their own Today panel on Classes: what’s due this week, what’s missing, and what your teacher just handed back.'],
   ['new','Search is in the paper view too (top right, or Ctrl K), so you can jump anywhere without leaving your draft.'],
   ['new','New menus up top. Your work, Classes, People, Tools and Learn each open a little dropdown so everything is one click away, on every page.'],
@@ -4138,7 +4149,7 @@ eqdel:()=>{if(EQEDIT&&EQEDIT.isConnected){EQEDIT.remove();syncEd()}eqClose()},
 eqins:()=>{const v=eqVal().trim();if(!v)return;const d=$('#eqdisp').checked;
   if(EQEDIT&&EQEDIT.isConnected){const sp=EQEDIT;sp.dataset.tex=v;sp.setAttribute('data-tex',v);sp.classList.toggle('d',d);sp.innerHTML=kx(v,d);const par=sp.parentElement;if(d&&par&&par.tagName=='P'&&par.textContent.trim()===sp.textContent.trim())par.style.textAlign='center';syncEd();eqClose();toast('Equation updated');return}
   restoreSel();const html=`<span class="eqn${d?' d':''}" contenteditable="false" data-tex="${esc(v)}">${kx(v,d)}</span>&nbsp;`;if(d)document.execCommand('insertHTML',false,`<p style="text-align: center;">${html}</p><p><br></p>`);else eqInline(v);syncEd();eqClose()},
-msym:b=>{const ta=$('#msin'),t=SYM[+b.dataset.i][0];const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;ta.value=ta.value.slice(0,s)+t+ta.value.slice(e);MS=ta.value;ta.focus();ta.selectionStart=ta.selectionEnd=s+t.length;updMS()},
+mskbd:()=>{const mf=$('#msmf');if(mf&&mf.focus){mf.focus();try{window.mathVirtualKeyboard&&mathVirtualKeyboard.show()}catch(_){}}},msym:b=>{const mf=$('#msmf'),t0=SYM[+b.dataset.i][0];if(mf&&mf.insert&&!($('.msmfwrap')||{}).hidden){mf.focus();mf.insert(t0.replace(/\{[a-z]\}/gi,'{#?}'),{selectionMode:'placeholder'});MS=mf.getValue('latex-without-placeholders');const ta0=$('#msin');if(ta0)ta0.value=MS;updMS();return}const ta=$('#msin'),t=SYM[+b.dataset.i][0];const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;ta.value=ta.value.slice(0,s)+t+ta.value.slice(e);MS=ta.value;ta.focus();ta.selectionStart=ta.selectionEnd=s+t.length;updMS()},
 mscopy:b=>{const k=b.dataset.k;if(!MS.trim())return;if(k=='mathml'){if(!window.katex)return toast('Math is still loading');const h=katex.renderToString(MS,{output:'mathml',displayMode:true,throwOnError:false});return copy(h,h)}
   copy(null,k=='md'?`$${MS}$`:k=='mdb'?`$$\n${MS}\n$$`:k=='tex'?`\\[ ${MS} \\]`:MS)},
 lx:b=>lxAction(b.dataset.k),
