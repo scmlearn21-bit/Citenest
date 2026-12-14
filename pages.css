@@ -229,3 +229,11 @@ footer.foot .in .small{grid-column:1/-1}
 .feat,.hub{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 .hero+.grid{padding-top:8px}
 article>.lede:first-child,article>p:first-child{margin-top:0}
+/* cleaner, more professional cards */
+.feat div{border-radius:10px;border-top:3px solid var(--acc);padding:18px 20px;box-shadow:none}
+.feat b{font:600 16px/1.35 var(--fb);margin:0 0 6px;letter-spacing:-.005em}
+.feat p{font-size:14.5px;line-height:1.55}
+.hub a,.hub>div{border-radius:10px}
+.gen{border-radius:12px;box-shadow:0 1px 2px rgba(19,33,43,.06)}
+.card{border-radius:10px}
+form.lead{border-radius:12px;box-shadow:0 1px 2px rgba(19,33,43,.06)}

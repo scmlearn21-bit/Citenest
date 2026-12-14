@@ -148,3 +148,6 @@ pre.codeblk.out{border-style:dashed}
 @media(max-width:820px){.about,.schsetup{grid-template-columns:minmax(0,1fr)}.about>.about-v,.about>*:not(.about-v),.schsetup>*{grid-column:1!important;grid-row:auto;position:static}}
 /* home bookshelf: books fill the shelf instead of leaving a big empty gap */
 @media(min-width:701px){.nh-shelf .nh-book{flex:1 1 auto;max-width:78px}.nh-stack{margin-left:12px;flex:none}}
+:root[data-look=ocean] .wtitle{font-family:var(--fh);font-weight:400;font-size:clamp(32px,4vw,44px);letter-spacing:-.01em}
+.ic{display:inline-block;vertical-align:-3px;flex:none}
+.hpbtn .ic,.icb .ic{margin-right:2px}
