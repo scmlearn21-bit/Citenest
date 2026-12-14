@@ -1289,7 +1289,7 @@ function wzCreate(){wzRead();const w=WZ,t=tplById(w.tpl);const p=newPaper(w.mode
 function renderApp(){const p=P;const L=(k,l,n)=>`<a href="#p/${p.id}/${k}" ${TAB==k?'aria-current="page"':''}>${l}${n?`<span>${n}</span>`:''}</a>`;
   root.innerHTML=`<div class="app"><aside class="side"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><a class="logo" href="#" aria-label="Citenest home" style="font-size:22px">${LOGO}</a><button class="x sidetog" data-act="sidetog" aria-label="Hide sidebar" title="Hide sidebar">${ICO.side}</button></div><div class="sgut" data-drag="side" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize · double-click to reset" tabindex="0"></div>
 <input class="ptitle" id="sideTitle" value="${esc(p.name||p.title||'')}" placeholder="Untitled paper" aria-label="Paper name" title="Name this paper so it’s easy to find. This doesn’t change the title inside your paper." spellcheck="false">
-<nav class="tabs" aria-label="Paper">${L('write','Write')}<p class="ng">Research</p>${L('shelf','Sources',p.sources.length)}${L('quotes','Quotes',p.quotes.length)}${L('notes','Note cards',(p.notes||[]).length)}${L('reader','Read a PDF')}<p class="ng">Finish</p>${L('cited',WCN[p.fmt])}${L('history','Versions')}${L('export','Export')}</nav>
+<nav class="tabs" aria-label="Paper">${L('write','Write')}<p class="ng">Research</p>${L('shelf','Sources',p.sources.length)}${L('quotes','Quotes',p.quotes.length)}${L('notes','Note cards',(p.notes||[]).length)}${L('reader','Read a PDF')}${L('lab','Code lab',(p.lab&&p.lab.items||[]).length||'')}<p class="ng">Finish</p>${L('cited',WCN[p.fmt])}${L('history','Versions')}${L('export','Export')}</nav>
 <div class="det"><details class="sgrp" data-g="setup" ${UI().g_setup===false?'':'open'}><summary>Paper setup</summary><span class="slab">Template</span><div class="row" style="flex-wrap:nowrap;gap:6px"><span class="tname">${esc((tplById(p.tpl)||{}).name||"Blank")}</span><button class="ghost sm" data-act="tplchange">Change</button></div>
 ${folders().length?`<label for="d-fold">Folder</label><select id="d-fold"><option value="">No folder</option>${folders().map(f=>`<option value="${f.id}" ${p.folder===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select>`:''}<label for="d-fmt">Citation format</label><select id="d-fmt" data-p="fmt">${Object.entries(FMTN).map(([k,v])=>`<option value="${k}" ${p.fmt==k?'selected':''}>${v}</option>`).join('')}</select>
 </details><details class="sgrp" data-g="look" ${UI().g_look?'open':''}><summary>Page look</summary><label for="d-font">Font</label><select id="d-font" data-p="font">${FONTS.map(([g,l])=>`<optgroup label="${g}">${l.map(f=>`<option value="${f[0]}" ${fontOf(p)[0]==f[0]?'selected':''}>${f[1]}</option>`).join('')}</optgroup>`).join('')}</select>
@@ -1299,7 +1299,7 @@ ${folders().length?`<label for="d-fold">Folder</label><select id="d-fold"><optio
 </details><button class="linkb delp" data-act="delpaper">Delete this paper</button></div>
 <div class="sidefoot"><div class="acct row"></div><div class="row" style="gap:14px"><a href="#settings" class="back">Settings</a><a href="#" data-act="feedback" class="back">Send feedback</a></div></div></aside>
 <div class="mainwrap">${ptabsHTML()}<main id="main"></main></div></div>`;applyLayout();
-  ({write:renderWrite,shelf:renderShelf,quotes:renderQuotes,notes:renderNotes,reader:renderReader,cited:renderCited,history:renderHistory,export:renderExport})[TAB]();paintAcct();setTimeout(()=>{lockPaint();rulesRefresh()},0)}
+  ({write:renderWrite,shelf:renderShelf,quotes:renderQuotes,notes:renderNotes,reader:renderReader,lab:renderLab,cited:renderCited,history:renderHistory,export:renderExport})[TAB]();paintAcct();setTimeout(()=>{lockPaint();rulesRefresh()},0)}
 
 function renderWrite(){if(PEER&&P&&P.collab){if(PEERWAS==null)PEERWAS=!!UI().suggest;UI().suggest=true;UI().viewing=false}setTimeout(cwMount,60);if(FIND.open)setTimeout(()=>{$$('.fmirror').forEach(m=>m.remove());if(findTargets())findRun(true);else findClose()},80);const p=P;$('#main').innerHTML=`<div class="bar"><div class="seg" role="group" aria-label="Writing style">${Object.entries(MODEN).map(([k,v])=>`<button data-act="mode" data-m="${k}" aria-pressed="${p.mode==k}">${v}</button>`).join('')}</div><span class="wc"><span id="wc"></span> · <span id="savest" style="color:var(--ok)">${USER&&USER.id?'Saved to your account':'Saved on this device'}</span></span><span class="sp"></span>
 <span id="lvav" class="lvavs"></span><button class="ghost sm icb" data-act="gopen" title="Graphing calculator (Alt+C)" aria-label="Graphing calculator">${ICCALC}<span>Calculator</span></button>${P.collab?`<span class="sharedby" title="Shared with you${P.collab.owner?' by '+esc(P.collab.owner):''}">${ICSHARED}Shared${P.collab.owner?' by '+esc(P.collab.owner.split('@')[0]):''}</span>`:`<button class="ghost sm" data-act="sharem">${P.shareId?ICSHARED:''}Share</button>`}<button class="${DR&&DR.kind=='whelp'?'btn':'ghost'} sm hpbtn" data-act="whelp" aria-pressed="${!!DR&&DR.kind=='whelp'}" title="Thesis, flow, wordiness, trimming and rubric checks">✍️<span>Writing help</span></button><button class="${DR&&DR.kind=='stem'?'btn':'ghost'} sm hpbtn" data-act="stemh" aria-pressed="${!!DR&&DR.kind=='stem'}" title="Units, sig figs, graphs and chemistry">🧪<span>STEM help</span></button><button class="${DR&&!HELPK[DR.kind]?'btn':'ghost'} sm" data-act="review" aria-pressed="${!!DR&&!HELPK[DR.kind]}">${ICREV}Review</button></div>
@@ -2219,6 +2219,10 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 /* ---------- about + changelog ---------- */
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
+ ['Dec 14, 2026',[
+  ['new','Code lab is here 👩‍💻 Every paper now has a place to write and run code for your research: Python (with charts), JavaScript, p5.js animations, HTML, SQL and TypeScript run right in your browser, and C, C++, Java, Rust, Go, R, Julia and a bunch more get compiled on our server.'],
+  ['new','Code lab shows the exact line that broke, with a plain-English tip for what probably went wrong. Your programs save with the paper, and you can download them one at a time or all at once.'],
+ ]],
  ['Dec 13, 2026 · glow up',[
   ['new','Check my sources (in the Sources tab): it flags anything that’s been retracted or corrected, preprints that got published for real, and links that are dead. Basically saves you from citing something that got debunked 😬'],
   ['new','Map my sources: see how your sources cite each other, plus the papers they all keep pointing to that you might be missing. One click to add them.'],
@@ -3806,7 +3810,7 @@ function route(){const h=location.hash.slice(1).split('/');document.title='Citen
   if(!h[0]&&typeof USER!='undefined'&&USER){location.replace('#work');return}
   if(h[0]=='work'){P=null;if(!homeCard){renderHome()}if(location.hash!==WVIEWH){WSEL.clear();WVIEWH=location.hash}WMENU=WMOVE=null;WEDIT=null;renderWork();return}
   if(h[0]!=='new')WZ=null;
-  if(h[0]=='p'){const p=S.papers.find(x=>x.id===h[1]);if(p){if(p.docs&&window.katex){const fx=healDocsHTML(p.docs);if(fx!==p.docs){p.docs=fx;save()}}if(P!==p){DR=null;SHSEL=null;SFORM=null;SEL=null;p.opened=Date.now();save()}P=p;if(!String(P.title||'').trim()&&/\\title\s*[\[{]/.test(String(P.code||''))){const keep={...P.head};try{parseCodeHead()}catch(_){}P.head=keep;if(P.title)save()}TAB=['write','shelf','quotes','notes','reader','cited','history','export'].includes(h[2])?h[2]:'write';if(TAB!='shelf')SFORM=null;openTab(p.id);if(p.lastTab!==TAB){p.lastTab=TAB;save()}renderApp();if(p.collab||(p.shareId&&(USER||/[?&]collabtest=/.test(location.search))))lvStart(p);else if(LIVE)lvStop();return}}
+  if(h[0]=='p'){const p=S.papers.find(x=>x.id===h[1]);if(p){if(p.docs&&window.katex){const fx=healDocsHTML(p.docs);if(fx!==p.docs){p.docs=fx;save()}}if(P!==p){DR=null;SHSEL=null;SFORM=null;SEL=null;p.opened=Date.now();save()}P=p;if(!String(P.title||'').trim()&&/\\title\s*[\[{]/.test(String(P.code||''))){const keep={...P.head};try{parseCodeHead()}catch(_){}P.head=keep;if(P.title)save()}TAB=['write','shelf','quotes','notes','reader','lab','cited','history','export'].includes(h[2])?h[2]:'write';if(TAB!='shelf')SFORM=null;openTab(p.id);if(p.lastTab!==TAB){p.lastTab=TAB;save()}renderApp();if(p.collab||(p.shareId&&(USER||/[?&]collabtest=/.test(location.search))))lvStart(p);else if(LIVE)lvStop();return}}
   P=null;if(h[0]=='new')renderNew();else if(h[0]&&!['papers','p'].includes(h[0]))render404();else renderHome()}
 function render404(){document.title='Not found · Citenest';root.innerHTML=`<div class="home nf"><header><a class="logo" href="#" aria-label="Citenest home">${LOGO}</a><span class="acct row"></span></header><div class="nfcard"><div class="nfstamp">NOT FOUND</div><p class="nfnum">404</p><h1>${V('This page doesn’t exist. Like you, cuz you’ve never touched grass lol.','We couldn’t find that page.')}</h1><p class="mute">The link might be old, or there’s a typo in it.</p><a class="hbtn pri" href="#">Take me home</a></div>${footHTML()}</div>`;paintAcct()}
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#work'))WVIEWH='';route();paintAcct();scrollTo(0,0)});
@@ -7149,6 +7153,196 @@ Object.assign(ACT,{
 });
 document.addEventListener('mousedown',e=>{const m=$('#pdfbmenu');if(m&&!m.contains(e.target)&&!e.target.closest('#pdfbox'))m.remove()});
 
+
+/* ==================== Code lab: write, run and debug code in a paper ==================== */
+const CMV='https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/';
+const LABJS={};function labScript(u){if(!LABJS[u])LABJS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete LABJS[u];no(new Error('Couldn’t load '+u.split('/').pop()))};document.head.appendChild(s)});return LABJS[u]}
+function labCss(u){if(!document.querySelector(`link[href="${u}"]`)){const l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l)}}
+/* languages that run right in the browser (k = key, m = CodeMirror mime, f = mode files, x = file extension) */
+const LABLOCAL={
+  python:{n:'Python',m:'text/x-python',f:['python'],x:'py',run:'py'},
+  javascript:{n:'JavaScript',m:'text/javascript',f:['javascript'],x:'js',run:'js'},
+  typescript:{n:'TypeScript',m:'text/typescript',f:['javascript'],x:'ts',run:'ts'},
+  html:{n:'HTML / CSS / JS',m:'text/html',f:['xml','javascript','css','htmlmixed'],x:'html',run:'html'},
+  p5:{n:'p5.js (graphics & animation)',m:'text/javascript',f:['javascript'],x:'js',run:'p5'},
+  sql:{n:'SQL (SQLite)',m:'text/x-sqlite',f:['sql'],x:'sql',run:'sql'}
+};
+/* languages compiled and run on a server: Wandbox language name → editor mode */
+const LABREMOTE={'C++':['text/x-c++src',['clike'],'cpp'],'C':['text/x-csrc',['clike'],'c'],'Java':['text/x-java',['clike'],'java'],'C#':['text/x-csharp',['clike'],'cs'],'Rust':['text/x-rustsrc',['rust'],'rs'],'Go':['text/x-go',['go'],'go'],'Ruby':['text/x-ruby',['ruby'],'rb'],'PHP':['application/x-httpd-php',['xml','javascript','css','htmlmixed','clike','php'],'php'],'Perl':['text/x-perl',['perl'],'pl'],'Lua':['text/x-lua',['lua'],'lua'],'Bash script':['text/x-sh',['shell'],'sh'],'Haskell':['text/x-haskell',['haskell'],'hs'],'Swift':['text/x-swift',['swift'],'swift'],'Scala':['text/x-scala',['clike'],'scala'],'Julia':['text/x-julia',['julia'],'jl'],'R':['text/x-rsrc',['r'],'r'],'Pascal':['text/x-pascal',['pascal'],'pas'],'D':['text/x-d',['d'],'d'],'Erlang':['text/x-erlang',['erlang'],'erl'],'Elixir':['text/x-ruby',['ruby'],'exs'],'OCaml':['text/x-ocaml',['mllike'],'ml'],'Lisp':['text/x-common-lisp',['commonlisp'],'lisp'],'Groovy':['text/x-groovy',['groovy'],'groovy'],'Crystal':['text/x-crystal',['crystal'],'cr'],'Nim':['text/x-python',['python'],'nim'],'Zig':['text/x-csrc',['clike'],'zig'],'Python':['text/x-python',['python'],'py'],'JavaScript':['text/javascript',['javascript'],'js'],'TypeScript':['text/typescript',['javascript'],'ts'],'Fortran':['text/x-fortran',['fortran'],'f90'],'Kotlin':['text/x-kotlin',['clike'],'kt'],'F#':['text/x-fsharp',['mllike'],'fs'],'Visual Basic':['text/x-vb',['vb'],'vb'],'Smalltalk':['text/x-stsrc',['smalltalk'],'st'],'Scheme':['text/x-scheme',['scheme'],'scm'],'Clojure':['text/x-clojure',['clojure'],'clj'],'COBOL':['text/x-cobol',['cobol'],'cob'],'SQL':['text/x-sql',['sql'],'sql'],'Vim script':['text/plain',[],'vim'],'OpenSSL':['text/plain',[],'txt'],'CPP':['text/x-c++src',['clike'],'cpp']};
+const LABTOP=['python','javascript','p5','html','typescript','sql','r:C++','r:C','r:Java','r:C#','r:Rust','r:Go','r:R','r:Julia','r:Ruby','r:PHP','r:Swift','r:Kotlin','r:Haskell','r:Lua','r:Bash script','r:Perl','r:Scala'];
+let LABLANGS=null;async function labLangs(){if(LABLANGS)return LABLANGS;try{const r=await fetch('/api/langs');if(!r.ok)throw 0;LABLANGS=await r.json()}catch(_){LABLANGS=[]}return LABLANGS}
+const labRemoteLang=k=>String(k||'').startsWith('r:')?k.slice(2):null;
+function labInfo(k){if(LABLOCAL[k])return LABLOCAL[k];const L=labRemoteLang(k);const R=LABREMOTE[L]||['text/plain',[],'txt'];return{n:L||k,m:R[0],f:R[1],x:R[2],run:'remote',lang:L}}
+const LABEX={
+  python:"# Python runs right in your browser. numpy, pandas and matplotlib work too.\nimport math\n\ndata = [12, 15, 11, 18, 21, 17]\nmean = sum(data) / len(data)\nsd = math.sqrt(sum((x - mean) ** 2 for x in data) / (len(data) - 1))\nprint(f\"mean = {mean:.2f}, sd = {sd:.2f}\")\n\n# Uncomment to draw a chart:\n# import matplotlib.pyplot as plt\n# plt.plot(data, marker='o'); plt.title('My data'); plt.show()\n",
+  javascript:"// JavaScript. console.log shows in Console. Draw on `canvas` and it shows in Preview.\nconst ctx = canvas.getContext('2d');\nlet x = 0;\nfunction frame() {\n  ctx.fillStyle = '#e9eef2';\n  ctx.fillRect(0, 0, canvas.width, canvas.height);\n  ctx.fillStyle = '#0e7490';\n  ctx.beginPath();\n  ctx.arc(60 + (x % (canvas.width - 120)), 200 + Math.sin(x / 20) * 80, 30, 0, Math.PI * 2);\n  ctx.fill();\n  x += 3;\n  requestAnimationFrame(frame);\n}\nframe();\nconsole.log('Animating!');\n",
+  typescript:"// TypeScript: checked for syntax, then run.\ninterface Trial { subject: string; ms: number }\nconst trials: Trial[] = [\n  { subject: 'A', ms: 231 },\n  { subject: 'B', ms: 198 },\n  { subject: 'C', ms: 254 },\n];\nconst avg = trials.reduce((s, t) => s + t.ms, 0) / trials.length;\nconsole.log(`Average reaction time: ${avg.toFixed(1)} ms`);\n",
+  html:"<!doctype html>\n<html>\n<head>\n<style>\n  body { font-family: system-ui; background: #e9eef2; display: grid; place-items: center; height: 100vh; margin: 0 }\n  .box { width: 80px; height: 80px; background: #0e7490; border-radius: 12px; animation: spin 2s infinite ease-in-out }\n  @keyframes spin { 50% { transform: rotate(180deg) scale(1.4); border-radius: 50% } }\n</style>\n</head>\n<body>\n  <div class=\"box\"></div>\n  <script>console.log('Hello from the page!')</script>\n</body>\n</html>\n",
+  p5:"// p5.js: great for graphics, simulations and animations.\nlet balls = [];\nfunction setup() {\n  createCanvas(600, 400);\n  for (let i = 0; i < 25; i++) balls.push({ x: random(width), y: random(height), vx: random(-3, 3), vy: random(-3, 3) });\n}\nfunction draw() {\n  background(233, 238, 242);\n  noStroke(); fill(14, 116, 144);\n  for (const b of balls) {\n    b.x += b.vx; b.y += b.vy;\n    if (b.x < 0 || b.x > width) b.vx *= -1;\n    if (b.y < 0 || b.y > height) b.vy *= -1;\n    circle(b.x, b.y, 18);\n  }\n}\n",
+  sql:"-- SQLite runs in your browser.\nCREATE TABLE trials (subject TEXT, caffeine INTEGER, ms REAL);\nINSERT INTO trials VALUES ('A',0,241),('A',1,212),('B',0,230),('B',1,205),('C',0,262),('C',1,238);\n\nSELECT caffeine, COUNT(*) AS n, ROUND(AVG(ms),1) AS avg_ms\nFROM trials GROUP BY caffeine;\n"
+};
+/* plain-English hints for common errors */
+const LABHINT=[[/IndentationError|unexpected indent|unindent/i,'The spacing at the start of this line doesn’t line up. In Python, lines inside the same block need the same indent.'],
+ [/SyntaxError|expected|unexpected token|parse error|unterminated|missing .* before|invalid syntax|EOF/i,'Something is typed wrong on this line or the one right above it. Usually it’s a missing bracket, quote, comma, colon or semicolon.'],
+ [/is not defined|NameError|cannot find symbol|undeclared|not declared in this scope|cannot find value|undefined (local variable|method|name)|use of unresolved|not in scope|undefined reference/i,'You’re using a name the computer doesn’t know yet. Check the spelling and capital letters, and make sure it’s created before this line.'],
+ [/ModuleNotFoundError|No module named|cannot find module|no such file|fatal error: .*: No such file/i,'That library isn’t available here. Check the name, or try a different one.'],
+ [/IndexError|out of range|out of bounds|ArrayIndexOutOfBounds|index .* is out/i,'You asked for an item past the end of a list. Remember lists start counting at 0.'],
+ [/KeyError/i,'That key isn’t in the dictionary. Print the dictionary to see which keys are actually there.'],
+ [/ZeroDivision|division by zero|divide by zero/i,'Something got divided by zero. Check the value on the bottom before you divide.'],
+ [/NullPointer|NoneType|of undefined|of null|null reference|nil:NilClass|undefined is not/i,'Something is empty (null / None / undefined) when the code expected a real value. Check where it was supposed to get set.'],
+ [/TypeError|incompatible types|mismatched types|cannot convert|invalid operands|no match for/i,'Two kinds of values got mixed up, like adding text to a number. Convert one so they match.'],
+ [/RecursionError|Maximum call stack|stack overflow/i,'A function keeps calling itself forever. Make sure it has a stopping case.'],
+ [/missing return|control reaches end|non-void function/i,'A function is supposed to return a value but some path through it doesn’t.'],
+ [/ValueError|NumberFormatException|invalid literal/i,'A value is the right type but the wrong content, like turning the text "abc" into a number.'],
+ [/time limit|timed out|Killed/i,'It ran too long. Check for a loop that never stops.']];
+const labHint=m=>{const h=LABHINT.find(([r])=>r.test(m||''));return h?h[1]:''};
+/* find line numbers in compiler / runtime messages */
+function labParseErrors(text,nLines){const out=[];const lines=String(text||'').split('\n');let last='';
+  lines.forEach((ln,i)=>{let m,line=0,col=0,msg='';
+    if((m=ln.match(/File "(?:main\.py|<exec>|prog\.py)", line (\d+)/))){line=+m[1];const tail=lines.slice(i+1).reverse().find(t=>/^\w*(Error|Exception|Warning)\b/.test(t.trim()));msg=tail?tail.trim():''}
+    else if((m=ln.match(/(?:^|[\s/(])(?:\.\/)?(?:prog|main|Main|[\w-]+)\.(?:cc|cpp|cxx|c|java|cs|rs|go|rb|php|pl|lua|sh|hs|swift|scala|jl|r|R|pas|d|erl|exs?|ml|lisp|groovy|cr|nim|zig|py|js|ts|kt|f90|fs|vb)[:(](\d+)(?:[:,](\d+))?\)?:?\s*(.*)$/))){line=+m[1];col=+(m[2]||0);msg=m[3].replace(/^(?:\d+:)?\s*/,'')||last}
+    else if((m=ln.match(/\bon line (\d+)|\bat line (\d+)|\bline (\d+)\b/i))&&/error|warning|exception|unexpected/i.test(ln)){line=+(m[1]||m[2]||m[3]);msg=ln.trim()}
+    if(/^\s*(error|warning)(\[\w+\])?:/i.test(ln))last=ln.trim();
+    if(line&&line<=nLines){msg=(msg||last||ln).trim();if(/^-->/.test(ln.trim())&&last)msg=last;const warn=/warning/i.test(msg)&&!/error/i.test(msg);if(!out.some(o=>o.line==line&&o.msg==msg))out.push({line,col,msg:msg.slice(0,300),warn})}});
+  return out.slice(0,30)}
+
+let LAB=null;// {cm, run:{...}, outTab}
+function labState(){const p=P;if(!p.lab||!Array.isArray(p.lab.items)){p.lab={items:[],cur:null}}if(!p.lab.items.length){const it={id:uid(),name:'analysis',lang:'python',src:LABEX.python,stdin:'',opt:'',t:Date.now()};p.lab.items.push(it);p.lab.cur=it.id}if(!p.lab.items.some(x=>x.id===p.lab.cur))p.lab.cur=p.lab.items[0].id;return p.lab}
+const labCur=()=>{const L=labState();return L.items.find(x=>x.id===L.cur)};
+function labLangOptions(sel){const L=LABLANGS||[];const have=new Set(L.map(x=>x.l));const name=k=>labInfo(k).n;
+  const top=LABTOP.filter(k=>!labRemoteLang(k)||!LABLANGS||have.has(labRemoteLang(k)));
+  const more=[...have].filter(l=>!LABTOP.includes('r:'+l)).sort((a,b)=>a.localeCompare(b));
+  return`<optgroup label="Runs in your browser (graphics work)">${top.filter(k=>LABLOCAL[k]).map(k=>`<option value="${k}" ${k==sel?'selected':''}>${esc(name(k))}</option>`).join('')}</optgroup>
+<optgroup label="Compiled on our server">${top.filter(k=>!LABLOCAL[k]).map(k=>`<option value="${k}" ${k==sel?'selected':''}>${esc(name(k))}</option>`).join('')}</optgroup>
+${more.length?`<optgroup label="More languages">${more.map(l=>`<option value="r:${esc(l)}" ${'r:'+l==sel?'selected':''}>${esc(l)}</option>`).join('')}</optgroup>`:''}
+${sel&&!top.includes(sel)&&!more.includes(labRemoteLang(sel))?`<option value="${esc(sel)}" selected>${esc(name(sel))}</option>`:''}`}
+function labVersionOptions(it){const l=labRemoteLang(it.lang);if(!l||!LABLANGS)return'';const vs=LABLANGS.filter(x=>x.l===l);if(vs.length<2)return'';return`<label class="sr" for="labver">Version</label><select id="labver" data-k="ver" title="Compiler / version">${vs.map(v=>`<option value="${esc(v.n)}" ${it.ver==v.n?'selected':''}>${esc(v.d||v.n)}</option>`).join('')}</select>`}
+
+function renderLab(){const L=labState();const it=labCur();const info=labInfo(it.lang);
+  $('#main').innerHTML=`<div class="vh lab-vh"><h1>Code lab</h1><p class="mute" style="margin:0">Write code for your research, run it, and see exactly where anything breaks. Saved with this paper.</p></div>
+<div class="lab">
+<aside class="labfiles" aria-label="My programs"><div class="row" style="justify-content:space-between;align-items:center"><b>My programs</b><button class="ghost sm" data-act="labnew" title="New program">+ New</button></div>
+<ul>${L.items.map(x=>`<li${x.id===L.cur?' class="on"':''}><button class="labf" data-act="labopen" data-id="${x.id}"><span class="labext">.${esc(labInfo(x.lang).x)}</span>${esc(x.name)}</button><button class="x" data-act="labdel" data-id="${x.id}" aria-label="Delete ${esc(x.name)}">×</button></li>`).join('')}</ul>
+<div class="labfa"><button class="ghost sm" data-act="labzip">Download all (.zip)</button></div></aside>
+<section class="labmain">
+<div class="labbar"><label class="sr" for="labname">File name</label><input id="labname" class="labname" value="${esc(it.name)}" maxlength="60" data-k="name"><span class="labdot">.${esc(info.x)}</span>
+<label class="sr" for="lablang">Language</label><select id="lablang" data-k="lang">${labLangOptions(it.lang)}</select>${labVersionOptions(it)}
+<span class="sp"></span><button class="ghost sm" data-act="labex" title="Load an example">Example</button><button class="ghost sm" data-act="labdl" title="Download this file">Download</button><button class="ghost sm" data-act="labtools" aria-pressed="${!!UI().labtools}">Options</button><button class="btn labrun" data-act="labrun" id="labrunb" title="Run (Ctrl+Enter)">▶ Run</button><button class="ghost sm" data-act="labstop" id="labstopb" hidden>■ Stop</button></div>
+<div class="labopts" ${UI().labtools?'':'hidden'}><label>Input (stdin)<textarea id="labstdin" data-k="stdin" rows="3" placeholder="Anything your program reads with input(), cin, Scanner…">${esc(it.stdin||'')}</textarea></label>${info.run=='remote'?`<label>Compiler flags<input id="labopt" data-k="opt" value="${esc(it.opt||'')}" placeholder="e.g. -O2 -Wall"></label><label>Program arguments<input id="labargs" data-k="args" value="${esc(it.args||'')}" placeholder="e.g. data.csv 10"></label>`:''}</div>
+<div class="labed" id="labed"><textarea id="labsrc" spellcheck="false" aria-label="Code">${esc(it.src||'')}</textarea></div>
+<div class="labout"><div class="labtabs" role="tablist"><button role="tab" data-act="labtab" data-t="console" aria-selected="${(LAB&&LAB.tab||'console')=='console'}">Console</button><button role="tab" data-act="labtab" data-t="preview" aria-selected="${(LAB&&LAB.tab)=='preview'}">Preview</button><button role="tab" data-act="labtab" data-t="problems" aria-selected="${(LAB&&LAB.tab)=='problems'}">Problems <span id="labpn" class="labpn" hidden></span></button><span class="sp"></span><span id="labstat" class="mute"></span><button class="ghost sm" data-act="labcopy">Copy output</button></div>
+<div class="labpane" id="labp-console" ${(LAB&&LAB.tab||'console')=='console'?'':'hidden'}><pre id="labcon" aria-live="polite"><span class="mute">Press ▶ Run (or Ctrl+Enter).</span></pre></div>
+<div class="labpane" id="labp-preview" ${(LAB&&LAB.tab)=='preview'?'':'hidden'}><div id="labprev" class="labprev"><p class="mute">Graphics, charts and web pages show up here.</p></div></div>
+<div class="labpane" id="labp-problems" ${(LAB&&LAB.tab)=='problems'?'':'hidden'}><ul id="labprob" class="labprob"><li class="mute">No problems found yet.</li></ul></div></div>
+</section></div>`;
+  LAB=Object.assign(LAB||{},{tab:(LAB&&LAB.tab)||'console',cm:null,errs:[]});labMount();if(!LABLANGS)labLangs().then(()=>{const s=$('#lablang');if(s&&TAB=='lab'){s.innerHTML=labLangOptions(labCur().lang);const vb=$('#labver');if(!vb&&labRemoteLang(labCur().lang))renderLab()}})}
+
+async function labMount(){const it=labCur();const info=labInfo(it.lang);const ta=$('#labsrc');if(!ta)return;
+  try{labCss(CMV+'codemirror.min.css');await labScript(CMV+'codemirror.min.js');for(const a of ['addon/edit/matchbrackets','addon/edit/closebrackets','addon/selection/active-line','addon/comment/comment'])await labScript(CMV+a+'.min.js');for(const f of info.f)await labScript(CMV+'mode/'+f+'/'+f+'.min.js')}
+  catch(e){ta.classList.add('labplain');ta.addEventListener('input',()=>{it.src=ta.value;labDirty()});ta.addEventListener('keydown',labKeys);return}
+  if(!$('#labsrc')||$('#labsrc')!==ta)return;
+  const cm=CodeMirror.fromTextArea(ta,{mode:info.m,lineNumbers:true,matchBrackets:true,autoCloseBrackets:true,styleActiveLine:true,indentUnit:info.run=='py'||it.lang=='r:Python'?4:2,tabSize:4,indentWithTabs:false,lineWrapping:false,gutters:['labgut','CodeMirror-linenumbers'],
+    extraKeys:{'Ctrl-Enter':()=>ACT.labrun(),'Cmd-Enter':()=>ACT.labrun(),'Ctrl-S':()=>{labSave(true)},'Cmd-S':()=>{labSave(true)},'Ctrl-/':'toggleComment','Cmd-/':'toggleComment',Tab:c=>c.somethingSelected()?c.indentSelection('add'):c.replaceSelection(' '.repeat(c.getOption('indentUnit')),'end')}});
+  LAB.cm=cm;cm.on('change',(c,ch)=>{it.src=cm.getValue();if(ch&&ch.origin!='setValue')it.tpl=false;labClearErr();labDirty()});setTimeout(()=>cm.refresh(),30)}
+function labKeys(e){if((e.ctrlKey||e.metaKey)&&e.key=='Enter'){e.preventDefault();ACT.labrun()}if((e.ctrlKey||e.metaKey)&&e.key=='s'){e.preventDefault();labSave(true)}}
+let LABT=null;function labDirty(){clearTimeout(LABT);LABT=setTimeout(()=>labSave(),700)}
+function labSave(say){const it=labCur();if(LAB&&LAB.cm)it.src=LAB.cm.getValue();it.t=Date.now();touch();if(say)toast('Saved to My programs')}
+const labSrc=()=>LAB&&LAB.cm?LAB.cm.getValue():(($('#labsrc')||{}).value||'');
+
+/* ---- output helpers ---- */
+const labCon=()=>$('#labcon');
+function labOut(txt,cls){const c=labCon();if(!c)return;if(c.dataset.fresh!=='0'){c.innerHTML='';c.dataset.fresh='0'}const s=document.createElement('span');if(cls)s.className=cls;s.textContent=txt;c.appendChild(s);if(c.childNodes.length>4000)c.removeChild(c.firstChild);c.scrollTop=c.scrollHeight}
+function labTab(t){LAB.tab=t;['console','preview','problems'].forEach(k=>{const p=$('#labp-'+k);if(p)p.hidden=k!==t});$$('.labtabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t))}
+function labStatus(t){const s=$('#labstat');if(s)s.textContent=t}
+function labBusy(on){const r=$('#labrunb'),s=$('#labstopb');if(r)r.disabled=on;if(s)s.hidden=!on;if(r)r.textContent=on?'Running…':'▶ Run'}
+function labClearErr(){const cm=LAB&&LAB.cm;if(cm&&LAB.marks){LAB.marks.forEach(f=>{try{f()}catch(_){}});cm.clearGutter('labgut')}LAB&&(LAB.marks=[])}
+function labShowErrors(errs,raw){labClearErr();LAB.errs=errs;const cm=LAB.cm;const pn=$('#labpn');const ul=$('#labprob');
+  if(pn){pn.hidden=!errs.length;pn.textContent=errs.length}
+  if(ul)ul.innerHTML=errs.length?errs.map((e,i)=>`<li class="${e.warn?'warn':'err'}"><button class="labjump" data-act="labjump" data-l="${e.line}"><b>Line ${e.line}${e.col?':'+e.col:''}</b> ${esc(e.msg)}</button>${labHint(e.msg)?`<p class="labhint">💡 ${esc(labHint(e.msg))}</p>`:''}</li>`).join(''):(raw?`<li class="err"><b>Error</b> ${esc(String(raw).split('\n').filter(Boolean).slice(-1)[0]||'')}${labHint(raw)?`<p class="labhint">💡 ${esc(labHint(raw))}</p>`:''}</li>`:'<li class="mute">No problems found.</li>');
+  if(!cm)return;LAB.marks=[];
+  errs.forEach(e=>{const ln=e.line-1;if(ln<0||ln>=cm.lineCount())return;const cls=e.warn?'labwarnline':'laberrline';cm.addLineClass(ln,'background',cls);LAB.marks.push(()=>cm.removeLineClass(ln,'background',cls));
+    const g=document.createElement('span');g.className='labgm'+(e.warn?' warn':'');g.title=e.msg;g.textContent=e.warn?'!':'●';cm.setGutterMarker(ln,'labgut',g);
+    const w=document.createElement('div');w.className='labwidget'+(e.warn?' warn':'');w.textContent=(e.warn?'Warning: ':'')+e.msg+(labHint(e.msg)?'   💡 '+labHint(e.msg):'');const lw=cm.addLineWidget(ln,w,{coverGutter:false,noHScroll:true});LAB.marks.push(()=>lw.clear())});
+  const first=errs.find(e=>!e.warn)||errs[0];if(first)cm.scrollIntoView({line:first.line-1,ch:0},120)}
+
+/* ---- runners ---- */
+let LABPY=null,LABPYQ=null;
+function labPyWorker(){if(LABPY)return LABPY;const code=`importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');let py=null;
+async function boot(){if(py)return py;py=await loadPyodide();py.setStdout({batched:s=>postMessage({t:'out',s:s+'\\n'})});py.setStderr({batched:s=>postMessage({t:'err',s:s+'\\n'})});return py}
+onmessage=async e=>{const {src,stdin}=e.data;try{const p=await boot();postMessage({t:'ready'});const lines=String(stdin||'').split('\\n');let k=0;p.setStdin({stdin:()=>k<lines.length?lines[k++]:null});
+  try{await p.loadPackagesFromImports(src,{messageCallback:m=>postMessage({t:'info',s:m+'\\n'})})}catch(err){}
+  const mpl=/matplotlib|seaborn|pandas\\.plotting|\\.plot\\(/.test(src);if(mpl){await p.runPythonAsync("import os\\nos.environ['MPLBACKEND']='AGG'\\ntry:\\n import matplotlib\\n matplotlib.use('AGG')\\nexcept Exception: pass")}
+  await p.runPythonAsync(src,{filename:'main.py'});
+  if(mpl){const imgs=await p.runPythonAsync("import io,base64\\nout=[]\\ntry:\\n import matplotlib.pyplot as plt\\n for n in plt.get_fignums():\\n  b=io.BytesIO(); plt.figure(n).savefig(b,format='png',dpi=110,bbox_inches='tight'); out.append(base64.b64encode(b.getvalue()).decode())\\n plt.close('all')\\nexcept Exception: pass\\nout");postMessage({t:'imgs',v:imgs.toJs()});imgs.destroy&&imgs.destroy()}
+  postMessage({t:'done'})}catch(err){postMessage({t:'fail',s:String(err&&err.message||err)})}}`;
+  LABPY=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));return LABPY}
+function labRunPy(src,stdin){return new Promise(res=>{const w=labPyWorker();let booted=false;labStatus('Starting Python (first run takes a few seconds)…');
+  w.onmessage=e=>{const d=e.data;if(d.t=='ready'){if(!booted){booted=true;labStatus('Running…')}}else if(d.t=='out')labOut(d.s);else if(d.t=='err')labOut(d.s,'stderr');else if(d.t=='info')labStatus(d.s.trim().slice(0,80));
+    else if(d.t=='imgs'){if(d.v&&d.v.length){$('#labprev').innerHTML=d.v.map(b=>`<img alt="Chart from your code" src="data:image/png;base64,${b}">`).join('');labTab('preview')}}
+    else if(d.t=='done')res({ok:true});else if(d.t=='fail'){labOut(d.s,'stderr');res({ok:false,err:d.s})}};
+  w.onerror=e=>{res({ok:false,err:String(e.message||'Python crashed')})};LABPYQ=res;w.postMessage({src,stdin})})}
+function labFrame(html){const box=$('#labprev');box.innerHTML='';const f=document.createElement('iframe');f.className='labframe';f.title='Preview of your program';f.setAttribute('sandbox','allow-scripts allow-modals');f.srcdoc=html;box.appendChild(f);LAB.frame=f;return f}
+const LABBRIDGE=`<script>(function(){const send=(t,a)=>parent.postMessage({lab:1,t,s:a},'*');const fmt=v=>{try{return typeof v=='string'?v:v instanceof Error?v.message:JSON.stringify(v,(k,x)=>typeof x=='bigint'?x+'n':x,2)??String(v)}catch(e){return String(v)}};['log','info','warn','error','debug'].forEach(k=>{const o=console[k];console[k]=(...a)=>{send(k=='error'?'err':k=='warn'?'warn':'out',a.map(fmt).join(' ')+'\\n');o.apply(console,a)}});addEventListener('error',e=>{send('rt',{msg:e.message,line:e.lineno,col:e.colno,src:e.filename||''})});addEventListener('unhandledrejection',e=>send('rt',{msg:'Unhandled promise rejection: '+fmt(e.reason),line:0}));window.__labDone=()=>send('done','')})()<\/script>`;
+async function labRunJS(code,kind){if(kind=='p5'&&!LAB.p5txt){try{const r=await fetch('https://cdn.jsdelivr.net/npm/p5@1.11.1/lib/p5.min.js');LAB.p5txt=(await r.text()).replace(/<\/script/gi,'<\\/script')}catch(e){labOut('Couldn’t load p5.js. Check your internet connection.\n','stderr');return{ok:false}}}
+return new Promise(res=>{let html;const user=JSON.stringify(String(code)+'\n//# sourceURL=main.js').replace(/<\//g,'<\\/');
+  if(kind=='html'){html=String(code).replace(/<head[^>]*>/i,m=>m+LABBRIDGE);if(html===code)html=LABBRIDGE+code}
+  else if(kind=='p5')html=`<!doctype html><html><head>${LABBRIDGE}<style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff}</style><script>${LAB.p5txt}<\/script></head><body><script>(function(){const s=document.createElement('script');s.textContent=${user};document.body.appendChild(s);})()<\/script></body></html>`;
+  else html=`<!doctype html><html><head>${LABBRIDGE}<style>body{margin:0;font-family:system-ui;background:#fff}canvas{display:block;max-width:100%}</style></head><body><canvas id="canvas" width="600" height="400"></canvas><script>(function(){const s=document.createElement('script');s.textContent=${user};document.body.appendChild(s);window.__labDone()})()<\/script></body></html>`;
+  LAB.jsErrs=[];LAB.onmsg&&removeEventListener('message',LAB.onmsg);
+  LAB.onmsg=e=>{const d=e.data;if(!d||!d.lab||!LAB.frame||e.source!==LAB.frame.contentWindow)return;if(d.t=='out')labOut(d.s);else if(d.t=='warn')labOut(d.s,'warn');else if(d.t=='err')labOut(d.s,'stderr');
+    else if(d.t=='rt'){const ln=kind=='html'?d.s.line:(/main\.js/.test(d.s.src)||!d.s.src?d.s.line:0);labOut(d.s.msg+(ln?` (line ${ln})`:'')+'\n','stderr');if(ln){LAB.jsErrs.push({line:ln,col:d.s.col,msg:d.s.msg});labShowErrors(LAB.jsErrs)}else labShowErrors([],d.s.msg)}};
+  addEventListener('message',LAB.onmsg);labFrame(html);
+  const usesG=kind!='js'||/canvas|document\.|requestAnimationFrame|getContext/.test(code);if(usesG)labTab('preview');setTimeout(()=>res({ok:!LAB.jsErrs.length,live:true}),600)})}
+async function labRunTS(code){try{await labScript('https://cdn.jsdelivr.net/npm/typescript@5.6.3/lib/typescript.js')}catch(e){labOut('Couldn’t load the TypeScript compiler.\n','stderr');return{ok:false}}
+  const r=ts.transpileModule(code,{reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.None}});const errs=(r.diagnostics||[]).map(d=>{const p=d.file&&d.start!=null?d.file.getLineAndCharacterOfPosition(d.start):{line:-1,character:0};return{line:p.line+1,col:p.character+1,msg:ts.flattenDiagnosticMessageText(d.messageText,'\n')}}).filter(e=>e.line>0);
+  if(errs.length){labShowErrors(errs);errs.forEach(e=>labOut(`main.ts:${e.line}:${e.col}  ${e.msg}\n`,'stderr'));return{ok:false,errs:true}}
+  return labRunJS(r.outputText,'js')}
+async function labRunSQL(code){try{await labScript('https://cdn.jsdelivr.net/npm/sql.js@1.11.0/dist/sql-wasm.js');if(!LAB.SQL)LAB.SQL=await initSqlJs({locateFile:f=>'https://cdn.jsdelivr.net/npm/sql.js@1.11.0/dist/'+f})}catch(e){labOut('Couldn’t load SQLite.\n','stderr');return{ok:false}}
+  const db=new LAB.SQL.Database();try{const res=db.exec(code);if(!res.length)labOut('Done. (No rows to show.)\n');
+    $('#labprev').innerHTML=res.map(t=>`<table class="labtbl"><thead><tr>${t.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.values.slice(0,500).map(r=>`<tr>${r.map(v=>`<td>${esc(v==null?'NULL':String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('');
+    res.forEach(t=>{const w=t.columns.map((c,i)=>Math.min(30,Math.max(c.length,...t.values.slice(0,200).map(r=>String(r[i]??'NULL').length))));labOut(t.columns.map((c,i)=>c.padEnd(w[i])).join(' | ')+'\n'+w.map(n=>'-'.repeat(n)).join('-+-')+'\n'+t.values.slice(0,200).map(r=>r.map((v,i)=>String(v??'NULL').slice(0,30).padEnd(w[i])).join(' | ')).join('\n')+'\n\n')});
+    if(res.length)labTab('console');return{ok:true}}
+  catch(e){const m=String(e.message||e);labOut(m+'\n','stderr');let line=0;const near=m.match(/near "([^"]+)"/);if(near){const i=code.indexOf(near[1]);if(i>=0)line=code.slice(0,i).split('\n').length}labShowErrors(line?[{line,msg:m}]:[],m);return{ok:false}}finally{db.close()}}
+async function labRunRemote(it,code){const L=labRemoteLang(it.lang);await labLangs();const vs=(LABLANGS||[]).filter(x=>x.l===L);const comp=(vs.find(v=>v.n===it.ver)||vs[0]||{}).n;
+  if(!comp){labOut(LABLANGS&&LABLANGS.length?`${L} isn’t available right now.\n`:'Couldn’t reach the compiler server. Compiled languages need the live site (citenest.org).\n','stderr');return{ok:false}}
+  labStatus('Compiling…');LAB.ctl=new AbortController();
+  try{const r=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({compiler:comp,code,stdin:it.stdin||'',opt:it.opt||'',args:it.args||''}),signal:LAB.ctl.signal});const d=await r.json();
+    if(d.error){labOut(d.error+'\n','stderr');return{ok:false}}
+    const cmsg=d.compiler_message||'';if(cmsg)labOut(cmsg+(cmsg.endsWith('\n')?'':'\n'),/error/i.test(cmsg)?'stderr':'warn');
+    if(d.program_output)labOut(d.program_output);if(d.program_error)labOut(d.program_error,'stderr');
+    const code_=d.status!=null?+d.status:null;if(d.signal)labOut(`\n[stopped: ${d.signal}]\n`,'stderr');else if(code_!==null&&code_!==0)labOut(`\n[exit code ${code_}]\n`,'stderr');
+    const errs=labParseErrors(cmsg+'\n'+(d.program_error||''),code.split('\n').length);labShowErrors(errs,(code_||d.signal)?(d.program_error||cmsg):'');
+    if(!d.program_output&&!d.program_error&&!cmsg&&!code_)labOut('(Finished with no output.)\n','mute');
+    return{ok:!code_&&!d.signal&&!errs.some(e=>!e.warn)}}
+  catch(e){if(e.name=='AbortError'){labOut('\n[stopped]\n','stderr');return{ok:false}}labOut('Couldn’t reach the compiler server.\n','stderr');return{ok:false}}}
+
+Object.assign(ACT,{
+  labrun:async()=>{if(LAB&&LAB.running)return;const it=labCur();const code=labSrc();it.src=code;labSave();const info=labInfo(it.lang);const c=labCon();if(c){c.innerHTML='';c.dataset.fresh='0'}labShowErrors([]);
+    if(info.run!='html'&&info.run!='p5'&&info.run!='js'&&info.run!='ts'&&!(info.run=='py'&&/matplotlib|\.plot\(/.test(code)))$('#labprev').innerHTML='<p class="mute">Nothing to preview for this run.</p>';
+    LAB.running=true;labBusy(true);if(LAB.tab=='problems'||LAB.tab=='preview')labTab('console');const t0=performance.now();let r={ok:false};
+    try{if(info.run=='py'){r=await labRunPy(code,it.stdin);if(!r.ok&&r.err){const errs=labParseErrors(r.err,code.split('\n').length);labShowErrors(errs,r.err)}}
+      else if(info.run=='js'||info.run=='html'||info.run=='p5')r=await labRunJS(code,info.run);else if(info.run=='ts')r=await labRunTS(code);else if(info.run=='sql')r=await labRunSQL(code);else r=await labRunRemote(it,code)}
+    finally{LAB.running=false;labBusy(false)}
+    const ms=Math.round(performance.now()-t0);labStatus((r.ok?'✓ Ran':'✗ Stopped with errors')+` · ${ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s'}`);
+    if(!r.ok&&LAB.errs&&LAB.errs.length)labTab('problems');try{track('act',{a:'labrun',l:it.lang})}catch(_){}},
+  labstop:()=>{if(LABPY&&LAB.running){LABPY.terminate();LABPY=null;if(LABPYQ)LABPYQ({ok:false});labOut('\n[stopped]\n','stderr')}if(LAB.ctl)LAB.ctl.abort();if(LAB.frame){LAB.frame.remove();LAB.frame=null;$('#labprev').innerHTML='<p class="mute">Stopped.</p>'}LAB.running=false;labBusy(false);labStatus('Stopped')},
+  labtab:b=>labTab(b.dataset.t),
+  labjump:b=>{const cm=LAB.cm;if(!cm)return;const l=+b.dataset.l-1;cm.focus();cm.setCursor({line:l,ch:0});cm.scrollIntoView({line:l,ch:0},120)},
+  labnew:()=>{const L=labState();const cur=labCur();const lang=cur?cur.lang:'python';const it={id:uid(),name:'program'+(L.items.length+1),lang,src:LABEX[lang]||'',stdin:'',opt:'',t:Date.now()};L.items.push(it);L.cur=it.id;touch();if(!it.src&&labRemoteLang(lang))labTemplate(it).then(()=>renderLab());else renderLab()},
+  labopen:b=>{labSave();labState().cur=b.dataset.id;touch();renderLab()},
+  labdel:b=>{const L=labState();const it=L.items.find(x=>x.id===b.dataset.id);if(!it)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='×';b.classList.remove('sure')}},2500);return}L.items=L.items.filter(x=>x!==it);if(L.cur===it.id)L.cur=(L.items[0]||{}).id;touch();renderLab()},
+  labex:async()=>{const it=labCur();const ex=LABEX[it.lang];if(ex){if(LAB.cm)LAB.cm.setValue(ex);else{it.src=ex;renderLab()}return}await labTemplate(it,true);if(LAB.cm)LAB.cm.setValue(it.src)},
+  labdl:()=>{const it=labCur();const b=new Blob([labSrc()],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(it.name||'program')+'.'+labInfo(it.lang).x;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
+  labzip:async()=>{labSave();try{const Z=await loadJSZip();const z=new Z();const f=z.folder((P.name||'paper').replace(/[^\w -]+/g,'').trim()||'code');const used={};labState().items.forEach(it=>{let n=(it.name||'program')+'.'+labInfo(it.lang).x;while(used[n])n=n.replace(/(\.\w+)$/,'_2$1');used[n]=1;f.file(n,it.src||'')});const b=await z.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(P.name||'code')+' programs.zip';a.click()}catch(e){toast('Couldn’t make the zip')}},
+  labtools:()=>{UI().labtools=!UI().labtools;save();const o=$('.labopts');if(o)o.hidden=!UI().labtools;const b=$('[data-act=labtools]');if(b)b.setAttribute('aria-pressed',!!UI().labtools)},
+  labcopy:()=>{const c=labCon();navigator.clipboard&&navigator.clipboard.writeText(c?c.innerText:'').then(()=>toast('Output copied'))}
+});
+async function labTemplate(it,force){const L=labRemoteLang(it.lang);if(!L)return;await labLangs();const v=(LABLANGS||[]).find(x=>x.l===L);if(!v||!v.tp)return;try{const r=await fetch('/api/template?name='+encodeURIComponent(v.tp));if(r.ok){const j=await r.json();if(j.code&&(force||!String(it.src||'').trim()))it.src=j.code;touch()}}catch(_){}}
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('.lab'))return;const it=labCur();const k=t.dataset.k;if(!k)return;
+  if(k=='lang'){const old=it.lang;it.lang=t.value;it.ver='';const wasEx=!String(it.src||'').trim()||Object.values(LABEX).includes(it.src)||it.tpl;if(wasEx){it.src=LABEX[it.lang]||'';it.tpl=!LABEX[it.lang]}touch();if(wasEx&&!it.src&&labRemoteLang(it.lang))labTemplate(it,true).then(()=>{if(TAB=='lab')renderLab()});else renderLab();return}
+  if(k=='ver'){it.ver=t.value;touch();return}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.closest||!t.closest('.lab'))return;const it=labCur();const k=t.dataset.k;if(!k||k=='lang'||k=='ver')return;if(k=='name'){it.name=t.value.replace(/[\\/:*?"<>|]+/g,'').slice(0,60)||'program';const li=$('.labfiles li.on .labf');if(li)li.lastChild.textContent=it.name}else{it[k]=t.value;if(k=='src')it.tpl=false}labDirty()});
+
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
-window.console.log('[Citenest] build 2026-12-13f');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
+window.console.log('[Citenest] build 2026-12-14a');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }

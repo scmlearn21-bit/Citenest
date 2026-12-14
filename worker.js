@@ -67,9 +67,55 @@ async function meta(raw) {
   return J(out);
 }
 
+
+/* Code lab: compile and run code on Wandbox (free, open-source compiler service) */
+const WB = 'https://wandbox.org/api';
+async function langs() {
+  const cache = caches.default, key = new Request('https://citenest.org/__wb_langs_v1');
+  let hit = await cache.match(key);
+  if (hit) return hit;
+  const r = await fetch(WB + '/list.json', { cf: { cacheTtl: 86400 } });
+  if (!r.ok) return J({ error: 'compiler list unavailable' }, 502);
+  const list = await r.json();
+  const head = n => /head|nightly|dev/i.test(n);
+  const out = list.filter(x => x && x.language && x.name).map(x => ({ n: x.name, l: x.language, v: x.version || '', d: (x['display-name'] || x.name) + (x.version && !String(x['display-name'] || '').includes(x.version) ? ' ' + x.version : ''), tp: (x.templates || [])[0] || '' }))
+    .sort((a, b) => a.l.localeCompare(b.l) || (head(a.n) - head(b.n)) || b.v.localeCompare(a.v, undefined, { numeric: true }));
+  const res = J(out);
+  await cache.put(key, res.clone());
+  return res;
+}
+async function template(name) {
+  if (!/^[\w.+-]{1,80}$/.test(name || '')) return J({ error: 'bad name' }, 400);
+  const r = await fetch(WB + '/template/' + encodeURIComponent(name), { cf: { cacheTtl: 86400 } });
+  if (!r.ok) return J({ error: 'no template' }, 404);
+  const j = await r.json();
+  return J({ code: j.code || '' });
+}
+async function run(req) {
+  let b;
+  try { b = await req.json(); } catch (_) { return J({ error: 'Bad request' }, 400); }
+  const code = String(b.code || ''), compiler = String(b.compiler || '');
+  if (!/^[\w.+-]{1,80}$/.test(compiler)) return J({ error: 'Pick a language' }, 400);
+  if (code.length > 200000) return J({ error: 'That program is too long to run here (200 KB max).' }, 413);
+  const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 45000);
+  try {
+    const r = await fetch(WB + '/compile.json', { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ compiler, code, stdin: String(b.stdin || '').slice(0, 100000), 'compiler-option-raw': String(b.opt || '').slice(0, 2000).split(/\s+/).filter(Boolean).join('\n'), 'runtime-option-raw': String(b.args || '').slice(0, 2000).split(/\s+/).filter(Boolean).join('\n'), save: false }) });
+    const txt = await r.text();
+    if (!r.ok) return J({ error: 'The compiler server had a problem (' + r.status + '). Try again in a bit.' }, 502);
+    const j = JSON.parse(txt);
+    return new Response(JSON.stringify({ status: j.status, signal: j.signal, compiler_message: j.compiler_message || '', program_output: j.program_output || '', program_error: j.program_error || '' }), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+  } catch (e) {
+    return J({ error: e.name === 'AbortError' ? 'It ran too long (45 s limit). Check for a loop that never ends.' : 'Couldn’t reach the compiler server.' }, 504);
+  } finally { clearTimeout(t); }
+}
+
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === '/api/langs') return langs();
+    if (u.pathname === '/api/template') return template(u.searchParams.get('name'));
+    if (u.pathname === '/api/run' && req.method === 'POST') return run(req);
     if (u.pathname === '/api/meta') {
       if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET' } });
       return meta(u.searchParams.get('url') || '');
