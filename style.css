@@ -2228,3 +2228,37 @@ mark.svcm.on{filter:saturate(1.6) brightness(.95)}
 .svmc.done q{filter:grayscale(.6)}
 .svdone{color:var(--ok);font-weight:600;font-size:12px}
 mark.svcm.done{background:transparent!important;border-bottom-style:dotted}
+
+/* ---- source check ---- */
+.sck{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.sck li{display:grid;grid-template-columns:12px 1fr;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.sck li>i{width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--line)}
+.sck li.sck-ok>i,.sck li.sck-info>i{background:#2f9e55}.sck li.sck-warn>i{background:#e0a100}.sck li.sck-bad>i{background:#c0392b}
+.sck li.sck-bad{border-color:#e7a59c;background:color-mix(in srgb,#c0392b 6%,var(--panel))}
+.sck b{font-weight:600}
+.sck-m{margin:4px 0 0;font-size:13.5px}.sck-m.bad{color:#b4372b;font-weight:600}.sck-m.warn{color:#8a5a00}.sck-m.info,.sck-m.ok{color:var(--mute)}
+:root:not([data-theme=light]) .sck-m.bad{color:#ff9a8a}:root:not([data-theme=light]) .sck-m.warn{color:#f3c66b}
+.sck-m a,.sck-m .linkb{font-weight:600;color:var(--mus);background:none;border:0;padding:0;font-size:13px;cursor:pointer;text-decoration:underline}
+.sck-sum{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.sck-b{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--panel2)}
+.sck-b.bad{color:#b4372b}.sck-b.warn{color:#8a5a00}.sck-b.ok{color:#1f7a4d}
+.sck-busy{color:var(--mute);font-size:14px}
+.sck-pill{background:#c0392b;color:#fff;border-radius:99px;font-size:11px;padding:0 6px;margin-left:4px}
+/* ---- citation map ---- */
+.mapwrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.mapcv{flex:999 1 560px;min-width:0;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
+.mapsvg{width:100%;height:auto;display:block;color:var(--mute)}
+.mapl line{stroke:currentColor;stroke-opacity:.35;stroke-width:1.2}.mapl line.mm{stroke:var(--mus);stroke-opacity:.7;stroke-width:1.6}
+.mapn{cursor:pointer;outline:none}
+.mapn circle{fill:var(--mus);stroke:var(--panel);stroke-width:2;transition:r .15s}
+.mapn.sug circle{fill:var(--panel);stroke:#e0793a;stroke-width:2.5;stroke-dasharray:4 3}
+.mapn text{font:600 13px var(--fb);fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--panel2);stroke-width:3px}
+.mapn:hover circle,.mapn:focus-visible circle,.mapn.on circle{stroke:var(--ink);stroke-width:3}
+.mapside{flex:1 1 260px;min-width:0;font-size:14px}
+.mapside h3{font-size:16px;margin:0 0 6px}
+.mapside .linkb{background:none;border:0;padding:0;color:var(--mus);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.mapsug{padding-left:18px;margin:0;display:grid;gap:8px;font-size:13.5px}
+/* ---- PDF → box ---- */
+.pdfbmenu{position:absolute;z-index:31;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:4px;display:grid;min-width:180px}
+.pdfbmenu button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:6px;font:inherit;color:var(--ink);cursor:pointer}
+.pdfbmenu button:hover,.pdfbmenu button:focus{background:var(--panel2);outline:none}
