@@ -1242,6 +1242,7 @@ begin
   return sid;
 end $$;
 grant execute on function public.cn_school_join(text, text, text, text, text, text, text) to authenticated;
+drop function if exists public.cn_teacher_queue();
 create or replace function public.cn_teacher_queue() returns table(school_id uuid, user_id uuid, school text, name text, email text, note text, joined_at timestamptz, role text) language sql stable security definer set search_path = public as $$
   select m.school_id, m.user_id, s.name, coalesce(p.name,''), u.email::text, m.note, m.joined_at, m.role
   from school_members m join schools s on s.id = m.school_id join auth.users u on u.id = m.user_id left join profiles p on p.id = m.user_id
