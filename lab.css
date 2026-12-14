@@ -507,6 +507,13 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 :root[data-look=ocean] :is(h1,.tdh){letter-spacing:-.015em}
 :root[data-look=ocean] ::selection{background:color-mix(in srgb,var(--mus) 22%,transparent)}
 
+:root[data-look=ocean] :is(.btn,.hbtn.pri,.labrun,.wnew):not(.danger):not(.bad){--tl:#0e7490;color:#fff!important;border:1px solid rgba(9,92,115,.55)!important;border-radius:12px!important;font-weight:600;letter-spacing:.005em;text-shadow:0 1px 1px rgba(0,40,50,.25);
+  background-color:var(--tl)!important;background-image:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.32) 48%,transparent 62%),linear-gradient(180deg,#1688a3 0%,#0e7490 60%,#0c6c87 100%)!important;background-size:260% 100%,100% 100%!important;background-position:130% 0,0 0!important;background-repeat:no-repeat!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 1px 2px rgba(14,116,144,.25),0 10px 24px -10px rgba(14,116,144,.65)!important}
+:root[data-look=ocean] :is(.btn,.hbtn.pri,.labrun,.wnew):not(.danger):not(.bad):hover{background-position:-30% 0,0 0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 2px 4px rgba(14,116,144,.25),0 16px 32px -12px rgba(14,116,144,.75)!important}
+:root[data-look=ocean] :is(.btn,.hbtn.pri,.labrun,.wnew):not(.danger):not(.bad):focus-visible{outline:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 0 0 3px rgba(255,255,255,.9),0 0 0 5px rgba(14,116,144,.55)!important}
+:root[data-look=ocean] :is(.ghost,.hbtn.sec){border-radius:12px!important}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}
