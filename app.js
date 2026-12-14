@@ -2245,6 +2245,7 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 14, 2026',[
+  ['new','Typing check for class papers. Auto-typing tools that “type like a student” get caught: text that shows up without key presses, text written in by an extension, typing while the tab isn’t open, and robot-steady typing. Teachers see it in the writing report.'],
   ['new','Math snippets works like Desmos now: type / for a fraction, ^ for a power, sqrt or pi, and it turns into real math as you go. LaTeX and Markdown show up underneath, ready to copy.'],
   ['new','Students get their own Today panel on Classes: what’s due this week, what’s missing, and what your teacher just handed back.'],
   ['new','Search is in the paper view too (top right, or Ctrl K), so you can jump anywhere without leaving your draft.'],
@@ -5648,7 +5649,7 @@ function lockPaint(){const r=RL();if(!r)return;
   dis('#d-fmt',!!(r.fmtLock&&r.fmt));dis('#d-font,#d-fs,#d-lh,#d-ind',!!r.lookLock);dis('[data-act=tplchange]',!!r.tplLock);
   const bar=$('#main .bar');if(bar&&!$('#clsbar')){const locks=[r.tplLock&&'template',r.fmtLock&&r.fmt&&(FMTN[r.fmt]||r.fmt),r.modes&&r.modes.length<Object.keys(MODEN).length&&'writing mode',r.lookLock&&'font and spacing',r.paste=='block'&&'pasting off',...FEATS.filter(([k])=>r.feat&&r.feat[k]===false).map(([,t])=>t.toLowerCase())].filter(Boolean);
     const d=document.createElement('div');d.id='clsbar';d.className='smpbar clsbar';d.setAttribute('role','note');
-    d.innerHTML=`<span><b>${esc(P.cls.cn)} · ${esc(P.cls.an)}</b>${P.cls.due?` · ${esc(dueTxt(P.cls.due,P.cls.dt))}`:''} · <a href="#asg/${P.cls.a}">assignment</a>${locks.length?`<br><span class="mute">Set by your teacher: ${esc(locks.join(', '))}${r.paste=='flag'?' · pastes are flagged':''}</span>`:''}<br><span class="mute">Your teacher can replay how this paper was written, including anything pasted in.</span></span>${P.cls.turned?`<span class="asgok">Turned in ✓</span>`:`<button class="btn sm" data-act="clsturnin">Turn in</button>`}`;bar.after(d)}}
+    d.innerHTML=`<span><b>${esc(P.cls.cn)} · ${esc(P.cls.an)}</b>${P.cls.due?` · ${esc(dueTxt(P.cls.due,P.cls.dt))}`:''} · <a href="#asg/${P.cls.a}">assignment</a>${locks.length?`<br><span class="mute">Set by your teacher: ${esc(locks.join(', '))}${r.paste=='flag'?' · pastes are flagged':''}</span>`:''}<br><span class="mute">Your teacher can replay how this paper was written, including anything pasted in or typed by an outside tool.</span></span>${P.cls.turned?`<span class="asgok">Turned in ✓</span>`:`<button class="btn sm" data-act="clsturnin">Turn in</button>`}`;bar.after(d)}}
 document.addEventListener('click',e=>{const r=RL();if(!r)return;const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   const stop=w=>{e.preventDefault();e.stopImmediatePropagation();lockToast(w)};
   if(a=='mode'&&r.modes&&!r.modes.includes(b.dataset.m))return stop(MODEN[b.dataset.m]+' mode');
@@ -7990,6 +7991,56 @@ function tpvShow(id){if(!id||id===TPV)return;TPV=id;const a=$('#tprev');if(!a)re
 document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.tsplit-l .tcard[data-act=tplpick]');if(c&&c.dataset.id)tpvShow(c.dataset.id)});
 document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.closest('.tsplit-l .tcard[data-act=tplpick]');if(c&&c.dataset.id)tpvShow(c.dataset.id)});
 /* end template preview */
+
+
+
+/* ---- typing check ---- */
+const TCK={lastKey:0,lastAct:0,lastBI:0,app:0,lastKD:0,comp:false,ed:null,len:0,warnAt:0,burst:0,burstT:0};
+{const _ec=document.execCommand;document.execCommand=function(){TCK.app=Date.now();return _ec.apply(document,arguments)}}
+function tcOn(){return typeof P!='undefined'&&P&&P.cls&&/^#p\//.test(location.hash)&&!(typeof LIVE!='undefined'&&LIVE&&LIVE.pid===P.id)}
+function tcEl(t){if(!t||!t.closest)return false;if(t.closest('#modal,.mbox,.cpal,header,#labdock,.svside,.ptabs,.tour,#rtov'))return false;return !!(t.isContentEditable||t.tagName=='TEXTAREA'||t.closest('.CodeMirror'))}
+function tcI(){const p=P;if(!p.integ||p.integ.v!==1)p.integ={v:1,keys:0,chars:0,nokey:0,hidden:0,foreign:0,bs:0,iv:[]};return p.integ}
+function tcFlag(kind,n){const I=tcI();I[kind]+=n;const now=Date.now();if(now-TCK.burstT>12000){TCK.burst=0}TCK.burstT=now;TCK.burst+=n;
+  if(TCK.burst>=40&&now-TCK.warnAt>60000){TCK.warnAt=now;tcWarn(kind)}}
+function tcWarn(kind){let w=$('#tcwarn');if(!w){w=document.createElement('div');w.id='tcwarn';w.setAttribute('role','alert');document.body.appendChild(w)}
+  w.innerHTML=`<b>Something other than your keyboard is typing into this paper.</b><span>${kind=='hidden'?'Text was typed while you were in another tab or window.':'If a typing tool or extension is running, turn it off.'} This shows up in your teacher’s writing report. Voice typing is fine. Your teacher will see it was dictated.</span><button class="ghost sm" data-act="tcok">OK</button>`;w.hidden=false}
+ACT.tcok=()=>{const w=$('#tcwarn');if(w)w.hidden=true};
+document.addEventListener('pointerdown',e=>{if(e.isTrusted)TCK.lastAct=Date.now()},true);
+['paste','drop','cut','compositionupdate'].forEach(t=>document.addEventListener(t,e=>{if(e.isTrusted)TCK.lastAct=Date.now()},true));
+document.addEventListener('compositionstart',()=>{TCK.comp=true;TCK.lastAct=Date.now()},true);
+document.addEventListener('compositionend',()=>{TCK.comp=false;TCK.lastAct=Date.now()},true);
+document.addEventListener('keydown',e=>{if(!e.isTrusted)return;TCK.lastKey=TCK.lastAct=Date.now();if(!tcOn()||!tcEl(e.target))return;const I=tcI(),now=performance.now();
+  if(e.key&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){I.keys++;if(TCK.lastKD&&now-TCK.lastKD<1500){const d=Math.round(now-TCK.lastKD);I.iv.push(d);if(I.iv.length>800)I.iv.splice(0,I.iv.length-800);(I.w=I.w||[]).push(d);if(I.w.length>=100){const m=I.w.reduce((a,b)=>a+b,0)/I.w.length,sd=Math.sqrt(I.w.reduce((a,b)=>a+(b-m)**2,0)/I.w.length);I.wins=(I.wins||0)+1;if(m>0&&sd/m<0.3)I.steady=(I.steady||0)+1;I.w=[]}}TCK.lastKD=now}
+  else if(e.key=='Backspace'||e.key=='Delete')I.bs++},true);
+document.addEventListener('beforeinput',e=>{TCK.lastBI=Date.now();if(!tcOn()||!tcEl(e.target))return;if(e.inputType!=='insertText')return;const n=(e.data||'').length;if(!n)return;const I=tcI();I.chars+=n;
+  if(!e.isTrusted)return tcFlag('foreign',n);
+  if(!TCK.comp&&Date.now()-TCK.lastKey>1500)tcFlag('nokey',n);
+  if(document.hidden||!document.hasFocus())tcFlag('hidden',n)},true);
+document.addEventListener('input',e=>{if(!tcOn()||!tcEl(e.target))return;if(!/^insert(Text|HTML)$/.test(e.inputType||''))return;const now=Date.now();
+  if(now-TCK.lastBI<60||now-TCK.app<60)return;const n=(e.data||'').length||0;if(n)tcFlag('foreign',n)},true);
+// text that appears in the editor with nobody touching anything = written in by something outside Citenest
+let TCMO=null,TCT=0;
+function tcWatch(){const ed=document.getElementById('ed');if(ed===TCK.ed)return;TCK.ed=ed;TCK.len=ed?ed.textContent.length:0;if(TCMO)TCMO.disconnect();if(!ed)return;
+  TCMO=new MutationObserver(()=>{clearTimeout(TCT);TCT=setTimeout(()=>{if(!document.body.contains(ed))return;const L=ed.textContent.length,d=L-TCK.len;TCK.len=L;
+    if(d>10&&tcOn()&&Date.now()-Math.max(TCK.lastAct,TCK.lastKey,TCK.app)>700)tcFlag('foreign',d)},250)});
+  TCMO.observe(ed,{subtree:true,childList:true,characterData:true})}
+setInterval(()=>{try{if(tcOn())tcWatch();else if(TCMO){TCMO.disconnect();TCMO=null;TCK.ed=null}}catch(_){}},1500);
+function typingSummary(p){const I=p&&p.integ;if(!I||(I.keys+I.chars)<150)return null;const iv=I.iv.filter(x=>x>15&&x<1500);let cv=null;
+  if(iv.length>=150){const m=iv.reduce((a,b)=>a+b,0)/iv.length,sd=Math.sqrt(iv.reduce((a,b)=>a+(b-m)**2,0)/iv.length);cv=Math.round(sd/m*100)/100}
+  const bs=I.keys?Math.round(I.bs/I.keys*1000)/10:0,f=[];
+  if(I.nokey>=150)f.push('nokey');if(I.foreign>=150)f.push('foreign');if(I.hidden>=150)f.push('hidden');if((I.steady||0)>=2)f.push('rhythm');if(I.keys>=2000&&bs<1)f.push('noerr');
+  return{keys:I.keys,nokey:I.nokey,foreign:I.foreign,hidden:I.hidden,cv,bs,steady:I.steady||0,wins:I.wins||0,flags:f}}
+{const _ss=subStats;subStats=function(p){const st=_ss.apply(this,arguments)||{};try{const t=typingSummary(p);if(t)st.typing=t}catch(_){}return st}}
+function typingHTML(s){const t=s&&s.stats&&s.stats.typing;if(!t)return'';const f=t.flags||[];
+  const row=(ok,txt)=>`<li class="${ok?'tcok':'tcbad'}">${ok?'✓':'!'} ${txt}</li>`;
+  const items=[row(!f.includes('foreign'),f.includes('foreign')?`${t.foreign.toLocaleString()} characters were written in by something outside Citenest (like a typing extension)`:'Nothing outside Citenest wrote into the paper'),
+    row(!f.includes('nokey'),f.includes('nokey')?`${t.nokey.toLocaleString()} characters came in without key presses (voice typing, or an auto-typing tool)`:'Text came from real key presses'),
+    row(!f.includes('hidden'),f.includes('hidden')?`${t.hidden.toLocaleString()} characters were typed while the tab wasn’t open in front`:'Typed with Citenest open in front'),
+    row(!f.includes('rhythm'),!t.wins&&t.cv==null?'Not enough typing to check the rhythm':f.includes('rhythm')?`Typing rhythm was machine-steady in ${t.steady} of ${t.wins} stretches of typing`:'Typing rhythm looks human'),
+    ...(f.includes('noerr')?[row(false,'Almost no backspaces across a lot of typing')]:[])];
+  return`<div class="svcard tccard ${f.length?'tcwarnc':''}"><h3>Typing check</h3><p class="mute" style="font-size:12.5px;margin:0 0 8px">${f.length?'Some typing didn’t look like a student at a keyboard. Talk with them before deciding anything.':'Looks like it was typed by hand.'}</p><ul>${items.join('')}</ul></div>`}
+{const _sr2=svReport;svReport=function(){return typingHTML(SV&&SV.s)+_sr2.apply(this,arguments)}}
+/* end typing check */
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
