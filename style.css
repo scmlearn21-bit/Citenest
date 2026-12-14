@@ -2627,6 +2627,13 @@ div.row:has(+.gwrap){margin-top:34px!important;margin-bottom:10px!important}
 .tmlive{color:#c0392b!important}
 :root[data-theme=dark] .tmlive,:root:not([data-theme]) .tmlive{color:#ff8a80!important}
 
+/* loading skeleton */
+.skel{display:grid;gap:10px;padding:6px 0;max-width:640px}
+.skel i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 0%,color-mix(in srgb,var(--ink) 12%,transparent) 40%,color-mix(in srgb,var(--ink) 6%,transparent) 80%);background-size:300% 100%;animation:cnShimmer 1.4s ease-in-out infinite}
+.skel i:nth-child(1){width:42%;height:18px}.skel i:nth-child(2){width:88%}.skel i:nth-child(3){width:64%}
+@keyframes cnShimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.skel i{animation:none}}
+
 /* ===== motion layer ===== */
 .mnav.has-ind{position:relative;isolation:isolate}
 .mnav.has-ind .mn-top[aria-current]::after{display:none!important}
