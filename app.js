@@ -4241,7 +4241,7 @@ wzmode:b=>{WZ.mode=b.dataset.m;$$('[data-act=wzmode]').forEach(x=>x.setAttribute
 wzcreate:()=>{if(!WZ)renderNew();wzCreate()},
 wzcancel:()=>{WZ=null;location.hash=''},
 importpick:()=>importPick(),
-settheme:b=>{UI().theme=b.dataset.t;save();applyTheme();$$('.thc').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.t==b.dataset.t)))},
+settheme:b=>{UI().theme=b.dataset.t;save();if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(()=>applyTheme());else applyTheme();$$('.thc').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.t==b.dataset.t)))},
 resetlayout:()=>{const u=UI();delete u.sw;delete u.split;delete u.dw;delete u.edhide;u.sidecol=false;save();toast('Panels reset');renderSettings()},
 dldata:()=>{const b=new Blob([JSON.stringify({exported:new Date().toISOString(),papers:S.papers},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='citenest-data.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},
 retour:()=>{location.hash='';setTimeout(()=>tour(0),300)},
