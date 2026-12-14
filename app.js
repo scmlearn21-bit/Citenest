@@ -7048,7 +7048,7 @@ ${W.length?`<section class="cbsec"><h2 class="cbh">Papers turned in per week</h2
 <section class="cbsec"><h2 class="cbh">Admins</h2><div class="row" style="gap:6px;flex-wrap:wrap">${(d.admins||[]).map(a=>`<span class="stchip">${esc(a.name||a.email)}</span>`).join('')}</div><div class="row" style="gap:8px;margin-top:10px;max-width:520px"><input id="schadm" type="email" placeholder="colleague@school.org" aria-label="Email of a new admin" style="flex:1"><button class="ghost sm" data-act="schadd">Add admin</button></div></section>`;SCHD=d}
 let SCHSEL=null,SCHD=null;
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.schsel!=null){SCHSEL=e.target.value;renderSchool()}});
-{const _rc4=renderClasses;renderClasses=async function(){await _rc4.apply(this,arguments);try{if(!USER||!sb)return;const r=await sb.rpc('cn_my_schools');const n=(r.data||[]).length;const body=$('#pbody');if(!body||$('.schlink'))return;const me=await myProfile();if(!n&&!(me&&me.level=='teacher'))return;body.insertAdjacentHTML('afterbegin',`<a class="schlink" href="#school">${n?'School dashboard':'Set up your school’s dashboard'} →</a>`)}catch(_){}}}
+{const _rc4=renderClasses;renderClasses=async function(){await _rc4.apply(this,arguments);try{if(!USER||!sb)return;const r=await sb.rpc('cn_my_schools');const n=(r.data||[]).length;const body=$('#pbody');if(!body||$('.schlink'))return;const me=await myProfile();if(!n&&!(me&&me.level=='teacher'))return;body.insertAdjacentHTML('afterbegin',`<a class="schlink" href="#school">${n?'School dashboard':'Your school'} →</a>`)}catch(_){}}}
 
 /* ---- clip from the browser extension ---- */
 function routeClip(raw){let d=null;try{d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw).replace(/-/g,'+').replace(/_/g,'/')))))}catch(_){}renderHome();if(!d||!d.title){toast('That clip didn’t come through');return}
@@ -7884,11 +7884,11 @@ function schFindPaint(){const b=$('#schbox');if(!b)return;const F=SCHF;
   if(F.busy)list=`<div class="bookload" role="status" aria-label="Searching"><span class="bl-stack" aria-hidden="true"><i></i><i></i><i></i></span><span class="bl-t">Searching</span></div>`;
   else if(F.err)list=`<p class="err">${esc(F.err)}</p>`;
   else if(F.res&&!F.res.length)list=`<p class="mute">No ${F.kind=='college'?'colleges':'high schools'} found there. Try a nearby ZIP code, or type part of the name.</p>`;
-  else if(F.res)list=`<div class="schres">${F.res.map((r,i)=>`<div class="schr"><div><b>${esc(r.name)}</b><span class="mute">${esc([r.city,r.state].filter(Boolean).join(', '))}${r.mi!=null?` · ${r.mi} mi away`:''}${r.private?' · private':''}</span></div><button class="ghost sm" data-act="schpick" data-i="${i}">Set up</button></div>`).join('')}</div><p class="mute" style="font-size:12.5px;margin-top:10px">Schools come from the U.S. Department of Education’s official directory. Don’t see yours? <a href="#" data-act="feedback">Tell us</a>.</p>`;
-  b.innerHTML=`<div class="schsetup schfind"><h2>Set up your school</h2><p class="mute">See every teacher at your school who uses Citenest, how many students they reach, and how much work moves through it. You become the school’s admin and can add others.</p>
+  else if(F.res)list=`<div class="schres">${F.res.map((r,i)=>`<div class="schr"><div><b>${esc(r.name)}</b><span class="mute">${esc([r.city,r.state].filter(Boolean).join(', '))}${r.mi!=null?` · ${r.mi} mi away`:''}${r.private?' · private':''}</span></div><button class="ghost sm" data-act="schpick" data-i="${i}">Join</button></div>`).join('')}</div><p class="mute" style="font-size:12.5px;margin-top:10px">Schools come from the U.S. Department of Education’s official directory. Don’t see yours? <a href="#" data-act="feedback">Tell us</a>.</p>`;
+  b.innerHTML=`<div class="schsetup schfind"><h2>Join your school</h2><p class="mute">Find your school and join it. Every school is already on Citenest. They come from the U.S. Department of Education’s official list.</p>
 <p class="schstep">1. What kind of school?</p><div class="schkinds">${card('hs','High school','Public or private',IHS)}${card('college','College or university','Community colleges too',ICO)}</div>
 ${F.kind?`<p class="schstep">2. Find it</p><form class="schq" data-schq><input id="schzip" inputmode="numeric" maxlength="5" placeholder="ZIP code" value="${esc(F.zip)}" aria-label="ZIP code"><input id="schname" maxlength="60" placeholder="or part of the name (optional)" value="${esc(F.q)}" aria-label="School name"><button class="btn" type="submit">Find</button></form>${list}`:''}
-<p class="mute" style="font-size:12.5px;margin-top:14px">Teachers are matched by your email domain (the part after the @), so use your school email.</p></div>`;
+</div>`;
   if(F.kind&&!F.res&&!F.busy){const z=$('#schzip');if(z)z.focus()}}
 async function schSearch(){const F=SCHF;F.zip=($('#schzip')||{}).value||'';F.q=($('#schname')||{}).value||'';F.zip=F.zip.replace(/\D/g,'');
   if(F.zip.length!==5&&F.q.trim().length<3){F.err='Type a 5-digit ZIP code, or at least 3 letters of the school’s name.';F.res=null;schFindPaint();return}
@@ -7900,6 +7900,33 @@ Object.assign(ACT,{schkind:b=>{SCHF.kind=b.dataset.k;SCHF.res=null;SCHF.err='';s
   schpick:async b=>{const r=(SCHF.res||[])[+b.dataset.i];if(!r)return;b.disabled=true;b.textContent='Setting up…';
     try{const x=await sb.rpc('cn_school_create2',{dir_id:r.id,nm:r.name,knd:r.kind,cty:r.city||'',st:r.state||''});if(x.error)throw x.error;SCHSEL=x.data;SCHF={kind:'',zip:'',q:'',res:null,busy:false,err:''};renderSchool()}
     catch(e){b.disabled=false;b.textContent='Set up';const m=e.message||'';toast(/cn_school_create2|function|schema cache/i.test(m)?(isCreator()?'Run run-this-step24-schools.sql in Supabase first':'School setup isn’t turned on yet'):m||'Couldn’t set it up')}}});
+
+/* ---- join your school (directory) + admin requests ---- */
+let MYSCH=null;
+async function schJoinedPaint(){const b=$('#schbox');if(!b)return;const m=MYSCH;
+  let queue='';if(isCreator()){try{const r=await sb.rpc('cn_school_admin_queue');if(!r.error&&r.data&&r.data.length)queue=`<section class="cbsec schq2"><h2 class="cbh">Admin requests (${r.data.length})</h2>${r.data.map(q=>`<div class="schr"><div><b>${esc(q.name||q.email)} · ${esc(q.school)}</b><span class="mute">${esc(q.email)}${q.note?' · “'+esc(q.note)+'”':''}</span></div><div class="row" style="gap:6px"><button class="ghost sm" data-act="schdecide" data-id="${q.id}" data-ok="0">Decline</button><button class="btn sm" data-act="schdecide" data-id="${q.id}" data-ok="1">Approve</button></div></div>`).join('')}</section>`}catch(_){}}
+  if(!m){b.innerHTML=queue;schFindPaint(true);return}
+  b.innerHTML=queue+`<div class="schme"><span class="schki" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/></svg></span><div><p class="schstep" style="margin:0 0 4px">Your school</p><h2>${esc(m.name)}</h2><p class="mute">${esc([m.city,m.state].filter(Boolean).join(', '))}${m.members?` · ${m.members} ${m.members==1?'person':'people'} on Citenest`:''}</p></div></div>
+<div class="schmeacts">${m.admin?'':m.requested?'<p class="mute">Your request to be a school admin is waiting for review. We’ll email you.</p>':`<p class="mute">School admins see the school dashboard: every teacher using Citenest and how much work moves through it. Admin access is checked by the Citenest team.</p><button class="ghost sm" data-act="schreq">Request admin access</button>`}<button class="ghost sm" data-act="schleave">Change school</button></div>`}
+const _schFindPaint0=schFindPaint;
+schFindPaint=function(append){if(!append){return _schFindPaint0()}const b=$('#schbox');const keep=b.innerHTML;_schFindPaint0();b.insertAdjacentHTML('afterbegin',keep)};
+{const _rs=renderSchool;renderSchool=async function(){
+  if(!USER||!USER.id||!sb)return _rs.apply(this,arguments);
+  let mine=[];try{const r=await sb.rpc('cn_my_schools');mine=r.data||[]}catch(_){}
+  if(mine.length&&!SCHJOINVIEW)return _rs.apply(this,arguments);
+  document.title='School · Citenest';root.innerHTML=pageShell('Your school','<div id="schbox"><div class="bookload" role="status" aria-label="Loading"><span class="bl-stack" aria-hidden="true"><i></i><i></i><i></i></span><span class="bl-t">Loading</span></div></div>',true);paintAcct();
+  try{const r=await sb.rpc('cn_my_school');if(r.error)throw r.error;MYSCH=r.data||null}catch(e){const b=$('#schbox');if(b)b.innerHTML=isCreator()?'<p class="mute">Run <b>run-this-step25-join-school.sql</b> in Supabase to turn on school joining.</p>':'<p class="mute">Schools aren’t turned on yet. Check back soon.</p>';return}
+  schJoinedPaint()}}
+let SCHJOINVIEW=false;
+Object.assign(ACT,{
+  schpick:async b=>{const r=(SCHF.res||[])[+b.dataset.i];if(!r)return;b.disabled=true;b.textContent='Joining…';
+    try{const x=await sb.rpc('cn_school_join',{dir_id:r.id,nm:r.name,knd:r.kind,cty:r.city||'',st:r.state||''});if(x.error)throw x.error;SCHF={kind:'',zip:'',q:'',res:null,busy:false,err:''};toast('You joined '+r.name);renderSchool()}
+    catch(e){b.disabled=false;b.textContent='Join';toast(e.message||'Couldn’t join')}},
+  schleave:async()=>{if(!confirm('Leave this school? You can join another one right after.'))return;try{await sb.rpc('cn_school_leave')}catch(_){}MYSCH=null;renderSchool()},
+  schreq:()=>{dModal('Request admin access',`<p class="mute">Tell us your role at ${esc(MYSCH&&MYSCH.name||'your school')}. Use your school email account if you can, it makes checking faster.</p><textarea id="schreqn" rows="3" maxlength="500" placeholder="e.g. I’m the English department chair"></textarea><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-act="schreqgo">Send request</button></div>`)},
+  schreqgo:async b=>{b.disabled=true;try{const r=await sb.rpc('cn_school_request_admin',{sid:MYSCH.id,note:($('#schreqn')||{}).value||''});if(r.error)throw r.error;$('#modal').hidden=true;toast('Request sent');renderSchool()}catch(e){b.disabled=false;toast(e.message||'Couldn’t send')}},
+  schdecide:async b=>{b.disabled=true;try{const r=await sb.rpc('cn_school_admin_decide',{rid:+b.dataset.id,ok:b.dataset.ok=='1'});if(r.error)throw r.error;toast(b.dataset.ok=='1'?'Approved':'Declined');renderSchool()}catch(e){b.disabled=false;toast(e.message||'Couldn’t save')}}});
+/* end join school */
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }

@@ -1013,3 +1013,99 @@ end $$;
 grant execute on function public.cn_school_create2(text, text, text, text, text) to authenticated;
 -- the old free-typed school setup is turned off
 revoke execute on function public.cn_school_create(text) from authenticated, anon, public;
+
+-- 25. Join your school (no one sets up schools; admin access is approved by the Citenest team). Safe to run again.
+alter table public.schools alter column domain drop not null;
+create table if not exists public.school_members(
+  school_id uuid not null references public.schools(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  joined_at timestamptz not null default now(),
+  primary key (school_id, user_id)
+);
+alter table public.school_members enable row level security;
+drop policy if exists "see my school memberships" on public.school_members;
+create policy "see my school memberships" on public.school_members for select to authenticated using (user_id = auth.uid());
+create table if not exists public.school_admin_requests(
+  id bigint generated always as identity primary key,
+  school_id uuid not null references public.schools(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  note text check (char_length(note) <= 500),
+  status text not null default 'pending' check (status in ('pending','approved','declined')),
+  created_at timestamptz not null default now()
+);
+alter table public.school_admin_requests enable row level security;
+drop policy if exists "see my admin requests" on public.school_admin_requests;
+create policy "see my admin requests" on public.school_admin_requests for select to authenticated using (user_id = auth.uid());
+
+-- join (the school record comes from the official directory the first time anyone joins it)
+create or replace function public.cn_school_join(dir_id text, nm text, knd text, cty text, st text) returns uuid language plpgsql security definer set search_path = public as $$
+declare d text := lower(trim(dir_id)); sid uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if upper(d) !~ '^(NCES|PSS|IPEDS):[A-Z0-9]{6,12}$' then raise exception 'Pick your school from the list'; end if;
+  if knd not in ('hs','college') then raise exception 'Pick high school or college'; end if;
+  select id into sid from schools s where s.dir_id = d;
+  if sid is null then
+    if length(trim(coalesce(nm,''))) < 3 then raise exception 'Pick your school from the list'; end if;
+    insert into schools(name, dir_id, kind, city, state) values (left(trim(nm),120), d, knd, left(trim(coalesce(cty,'')),60), upper(left(trim(coalesce(st,'')),2))) returning id into sid;
+  end if;
+  delete from school_members where user_id = auth.uid() and school_id <> sid;
+  insert into school_members(school_id, user_id) values (sid, auth.uid()) on conflict do nothing;
+  return sid;
+end $$;
+grant execute on function public.cn_school_join(text, text, text, text, text) to authenticated;
+create or replace function public.cn_school_leave() returns void language sql security definer set search_path = public as $$
+  delete from school_members where user_id = auth.uid() $$;
+grant execute on function public.cn_school_leave() to authenticated;
+create or replace function public.cn_my_school() returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('id', s.id, 'name', s.name, 'city', s.city, 'state', s.state, 'kind', s.kind,
+    'members', (select count(*) from school_members m2 where m2.school_id = s.id),
+    'admin', exists(select 1 from school_admins a where a.school_id = s.id and a.user_id = auth.uid()),
+    'requested', exists(select 1 from school_admin_requests r where r.school_id = s.id and r.user_id = auth.uid() and r.status = 'pending'))
+  from school_members m join schools s on s.id = m.school_id where m.user_id = auth.uid() limit 1 $$;
+grant execute on function public.cn_my_school() to authenticated;
+
+-- ask to be an admin; the Citenest team approves
+create or replace function public.cn_school_request_admin(sid uuid, note text) returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists(select 1 from school_members where school_id = sid and user_id = auth.uid()) then raise exception 'Join the school first'; end if;
+  if exists(select 1 from school_admin_requests where school_id = sid and user_id = auth.uid() and status = 'pending') then return; end if;
+  insert into school_admin_requests(school_id, user_id, note) values (sid, auth.uid(), left(coalesce(note,''),500));
+end $$;
+grant execute on function public.cn_school_request_admin(uuid, text) to authenticated;
+create or replace function public.cn_school_admin_queue() returns table(id bigint, school text, city text, state text, name text, email text, note text, created_at timestamptz) language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.cn_is_admin() then raise exception 'not allowed'; end if;
+  return query select r.id, s.name, s.city, s.state, coalesce(p.name,''), u.email::text, r.note, r.created_at
+    from school_admin_requests r join schools s on s.id = r.school_id join auth.users u on u.id = r.user_id left join profiles p on p.id = r.user_id
+    where r.status = 'pending' order by r.created_at;
+end $$;
+grant execute on function public.cn_school_admin_queue() to authenticated;
+create or replace function public.cn_school_admin_decide(rid bigint, ok boolean) returns void language plpgsql security definer set search_path = public as $$
+declare r record; dom text;
+begin
+  if not public.cn_is_admin() then raise exception 'not allowed'; end if;
+  select * into r from school_admin_requests where id = rid and status = 'pending';
+  if r is null then return; end if;
+  update school_admin_requests set status = case when ok then 'approved' else 'declined' end where id = rid;
+  if ok then
+    insert into school_admins(school_id, user_id) values (r.school_id, r.user_id) on conflict do nothing;
+    select split_part(lower(email), '@', 2) into dom from auth.users where id = r.user_id;
+    if dom is not null and dom not in ('gmail.com','googlemail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','aol.com','proton.me','protonmail.com','live.com','msn.com')
+       and not exists(select 1 from schools where domain = dom) then
+      update schools set domain = dom where id = r.school_id and domain is null;
+    end if;
+  end if;
+end $$;
+grant execute on function public.cn_school_admin_decide(bigint, boolean) to authenticated;
+
+-- people with Citenest team emails see the dashboard of the school they join
+create or replace function public.cn_my_schools() returns setof schools language sql stable security definer set search_path = public as $$
+  select s.* from schools s where exists(select 1 from school_admins a where a.school_id = s.id and a.user_id = auth.uid())
+    or (public.cn_is_admin() and exists(select 1 from school_members m where m.school_id = s.id and m.user_id = auth.uid())) $$;
+grant execute on function public.cn_my_schools() to authenticated;
+-- nobody else can set up a school by themselves anymore
+do $$ begin
+  begin revoke execute on function public.cn_school_create(text) from authenticated, anon, public; exception when undefined_function then null; end;
+  begin revoke execute on function public.cn_school_create2(text, text, text, text, text) from authenticated, anon, public; exception when undefined_function then null; end;
+end $$;
