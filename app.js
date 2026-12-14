@@ -2220,6 +2220,9 @@ async function loadDueSoon(){if(!sb||!USER||!USER.id)return;try{const mem=await 
 // Add new changelog entries at the TOP. Each: [date, [notes...]]
 const CHANGELOG=[
  ['Dec 13, 2026 · glow up',[
+  ['new','Check my sources (in the Sources tab): it flags anything that’s been retracted or corrected, preprints that got published for real, and links that are dead. Basically saves you from citing something that got debunked 😬'],
+  ['new','Map my sources: see how your sources cite each other, plus the papers they all keep pointing to that you might be missing. One click to add them.'],
+  ['new','Read a PDF: highlight a passage and drop it straight into one of your boxes, with the citation and page number already attached.'],
   ['new','Citenest got a glow up ✨ New colors (we’re calling it Ocean) and new fonts. Miss the old dark look? It’s still in Settings → Appearance as Dark (classic).'],
   ['new','Teachers: comments now show up as little bubbles right next to the sentence they’re about, instead of a list off to the side. You can pick your highlight color too.'],
   ['new','Students and teachers can reply to comments and mark them resolved, so feedback is an actual conversation now.'],
@@ -7042,6 +7045,110 @@ Object.assign(ACT,{
 {const _ah3=asgHead;asgHead=function(D,a){let h=_ah3.apply(this,arguments);if(D.isT&&!D.ta)h=h.replace('<button class="ghost sm" data-act="asgproj"',`<button class="ghost sm" data-act="gcmodal2" title="Post to Google Classroom and send grades back">${a.settings&&a.settings.gc?'✓ ':''}Google Classroom</button><button class="ghost sm" data-act="asgproj"`);return h}}
 {const _tl=tmLabel;tmLabel=e=>({t_tstart:'Started the timer',t_time_up:'Ran out of time (turned in)'}[e.kind]||_tl(e))}
 
+
+/* ==================== Round 4: source check (retractions), citation map, PDF highlight → box ==================== */
+const srcDoi=s=>{const m=String([s.doi,s.url,s.note,s.link].filter(Boolean).join(' ')).match(/10\.\d{4,9}\/[^\s"<>?#]+/);return m?m[0].replace(/[.,;)\]]+$/,'').toLowerCase():''};
+const tnorm=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function tsim(a,b){a=new Set(tnorm(a).split(' ').filter(w=>w.length>2));b=new Set(tnorm(b).split(' ').filter(w=>w.length>2));if(!a.size||!b.size)return 0;let n=0;a.forEach(w=>{if(b.has(w))n++});return n/Math.max(a.size,b.size)}
+async function poolMap(arr,n,fn){const out=new Array(arr.length);let i=0;await Promise.all(Array.from({length:Math.min(n,arr.length)},async()=>{while(i<arr.length){const k=i++;try{out[k]=await fn(arr[k],k)}catch(e){out[k]={err:e}}}}));return out}
+
+/* ---- 1. source check ---- */
+let SCK=null;
+const UPD={retraction:['bad','Retracted'],withdrawal:['bad','Withdrawn'],removal:['bad','Removed'],expression_of_concern:['warn','Expression of concern'],correction:['warn','Corrected'],erratum:['warn','Corrected'],corrigendum:['warn','Corrected'],addendum:['info','Has an addendum'],clarification:['info','Has a clarification']};
+async function checkOne(s){const R={id:s.id,lv:'ok',msgs:[]};const add=(lv,t,link,act)=>{R.msgs.push({lv,t,link,act});const o={ok:0,info:1,warn:2,bad:3};if(o[lv]>o[R.lv])R.lv=lv};
+  let doi=srcDoi(s),x=null,byTitle=false;
+  try{if(doi){x=(await getJSON('https://api.crossref.org/works/'+encodeURIComponent(doi))).message}
+    else if(s.type!='website'&&s.title&&s.title.length>12){const j=await getJSON('https://api.crossref.org/works?rows=3&select=DOI,title,type,subtype,updated-by,relation,author,issued&query.bibliographic='+encodeURIComponent(s.title+' '+String(s.authors||'').split('\n')[0]));const hit=(j.message.items||[]).find(it=>tsim((it.title||[''])[0],s.title)>=.8);if(hit){x=hit;doi=String(hit.DOI||'').toLowerCase();byTitle=true}}}
+  catch(e){if(doi)add('warn','This DOI didn’t come up in Crossref. Double-check it’s typed right.','https://doi.org/'+doi)}
+  if(x){const ttl=String((x.title||[''])[0]||'');
+    (x['updated-by']||[]).forEach(u=>{const k=String(u.type||'').toLowerCase().replace(/[\s-]+/g,'_');const m=UPD[k];if(m)add(m[0],`${m[1]}${u.updated&&u.updated['date-parts']?' in '+u.updated['date-parts'][0][0]:''}. ${m[0]=='bad'?'You probably shouldn’t cite this as evidence.':'Read the notice before you rely on it.'}`,u.DOI?'https://doi.org/'+u.DOI:null)});
+    if(/^\s*(retracted|withdrawn)\b/i.test(ttl)&&R.lv!='bad')add('bad','The title says it was retracted or withdrawn.','https://doi.org/'+doi);
+    const rel=x.relation||{};const pub=(rel['is-preprint-of']||[]).find(r=>r['id-type']=='doi');
+    if(pub)add('warn','This is a preprint, and the final version has been published. Cite the published one.','https://doi.org/'+pub.id,{k:'pub',doi:pub.id});
+    else if(x.type=='posted-content'||x.subtype=='preprint')add('info','This is a preprint, so it hasn’t been peer reviewed yet.');
+    if(byTitle)add('info','Matched by title. Add the DOI to the source to be sure.',null,{k:'doi',doi});
+  }else if(!doi&&s.type!='website')add('info','No DOI, so we couldn’t check for retractions.');
+  if(s.type=='website'||(!doi&&s.url)){const u=s.url||s.link;if(u&&/^https?:/i.test(u)){try{const r=await fetch('/api/meta?url='+encodeURIComponent(u));if(r.ok){const j=await r.json();if(j.status&&(j.status>=400||j.status===0))add('warn',j.status===0?'This link didn’t load. It might be down, or the site blocks checks.':`This link gives an error (${j.status}). It might be gone. Try the Wayback Machine.`,'https://web.archive.org/web/*/'+u)}}catch(_){}}else if(!u)add('info','No link saved for this source.')}
+  if(!String(s.authors||'').trim()&&s.type!='website')add('info','No author listed.');
+  if(!String(s.year||'').trim())add('info','No year listed.');
+  return R}
+function scHTML(){const p=P;if(!SCK)return'';const R=SCK.res;const by=Object.fromEntries((R||[]).filter(Boolean).map(r=>[r.id,r]));
+  const n=k=>(R||[]).filter(r=>r&&r.lv==k).length;
+  return`<p class="mute" style="margin:6px 0 12px">Checks each source against Crossref (which includes Retraction Watch) for retractions, corrections and preprints that got published, and tests your links.</p>
+${SCK.busy?`<p class="sck-busy">Checking ${SCK.done}/${p.sources.length}…</p>`:`<div class="sck-sum"><span class="sck-b bad">${n('bad')} problem${n('bad')==1?'':'s'}</span><span class="sck-b warn">${n('warn')} to look at</span><span class="sck-b ok">${n('ok')+n('info')} look fine</span></div>`}
+<ul class="sck">${p.sources.map((s,i)=>{const r=by[s.id];const lv=r?r.lv:'wait';return`<li class="sck-${lv}"><i aria-hidden="true"></i><div><b>${i+1}. ${esc(s.title||'Untitled')}</b>${r?(r.msgs.length?r.msgs.map(m=>`<p class="sck-m ${m.lv}">${esc(m.t)}${m.link?` <a href="${esc(m.link)}" target="_blank" rel="noopener">Open ↗</a>`:''}${m.act&&m.act.k=='pub'?` <button class="linkb" data-act="sckpub" data-id="${s.id}" data-doi="${esc(m.act.doi)}">Switch to the published version</button>`:''}${m.act&&m.act.k=='doi'?` <button class="linkb" data-act="sckdoi" data-id="${s.id}" data-doi="${esc(m.act.doi)}">Add DOI</button>`:''}</p>`).join(''):'<p class="sck-m ok">Looks good. No retractions or corrections found.</p>'):'<p class="sck-m mute">Waiting…</p>'}</div></li>`}).join('')}</ul>`}
+async function srcCheck(){const p=P;if(!p||!p.sources.length){toast('Add some sources first');return}SCK={busy:true,done:0,res:[]};dModal('Check my sources',`<div id="sckbox">${scHTML()}</div>`,true);
+  const paint=()=>{const b=$('#sckbox');if(b)b.innerHTML=scHTML()};
+  await poolMap(p.sources,4,async(s,k)=>{const r=await checkOne(s);SCK.res[k]=r;SCK.done++;paint();return r});
+  SCK.busy=false;paint();p.srcChecked=Date.now();const bad=SCK.res.filter(r=>r&&r.lv=='bad').length;p.srcBad=bad;touch();try{track('act',{a:'srccheck'})}catch(_){}}
+Object.assign(ACT,{
+  srccheck:()=>srcCheck(),
+  sckpub:async b=>{const s=P.sources.find(x=>x.id===b.dataset.id);if(!s)return;b.disabled=true;try{const j=await getJSON('https://api.crossref.org/works/'+encodeURIComponent(b.dataset.doi));const n=crossToSrc(j.message);Object.assign(s,n,{id:s.id,color:s.color});touch();toast('Switched to the published version');const k=P.sources.indexOf(s);SCK.res[k]=await checkOne(s);$('#sckbox').innerHTML=scHTML()}catch(e){b.disabled=false;toast('Couldn’t load the published version')}},
+  sckdoi:b=>{const s=P.sources.find(x=>x.id===b.dataset.id);if(!s)return;const d='https://doi.org/'+b.dataset.doi;if(!s.url)s.url=d;else s.note=((s.note||'')+' doi:'+b.dataset.doi).trim();touch();b.replaceWith(Object.assign(document.createElement('span'),{textContent:'Added ✓',className:'mute'}))}
+});
+
+/* ---- 2. citation map ---- */
+let MAP=null;
+const oaKey=id=>String(id||'').replace('https://openalex.org/','');
+const oaSel='id,doi,title,publication_year,cited_by_count,referenced_works,authorships,primary_location,biblio,open_access';
+const mapToSrc=x=>{const b=x.biblio||{};const src=(x.primary_location&&x.primary_location.source)||{};const u=x.doi||((x.open_access||{}).oa_url)||'';return{type:'journal',authors:(x.authorships||[]).slice(0,3).map(a=>(a.author||{}).display_name||'').filter(Boolean).join('\n'),title:x.title||'',container:src.display_name||'',publisher:'',year:x.publication_year?String(x.publication_year):'',vol:b.volume||'',no:b.issue||'',pages:b.first_page?(b.first_page+(b.last_page&&b.last_page!==b.first_page?'-'+b.last_page:'')):'',url:u,accessed:''}};
+const lastOf=x=>{const a=((x.authorships||[])[0]||{}).author||{};const n=String(a.display_name||'').trim().split(/\s+/).pop();return n||String(x.title||'?').split(/\s+/).slice(0,2).join(' ')};
+async function mapBuild(){const p=P;const mine=[];
+  const dois=p.sources.map(srcDoi);const withD=p.sources.map((s,i)=>[s,dois[i]]).filter(([,d])=>d);
+  for(let i=0;i<withD.length;i+=40){const ch=withD.slice(i,i+40);const j=await getJSON('https://api.openalex.org/works?per-page=50&select='+oaSel+'&filter=doi:'+ch.map(([,d])=>encodeURIComponent(d)).join('|'));(j.results||[]).forEach(x=>{const d=String(x.doi||'').replace('https://doi.org/','').toLowerCase();const hit=withD.find(([,dd])=>dd===d);if(hit)mine.push({x,sid:hit[0].id})})}
+  const noD=p.sources.filter((s,i)=>!dois[i]&&s.title&&s.title.length>10&&s.type!='website').slice(0,15);
+  await poolMap(noD,4,async s=>{const j=await getJSON('https://api.openalex.org/works?per-page=3&select='+oaSel+'&search='+encodeURIComponent(s.title));const hit=(j.results||[]).find(x=>tsim(x.title,s.title)>=.75);if(hit&&!mine.some(m=>m.x.id===hit.id))mine.push({x:hit,sid:s.id})});
+  if(!mine.length)return{mine,sug:[],edges:[]};
+  const ids=new Set(mine.map(m=>m.x.id));const cnt={};mine.forEach(m=>(m.x.referenced_works||[]).forEach(r=>{if(!ids.has(r))cnt[r]=(cnt[r]||0)+1}));
+  let cand=Object.entries(cnt).filter(([,c])=>c>=(mine.length>=3?2:1)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,c])=>({id,c,why:'ref'}));
+  let sug=[];if(cand.length){const j=await getJSON('https://api.openalex.org/works?per-page=50&select='+oaSel+'&filter=openalex:'+cand.map(c=>oaKey(c.id)).join('|'));sug=(j.results||[]).map(x=>({x,c:(cand.find(c=>c.id===x.id)||{}).c||1,why:'ref'}))}
+  try{const j=await getJSON('https://api.openalex.org/works?per-page=25&sort=cited_by_count:desc&select='+oaSel+'&filter=cites:'+mine.slice(0,20).map(m=>oaKey(m.x.id)).join('|'));(j.results||[]).forEach(x=>{if(ids.has(x.id)||sug.some(s=>s.x.id===x.id))return;const c=(x.referenced_works||[]).filter(r=>ids.has(r)).length;if(c>=(mine.length>=3?2:1))sug.push({x,c,why:'cites'})})}catch(_){}
+  sug=sug.sort((a,b)=>b.c-a.c||(b.x.cited_by_count||0)-(a.x.cited_by_count||0)).slice(0,12);
+  const all=[...mine.map(m=>m.x),...sug.map(s=>s.x)];const aid=new Set(all.map(x=>x.id));const edges=[];all.forEach(a=>(a.referenced_works||[]).forEach(r=>{if(aid.has(r)&&r!==a.id)edges.push([a.id,r])}));
+  return{mine,sug,edges}}
+function mapLayout(nodes,edges,W,H){const N=nodes.length;nodes.forEach((n,i)=>{const a=i/N*Math.PI*2;const r=n.mine?Math.min(W,H)*.22:Math.min(W,H)*.4;n.px=W/2+Math.cos(a)*r;n.py=H/2+Math.sin(a)*r;n.vx=0;n.vy=0});
+  const idx=Object.fromEntries(nodes.map((n,i)=>[n.id,i]));const E=edges.map(([a,b])=>[idx[a],idx[b]]).filter(([a,b])=>a!=null&&b!=null);
+  for(let it=0;it<320;it++){const t=1-it/320;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const A=nodes[i],B=nodes[j];let dx=A.px-B.px,dy=A.py-B.py;let d2=dx*dx+dy*dy+.01;const f=5200/d2;const d=Math.sqrt(d2);dx/=d;dy/=d;A.vx+=dx*f;A.vy+=dy*f;B.vx-=dx*f;B.vy-=dy*f}
+    E.forEach(([a,b])=>{const A=nodes[a],B=nodes[b];const dx=B.px-A.px,dy=B.py-A.py;const d=Math.hypot(dx,dy)||1;const f=(d-130)*.02;A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f});
+    nodes.forEach(n=>{n.vx+=(W/2-n.px)*.004;n.vy+=(H/2-n.py)*.004;n.px+=Math.max(-20,Math.min(20,n.vx*t));n.py+=Math.max(-20,Math.min(20,n.vy*t));n.vx*=.5;n.vy*=.5;n.px=Math.max(60,Math.min(W-60,n.px));n.py=Math.max(34,Math.min(H-34,n.py))})}
+  if(N>1){const xs=nodes.map(n=>n.px),ys=nodes.map(n=>n.py);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const sx=(W-170)/Math.max(1,x1-x0),sy=(H-110)/Math.max(1,y1-y0);const k=Math.min(sx,sy,3);const cx=(x0+x1)/2,cy=(y0+y1)/2;nodes.forEach(n=>{n.px=W/2+(n.px-cx)*k;n.py=H/2-8+(n.py-cy)*k})}
+  return E}
+function mapSVG(){const W=900,H=520;const {mine,sug,edges}=MAP.data;const nodes=[...mine.map(m=>({id:m.x.id,x:m.x,mine:1,sid:m.sid})),...sug.map(s=>({id:s.x.id,x:s.x,mine:0,c:s.c,why:s.why}))];
+  if(!MAP.pos||MAP.pos.length!==nodes.length){MAP.E=mapLayout(nodes,edges,W,H);MAP.pos=nodes}else nodes.forEach((n,i)=>{n.px=MAP.pos[i].px;n.py=MAP.pos[i].py});
+  const r=n=>Math.max(9,Math.min(24,5+Math.log2((n.x.cited_by_count||0)+2)*1.7));
+  const line=MAP.E.map(([a,b])=>{const A=nodes[a],B=nodes[b];const dx=B.px-A.px,dy=B.py-A.py,d=Math.hypot(dx,dy)||1;const rb=r(B)+4;return`<line x1="${A.px.toFixed(1)}" y1="${A.py.toFixed(1)}" x2="${(B.px-dx/d*rb).toFixed(1)}" y2="${(B.py-dy/d*rb).toFixed(1)}" class="${A.mine&&B.mine?'mm':''}" marker-end="url(#mapar)"/>`}).join('');
+  return`<svg viewBox="0 0 ${W} ${H}" class="mapsvg" role="img" aria-label="Map of how your sources cite each other"><defs><marker id="mapar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs><g class="mapl">${line}</g>
+${nodes.map((n,i)=>`<g class="mapn ${n.mine?'mine':'sug'}${MAP.sel===i?' on':''}" data-act="mapsel" data-i="${i}" tabindex="0" role="button" aria-label="${esc((n.x.title||'').slice(0,90))}" transform="translate(${n.px.toFixed(1)},${n.py.toFixed(1)})"><circle r="${r(n).toFixed(1)}"/><text y="${(r(n)+13).toFixed(1)}">${esc(lastOf(n.x))} ${n.x.publication_year||''}</text></g>`).join('')}</svg>`}
+function mapSide(){const {mine,sug}=MAP.data;const nodes=[...mine.map(m=>({x:m.x,mine:1})),...sug.map(s=>({x:s.x,mine:0,c:s.c,why:s.why}))];const n=nodes[MAP.sel];
+  if(!n)return`<h3>How to read this</h3><p class="mute">Filled dots are your sources. Hollow dots are papers your sources keep coming back to, so you might be missing them. Arrows point from a paper to the paper it cites. Bigger dot = cited more.</p>${sug.length?`<h3 style="margin-top:14px">You might be missing</h3><ol class="mapsug">${sug.slice(0,6).map((s,k)=>`<li><button class="linkb" data-act="mapsel" data-i="${mine.length+k}">${esc(s.x.title||'Untitled')}</button> <span class="mute">${s.x.publication_year||''} · ${s.why=='ref'?`cited by ${s.c} of yours`:`cites ${s.c} of yours`}</span></li>`).join('')}</ol>`:'<p class="mute">No obvious gaps. Nice.</p>'}`;
+  const x=n.x;const have=P.sources.some(s=>srcDoi(s)&&x.doi&&srcDoi(s)===String(x.doi).replace('https://doi.org/','').toLowerCase());
+  return`<button class="linkb" data-act="mapsel" data-i="-1">← Back</button><h3 style="margin:8px 0 4px">${esc(x.title||'Untitled')}</h3><p class="mute" style="margin:0 0 8px">${esc((x.authorships||[]).slice(0,3).map(a=>(a.author||{}).display_name).filter(Boolean).join(', '))}${(x.authorships||[]).length>3?' et al.':''} · ${x.publication_year||'n.d.'}</p>
+<p style="margin:0 0 8px">Cited ${Number(x.cited_by_count||0).toLocaleString()} times${n.mine?'':` · ${n.why=='ref'?`${n.c} of your sources cite it`:`it cites ${n.c} of your sources`}`}.</p>
+<div class="row" style="gap:8px">${!n.mine&&!have?`<button class="btn sm" data-act="mapadd" data-i="${MAP.sel}">+ Add to my sources</button>`:'<span class="mute">On your shelf ✓</span>'}${x.doi?`<a class="ghost sm" href="${esc(x.doi)}" target="_blank" rel="noopener">Open ↗</a>`:''}${(x.open_access||{}).oa_url?`<a class="ghost sm" href="${esc(x.open_access.oa_url)}" target="_blank" rel="noopener">Free PDF ↗</a>`:''}</div>`}
+function mapPaint(){const b=$('#mapbox');if(!b||!MAP)return;if(MAP.err){b.innerHTML=`<p class="mute">${esc(MAP.err)}</p>`;return}if(!MAP.data){b.innerHTML='<p class="sck-busy">Looking up your sources and who they cite…</p>';return}
+  if(!MAP.data.mine.length){b.innerHTML='<p class="mute">We couldn’t find your sources in OpenAlex. The map works best with journal articles and books that have a DOI.</p>';return}
+  b.innerHTML=`<div class="mapwrap"><div class="mapcv">${mapSVG()}</div><aside class="mapside">${mapSide()}</aside></div><p class="mute" style="font-size:12.5px;margin:8px 0 0">${MAP.data.mine.length} of your ${P.sources.length} sources found. Data from OpenAlex.</p>`}
+async function srcMap(){if(!P||!P.sources.length){toast('Add some sources first');return}MAP={sel:-1};dModal('Map my sources',`<div id="mapbox"></div>`,true);mapPaint();
+  try{MAP.data=await mapBuild()}catch(e){MAP.err='Couldn’t reach OpenAlex right now. Try again in a minute.'}mapPaint();try{track('act',{a:'srcmap'})}catch(_){}}
+Object.assign(ACT,{
+  srcmap:()=>srcMap(),
+  mapsel:b=>{MAP.sel=+b.dataset.i;mapPaint()},
+  mapadd:b=>{const {mine,sug}=MAP.data;const n=[...mine.map(m=>m.x),...sug.map(s=>s.x)][+b.dataset.i];if(!n)return;P.sources.push({...blankSrc(),...mapToSrc(n),id:uid(),color:COLORS[P.sources.length%COLORS.length]});touch();toast('Added to your sources');mapPaint();if(TAB=='shelf')renderShelf()}
+});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest&&e.target.closest('.mapn')){e.preventDefault();e.target.closest('.mapn').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+{const _rsh2=renderShelf;renderShelf=function(){_rsh2.apply(this,arguments);const r=$('.bibrow');if(r&&P.sources.length)r.insertAdjacentHTML('afterbegin',`<button class="ghost sm" data-act="srccheck" title="Look for retracted papers, corrections and dead links">✓ Check my sources${P.srcBad?` <span class="sck-pill">${P.srcBad}</span>`:''}</button><button class="ghost sm" data-act="srcmap" title="See how your sources cite each other and what you might be missing">Map my sources</button>`)}}
+
+/* ---- 3. PDF highlight → a box ---- */
+{const _rr=renderReader;renderReader=function(){_rr.apply(this,arguments);const b=$('#pdfsave');if(b&&P.mode=='boxes'&&(P.boxes||[]).length)b.insertAdjacentHTML('afterend','<button class="btn sm pdfsave pdfbox" id="pdfbox" hidden data-act="pdfboxmenu" aria-haspopup="true">Add to a box ▾</button>')}}
+{const _ps=pdfSel;pdfSel=function(){_ps.apply(this,arguments);const a=$('#pdfsave'),b=$('#pdfbox');if(!b)return;const m=$('#pdfbmenu');if(a.hidden){b.hidden=true;if(m&&!m.contains(document.activeElement))m.remove();return}b.hidden=false;b.style.top=a.style.top;b.style.left=(parseFloat(a.style.left)+a.offsetWidth+6)+'px';b.dataset.p=a.dataset.p;b.dataset.text=a.dataset.text}}
+Object.assign(ACT,{
+  pdfboxmenu:b=>{const old=$('#pdfbmenu');if(old){old.remove();return}const m=document.createElement('div');m.id='pdfbmenu';m.className='pdfbmenu';m.setAttribute('role','menu');m.innerHTML=P.boxes.map(x=>`<button role="menuitem" data-act="pdfboxgo" data-bid="${x.id}">${esc(x.k||'Untitled box')}</button>`).join('');m.style.top=(parseFloat(b.style.top)+b.offsetHeight+4)+'px';m.style.left=b.style.left;b.after(m);const f=m.querySelector('button');if(f)f.focus()},
+  pdfboxgo:bt=>{const b=$('#pdfbox');const t=b&&b.dataset.text,pg=b&&b.dataset.p;if(!t)return;const box=P.boxes.find(x=>x.id===bt.dataset.bid);if(!box)return;
+    const a=$('#pdfsave');a.dataset.text=t;a.dataset.p=pg;ACT.pdfquote(a);const q=P.quotes[0];const n=P.sources.findIndex(s=>s.id===q.src)+1;
+    box.v=(box.v&&box.v.trim()?box.v.replace(/\s+$/,'')+'\n\n':'')+`“${t}” [cite ${n}, ${pg}]`;touch();const m=$('#pdfbmenu');if(m)m.remove();b.hidden=true;toast(`Added to “${box.k}” with the page number`)}
+});
+document.addEventListener('mousedown',e=>{const m=$('#pdfbmenu');if(m&&!m.contains(e.target)&&!e.target.closest('#pdfbox'))m.remove()});
+
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
-window.console.log('[Citenest] build 2026-12-13e');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
+window.console.log('[Citenest] build 2026-12-13f');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }

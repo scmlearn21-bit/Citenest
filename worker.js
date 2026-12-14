@@ -24,6 +24,7 @@ async function meta(raw) {
     const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
     const r = await fetch(u.href, { signal: ctrl.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; CitenestBot/1.0; +https://citenest.org)', accept: 'text/html,application/xhtml+xml' }, cf: { cacheTtl: 3600 } });
     clearTimeout(t);
+    out.status = r.status;
     if (r.ok && /html/i.test(r.headers.get('content-type') || '')) {
       await new HTMLRewriter()
         .on('meta', { element(e) { const k = (e.getAttribute('name') || e.getAttribute('property') || e.getAttribute('itemprop') || '').toLowerCase(); if (k) add(k, e.getAttribute('content')); } })
@@ -31,7 +32,7 @@ async function meta(raw) {
         .on('script[type="application/ld+json"]', { element() { cur = ''; ld.push(''); }, text(x) { if (ld.length && ld[ld.length - 1].length < 200000) ld[ld.length - 1] += x.text; } })
         .transform(new Response(r.body)).text();
     }
-  } catch (_) {}
+  } catch (_) { if (out.status == null && !out.title) out.status = 0; }
   const g = k => (m[k] || [])[0] || '';
   /* JSON-LD (most news sites and blogs) */
   let L = {};
@@ -62,7 +63,7 @@ async function meta(raw) {
   if (g('citation_firstpage')) out.pages = g('citation_firstpage') + (g('citation_lastpage') ? '-' + g('citation_lastpage') : '');
   if (g('citation_isbn')) out.isbn = g('citation_isbn');
   if (!out.type) out.type = g('citation_journal_title') ? 'journal' : (g('citation_isbn') || /Book/.test([].concat(L['@type'] || []).join())) ? 'book' : (NEWS.test(out.host) || /NewsArticle/.test([].concat(L['@type'] || []).join())) ? 'news' : 'website';
-  for (const k of Object.keys(out)) if (out[k] === '' || out[k] == null) delete out[k];
+  for (const k of Object.keys(out)) if (k !== 'status' && (out[k] === '' || out[k] == null)) delete out[k];
   return J(out);
 }
 
