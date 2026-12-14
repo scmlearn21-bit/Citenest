@@ -5503,7 +5503,7 @@ Object.assign(ACT,{
 const VID=(()=>{try{let v=localStorage.getItem('cn.vid');if(!v){v=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('cn.vid',v)}return v}catch(_){return 'anon'}})();
 const devKind=()=>matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=600?'tablet':'phone'):'desktop';
 let EVQ=[],EVT=null,LASTPV='';
-function track(kind,path){if(!sb||isCreator())return;try{const ref=kind=='view'&&!sessionStorage.getItem('cn.ref')?(()=>{sessionStorage.setItem('cn.ref','1');try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');return h&&h!==location.hostname?h:''}catch(_){return''}})():'';
+function track(kind,path){if(!sb||noTrack())return;try{const ref=kind=='view'&&!sessionStorage.getItem('cn.ref')?(()=>{sessionStorage.setItem('cn.ref','1');try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');return h&&h!==location.hostname?h:''}catch(_){return''}})():'';
   EVQ.push({kind,path:String(path||'').slice(0,80),ref:ref.slice(0,120)||null,visitor:VID,device:devKind(),country:(Intl.DateTimeFormat().resolvedOptions().timeZone||'').slice(0,60),signed_in:!!(USER&&USER.id)});clearTimeout(EVT);EVT=setTimeout(evFlush,1500)}catch(_){}}
 async function evFlush(){if(!EVQ.length||!sb)return;const b=EVQ.splice(0);try{await sb.from('site_events').insert(b)}catch(_){}}
 addEventListener('pagehide',()=>{if(EVQ.length)evFlush()});
@@ -6244,7 +6244,7 @@ let AXLEG=(()=>{try{return sessionStorage.getItem('cn.axleg')=='1'}catch(_){retu
 const axRole=()=>{try{return(MYPROF&&MYPROF.level)||localStorage.getItem('cn.role')||(USER&&USER.id?'unknown':'guest')}catch(_){return'guest'}};
 const axTheme=()=>document.documentElement.dataset.theme||document.body.dataset.theme||(document.documentElement.classList.contains('light')?'light':'')||'default';
 let AXQ=[],AXT=null,AXLAST={};
-track=function(kind,path,meta,dur){if(isCreator())return;try{kind=String(kind||'').toLowerCase().replace(/[^a-z_]/g,'').slice(0,24);if(!kind)return;
+track=function(kind,path,meta,dur){if(noTrack())return;try{kind=String(kind||'').toLowerCase().replace(/[^a-z_]/g,'').slice(0,24);if(!kind)return;
   const k=kind+'|'+path;if(kind=='act'&&AXLAST[k]&&Date.now()-AXLAST[k]<800)return;AXLAST[k]=Date.now();
   try{sessionStorage.setItem('cn.sidt',Date.now())}catch(_){}
   const ref=kind=='view'&&!sessionStorage.getItem('cn.ref')?(()=>{sessionStorage.setItem('cn.ref','1');try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');return h&&h!==location.hostname?h:''}catch(_){return''}})():'';
@@ -7787,10 +7787,12 @@ Object.assign(ACT,{rtstart:b=>{$('#modal').hidden=true;const tp=$('#tourpill');i
 
 /* analytics viewers */
 let CANAN=null,CANANU='',STAFFT=null;
+function noTrack(){let f=false;try{f=localStorage.getItem('cn.notrack')==='1'}catch(_){}return f||isCreator()||CANAN===true}
+function markNoTrack(){try{localStorage.setItem('cn.notrack','1')}catch(_){}}
 function canAnalytics(){try{return isCreator()||CANAN===true}catch(_){return false}}
 async function cananCheck(){if(!sb||!USER||!USER.id){CANAN=null;CANANU='';return}if(CANANU===USER.id)return;CANANU=USER.id;
   sb.from('profiles').select('staff_title').eq('id',USER.id).maybeSingle().then(({data})=>{const t=data&&data.staff_title||null;if(t!==STAFFT){STAFFT=t;paintAcct()}}).catch(()=>{});
-  try{const {data,error}=await sb.rpc('cn_can_analytics');const v=!error&&data===true;const was=CANAN===true;CANAN=v;if(v&&!was&&!isCreator())route()}catch(_){CANAN=false}}
+  try{const {data,error}=await sb.rpc('cn_can_analytics');const v=!error&&data===true;const was=CANAN===true;CANAN=v;if(v||isCreator())markNoTrack();if(v&&!was&&!isCreator())route()}catch(_){CANAN=false}}
 {const _pa=paintAcct;paintAcct=function(){const r=_pa.apply(this,arguments);cananCheck();return r}}
 /* end analytics viewers */
 
