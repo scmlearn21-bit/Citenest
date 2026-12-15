@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=35">
+<link rel="stylesheet" href="/pages.css?v=36">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "In-Text Citations: MLA, APA and Chicago Examples", "url": "https://citenest.org/guides/in-text-citations/", "description": "How to write in-text citations in MLA, APA and Chicago: one author, two authors, three or more, no author, no page number, and quotes vs. paraphrases.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://citenest.org/guides/"}, {"@type": "ListItem", "position": 3, "name": "In-text citations in MLA, APA and Chicago", "item": "https://citenest.org/guides/in-text-citations/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does every sentence need a citation?", "acceptedAnswer": {"@type": "Answer", "text": "Every sentence that uses an idea or fact from a source does. If a whole paragraph comes from one source, you can usually cite once at the end of it, as long as it’s clear where the ideas came from."}}, {"@type": "Question", "name": "Do I cite common knowledge?", "acceptedAnswer": {"@type": "Answer", "text": "No. Facts most people know or can find in many places, like the year World War II ended, don’t need a citation. When in doubt, cite it."}}, {"@type": "Question", "name": "What if the website has no page numbers?", "acceptedAnswer": {"@type": "Answer", "text": "In MLA, just use the author’s name. In APA you can point to a paragraph number or section heading for quotes, like (Doe, 2023, para. 4)."}}]}, {"@type": "Article", "headline": "In-text citations in MLA, APA and Chicago", "description": "How to write in-text citations in MLA, APA and Chicago: one author, two authors, three or more, no author, no page number, and quotes vs. paraphrases.", "dateModified": "2026-12-13", "author": {"@type": "Organization", "name": "Citenest"}, "publisher": {"@type": "Organization", "name": "Citenest"}, "mainEntityOfPage": "https://citenest.org/guides/in-text-citations/"}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -237,7 +237,7 @@ function mount(){if(!document.body)return setTimeout(mount,30);document.body.pre
 addEventListener('hashchange',sync);addEventListener('popstate',sync);
 addEventListener('resize',function(){size();if(FL)try{FL.resize()}catch(e){}draw()});
 document.addEventListener('visibilitychange',kick);
-if(FINE)addEventListener('pointermove',mv,{passive:true});
+addEventListener('pointermove',function(e){if(e.pointerType!='touch')mv(e)},{passive:true});
 mount()})();</script>
 </body>
 </html>
