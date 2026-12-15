@@ -8158,7 +8158,7 @@ function mount(){if(!document.body)return setTimeout(mount,30);document.body.pre
 addEventListener('hashchange',sync);addEventListener('popstate',sync);
 addEventListener('resize',function(){size();if(FL)try{FL.resize()}catch(e){}draw()});
 document.addEventListener('visibilitychange',kick);
-if(FINE)addEventListener('pointermove',mv,{passive:true});
+addEventListener('pointermove',function(e){if(e.pointerType!='touch')mv(e)},{passive:true});
 mount()})();
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
