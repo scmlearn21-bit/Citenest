@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=27">
+<link rel="stylesheet" href="/pages.css?v=28">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Citenest for Schools: Writing, Citations and Grading in One Place", "url": "https://citenest.org/schools/", "description": "Citenest for schools: writing replay, test mode, rubrics and standards, peer review, Google Classroom grade sync, a school dashboard, and student privacy. Free access during the beta.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much does Citenest cost for schools?", "acceptedAnswer": {"@type": "Answer", "text": "Citenest is in beta right now, so schools that join get free access during the beta. When the beta ends we’ll talk with each school about pricing before anything changes, and nobody gets charged without agreeing to it first."}}, {"@type": "Question", "name": "Does Citenest sell student data or show ads?", "acceptedAnswer": {"@type": "Answer", "text": "No. We don’t sell anyone’s information and we don’t show ads. We don’t read students’ papers unless they share a link with us or send us feedback."}}, {"@type": "Question", "name": "Can we sign a student data privacy agreement?", "acceptedAnswer": {"@type": "Answer", "text": "Ask us in the form below and tell us which agreement your district uses. We’ll review it with you."}}, {"@type": "Question", "name": "Do students need school email accounts?", "acceptedAnswer": {"@type": "Answer", "text": "No, but it helps. Students can sign in with Google or Microsoft, and teachers can add whole rosters by email or from Google Classroom so students join the right class automatically."}}, {"@type": "Question", "name": "Does it work on Chromebooks?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Citenest runs in the browser, including on Chromebooks, and keeps working for a while if the Wi-Fi drops."}}, {"@type": "Question", "name": "Does Citenest use AI to write for students?", "acceptedAnswer": {"@type": "Answer", "text": "No. Citenest doesn’t write papers for students. Its job is to help them research, cite and write their own work, and to show teachers how a paper was written."}}]}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -168,25 +168,52 @@ addEventListener('resize',function(){document.querySelectorAll('.mnav.has-ind').
 if(FINE&&!RM)document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.hub>a, .feat, .nh-card, .clgrid>*, .cls-card, .asgcard, .ccard, .tile, .spot');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
 })();
 (function(){if(window.__cnGlow)return;window.__cnGlow=1;
-var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
 if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
 if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
+function sync(){document.documentElement.classList.toggle('cn-noglow',off());kick()}
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
-g.innerHTML='<i class="gb1"></i><i class="gb2"></i><i class="gb3"></i>';
-function mount(){if(!document.body)return setTimeout(mount,30);document.body.prepend(g);sync()}
-function sync(){document.documentElement.classList.toggle('cn-noglow',off())}
+var cv=document.createElement('canvas');g.appendChild(cv);
+var gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false});
+if(!gl){g.classList.add('cn-fb')}
+var N=16,TR=[],U={},S=.5,W=0,H=0,raf=0,last=0,t0=performance.now();
+if(gl){
+var vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+var fs='precision mediump float;uniform vec2 R;uniform float T;uniform vec4 M['+N+'];\n'+
+'void main(){vec2 p=gl_FragCoord.xy/R.y;\n'+
+'for(int i=0;i<'+N+';i++){vec4 m=M[i];vec2 c=m.xy/R.y;vec2 d=p-c;float r2=dot(d,d);float f=exp(-r2/.018);\n'+
+'float s=(m.z*d.y-m.w*d.x);float ang=clamp(s*f*9.,-2.2,2.2);float cs=cos(ang),sn=sin(ang);\n'+
+'d=vec2(cs*d.x-sn*d.y,sn*d.x+cs*d.y);p=c+d-vec2(m.z,m.w)*f*.9;}\n'+
+'float a=sin(p.x*3.1+T*.13)+sin(p.y*3.7-T*.09)+sin((p.x-p.y)*2.6+T*.07)+sin(length(p-vec2(.9,.35))*5.5-T*.17);\n'+
+'float te=smoothstep(.4,2.2,a),co=smoothstep(.9,2.6,-a),lb=1.-smoothstep(0.,1.1,abs(a-.2));\n'+
+'vec3 c1=vec3(.055,.455,.565),c2=vec3(.878,.475,.29),c3=vec3(.55,.765,.824);\n'+
+'float A1=te*.24,A2=co*.17,A3=lb*.26;float A=min(A1+A2+A3,.42);\n'+
+'vec3 col=(c1*A1+c2*A2+c3*A3)/max(A1+A2+A3,.001);gl_FragColor=vec4(col*A,A);}';
+function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
+var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null;g.classList.add('cn-fb')}else{
+gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+U.R=gl.getUniformLocation(pr,'R');U.T=gl.getUniformLocation(pr,'T');U.M=gl.getUniformLocation(pr,'M');}}
+for(var i=0;i<N;i++)TR.push([-9999,-9999,0,0]);
+var MA=new Float32Array(N*4);
+function size(){W=Math.max(1,Math.round(innerWidth*S));H=Math.max(1,Math.round(innerHeight*S));cv.width=W;cv.height=H;if(gl)gl.viewport(0,0,W,H)}
+function draw(){if(!gl)return;var t=(performance.now()-t0)/1000;
+for(var i=0;i<N;i++){var q=TR[i];MA[i*4]=q[0]*S;MA[i*4+1]=(innerHeight-q[1])*S;MA[i*4+2]=q[2];MA[i*4+3]=-q[3]}
+gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform4fv(U.M,MA);gl.drawArrays(gl.TRIANGLES,0,3)}
+function step(now){raf=0;if(document.documentElement.classList.contains('cn-noglow')||document.hidden)return;
+var e=0;for(var i=0;i<N;i++){var q=TR[i];q[2]*=.955;q[3]*=.955;e+=Math.abs(q[2])+Math.abs(q[3])}
+draw();if(e>.002||now-last<2500)raf=requestAnimationFrame(step)}
+function kick(){if(!raf&&gl)raf=requestAnimationFrame(step)}
+var px=null,py=null;
+function mv(e){var x=e.clientX,y=e.clientY;if(px!==null){var vx=(x-px)/innerHeight,vy=(y-py)/innerHeight;var sp=Math.hypot(vx,vy);
+if(sp>.15){vx*=.15/sp;vy*=.15/sp}if(sp>.0015){TR.shift();TR.push([x,y,vx*.9,vy*.9])}}px=x;py=y;last=performance.now();kick()}
+function mount(){if(!document.body)return setTimeout(mount,30);document.body.prepend(g);size();sync();draw()}
 addEventListener('hashchange',sync);addEventListener('popstate',sync);
-var B=[g.children[0],g.children[1],g.children[2]],K=[.09,.05,.03],F=[1,-.55,.35];
-var W=innerWidth,H=innerHeight,tx=W*.7,ty=H*.3,P=[[W*.7,H*.25],[W*.2,H*.7],[W*.5,H*.5]],raf=0;
-function step(){raf=0;var moving=false;for(var i=0;i<3;i++){var cx=W/2+(tx-W/2)*F[i],cy=H/2+(ty-H/2)*F[i];
-var dx=cx-P[i][0],dy=cy-P[i][1];P[i][0]+=dx*K[i];P[i][1]+=dy*K[i];if(Math.abs(dx)+Math.abs(dy)>.5)moving=true;
-B[i].style.transform='translate3d('+(P[i][0]-350).toFixed(1)+'px,'+(P[i][1]-350).toFixed(1)+'px,0)'}
-if(moving)raf=requestAnimationFrame(step)}
-function kick(){if(!raf)raf=requestAnimationFrame(step)}
-if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){
-addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;kick()},{passive:true});
-addEventListener('resize',function(){W=innerWidth;H=innerHeight;kick()})}
-mount();kick()})();</script>
+addEventListener('resize',function(){size();draw()});
+document.addEventListener('visibilitychange',kick);
+if(!RM&&FINE)addEventListener('pointermove',mv,{passive:true});
+mount()})();</script>
 </body>
 </html>
