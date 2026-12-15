@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=31">
+<link rel="stylesheet" href="/pages.css?v=32">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "How to Cite a Website in MLA, APA and Chicago", "url": "https://citenest.org/guides/how-to-cite-a-website/", "description": "How to cite a website or web page in MLA, APA and Chicago, including websites with no author and no date, with examples and a free generator.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://citenest.org/guides/"}, {"@type": "ListItem", "position": 3, "name": "How to cite a website", "item": "https://citenest.org/guides/how-to-cite-a-website/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to include the URL?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, in all three styles. MLA 9 suggests dropping the “https://”; APA and Chicago keep the full link."}}, {"@type": "Question", "name": "How do I cite Wikipedia?", "acceptedAnswer": {"@type": "Answer", "text": "Cite it like any web page, with Wikipedia as the website. But most teachers prefer that you follow Wikipedia’s footnotes to the original sources and cite those instead."}}, {"@type": "Question", "name": "Should I cite the website or the article?", "acceptedAnswer": {"@type": "Answer", "text": "The specific page you used goes in the title. The whole website is the container (MLA) or source (APA)."}}]}, {"@type": "Article", "headline": "How to cite a website", "description": "How to cite a website or web page in MLA, APA and Chicago, including websites with no author and no date, with examples and a free generator.", "dateModified": "2026-12-13", "author": {"@type": "Organization", "name": "Citenest"}, "publisher": {"@type": "Organization", "name": "Citenest"}, "mainEntityOfPage": "https://citenest.org/guides/how-to-cite-a-website/"}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -142,7 +142,7 @@ var fs='precision mediump float;uniform vec2 R;uniform float T;uniform vec4 M['+
 'float a=sin(p.x*4.6+T*.13)+sin(p.y*5.3-T*.09)+sin((p.x-p.y)*3.8+T*.07)+sin(length(p-vec2(.9,.35))*7.5-T*.17);\n'+
 'float te=smoothstep(.4,2.2,a),co=smoothstep(.9,2.6,-a),lb=1.-smoothstep(0.,1.1,abs(a-.2));\n'+
 'vec3 c1=vec3(.36,.66,.76),c2=vec3(.878,.475,.29),c3=vec3(.72,.87,.92);\n'+
-'float A1=te*.32,A2=co*.24,A3=lb*.30;float A=min(A1+A2+A3,.5);\n'+
+'float A1=te*.2,A2=co*.13,A3=lb*.2;float A=min(A1+A2+A3,.3);\n'+
 'vec3 col=(c1*A1+c2*A2+c3*A3)/max(A1+A2+A3,.001);gl_FragColor=vec4(col*A,A);}';
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
