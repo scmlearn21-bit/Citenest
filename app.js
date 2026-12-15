@@ -8049,10 +8049,67 @@ if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
 function sync(){document.documentElement.classList.toggle('cn-noglow',off());kick()}
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
-var gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false});
+var GO={premultipliedAlpha:true,alpha:true,antialias:false,depth:false};var gl=cv.getContext('webgl2',GO)||cv.getContext('webgl',GO);
+var FL=null;
+function mkFluid(gl){if(!gl||!(window.WebGL2RenderingContext&&gl instanceof WebGL2RenderingContext))return null;
+if(!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))return null;
+gl.getExtension('OES_texture_float_linear');
+var VS='#version 300 es\nin vec2 a;out vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
+var HD='#version 300 es\nprecision highp float;in vec2 u;out vec4 o;uniform vec2 tx;';
+function prog(fs){var p=gl.createProgram(),v=gl.createShader(gl.VERTEX_SHADER),f=gl.createShader(gl.FRAGMENT_SHADER);
+gl.shaderSource(v,VS);gl.compileShader(v);gl.shaderSource(f,HD+fs);gl.compileShader(f);gl.attachShader(p,v);gl.attachShader(p,f);
+gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw 0;
+var n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS),U={};for(var i=0;i<n;i++){var nm=gl.getActiveUniform(p,i).name;U[nm]=gl.getUniformLocation(p,nm)}return{p:p,u:U}}
+try{
+var P={
+splat:prog('uniform sampler2D s;uniform vec2 pt,f;uniform float r,asp;void main(){vec2 d=u-pt;d.x*=asp;o=texture(s,u)+vec4(f*exp(-dot(d,d)/r),0.,0.);}'),
+adv:prog('uniform sampler2D v,s;uniform float dt,dis;void main(){vec2 c=u-dt*texture(v,u).xy*tx;o=dis*texture(s,c);}'),
+advm:prog('uniform sampler2D v,s;uniform float dt,rel;void main(){vec2 c=u-dt*texture(v,u).xy*tx;vec2 m=texture(s,c).xy;o=vec4(mix(m,u,rel),0.,1.);}'),
+div:prog('uniform sampler2D v;void main(){float L=texture(v,u-vec2(tx.x,0.)).x,R=texture(v,u+vec2(tx.x,0.)).x,B=texture(v,u-vec2(0.,tx.y)).y,T=texture(v,u+vec2(0.,tx.y)).y;o=vec4(.5*(R-L+T-B),0.,0.,1.);}'),
+prs:prog('uniform sampler2D p,d;void main(){float L=texture(p,u-vec2(tx.x,0.)).x,R=texture(p,u+vec2(tx.x,0.)).x,B=texture(p,u-vec2(0.,tx.y)).x,T=texture(p,u+vec2(0.,tx.y)).x;o=vec4((L+R+B+T-texture(d,u).x)*.25,0.,0.,1.);}'),
+grd:prog('uniform sampler2D p,v;void main(){float L=texture(p,u-vec2(tx.x,0.)).x,R=texture(p,u+vec2(tx.x,0.)).x,B=texture(p,u-vec2(0.,tx.y)).x,T=texture(p,u+vec2(0.,tx.y)).x;o=vec4(texture(v,u).xy-.5*vec2(R-L,T-B),0.,1.);}'),
+init:prog('void main(){o=vec4(u,0.,1.);}'),
+show:prog('uniform sampler2D m,v;uniform float asp,T;void main(){vec2 s=texture(m,u).xy;vec2 p=vec2(s.x*asp,s.y);'+
+'float a=sin(p.x*4.6+T*.13)+sin(p.y*5.3-T*.09)+sin((p.x-p.y)*3.8+T*.07)+sin(length(p-vec2(.9,.35))*7.5-T*.17);'+
+'float te=smoothstep(.4,2.2,a),co=smoothstep(.9,2.6,-a),lb=1.-smoothstep(0.,1.1,abs(a-.2));'+
+'vec3 c1=vec3(.36,.66,.76),c2=vec3(.878,.475,.29),c3=vec3(.72,.87,.92);'+
+'float A1=te*.12,A2=co*.08,A3=lb*.13;float A=min(A1+A2+A3,.18);vec3 col=(c1*A1+c2*A2+c3*A3)/max(A1+A2+A3,.001);'+
+'vec2 vv=texture(v,u).xy;float sp=clamp(length(vv)/300.,0.,1.);float sh=clamp(dot(normalize(vv+1e-4),vec2(.6,.8))*sp,-1.,1.);'+
+'col=mix(col,vec3(1.),max(sh,0.)*.6);A=min(A+sp*.10,.32);o=vec4(col*A,A);}')};
+}catch(e){return null}
+var q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+var SW=0,SH=0,V,M,PR,DV;
+function tex(w,h){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);var fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t:t,f:fb}}
+function dbl(w,h){var a=tex(w,h),b=tex(w,h);return{r:a,w:b,sw:function(){var x=this.r;this.r=this.w;this.w=x}}}
+function run(P_,tgt,set){gl.useProgram(P_.p);gl.uniform2f(P_.u.tx,1/SW,1/SH);var unit=0;for(var k in set){var v=set[k],L=P_.u[k];if(!L)continue;
+if(v&&v.t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,v.t);gl.uniform1i(L,unit++)}else if(v.length==2)gl.uniform2f(L,v[0],v[1]);else gl.uniform1f(L,v)}
+if(tgt){gl.bindFramebuffer(gl.FRAMEBUFFER,tgt.f);gl.viewport(0,0,SW,SH)}else{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)}
+gl.drawArrays(gl.TRIANGLES,0,3)}
+function resize(){var w=Math.max(8,Math.round(innerWidth/8)),h=Math.max(8,Math.round(innerHeight/8));if(w==SW&&h==SH)return;SW=w;SH=h;
+V=dbl(SW,SH);M=dbl(SW,SH);PR=dbl(SW,SH);DV=tex(SW,SH);run(P.init,M.r,{});run(P.init,M.w,{});
+if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw 1}
+try{resize()}catch(e){return null}
+var Q=[],E=0;
+return{resize:resize,
+splat:function(x,y,dx,dy){Q.push([x,y,dx,dy])},
+busy:function(){return E>.5||Q.length},
+frame:function(t,dt){var asp=innerWidth/innerHeight;
+while(Q.length){var s=Q.shift();var k=(RM?.6:1)*10;run(P.splat,V.w,{s:V.r,pt:[s[0]/innerWidth,1-s[1]/innerHeight],f:[s[2]*k,-s[3]*k],r:.0022,asp:asp});V.sw();E=150}
+run(P.adv,V.w,{v:V.r,s:V.r,dt:dt,dis:.985});V.sw();
+run(P.div,DV,{v:V.r});
+for(var i=0;i<14;i++){run(P.prs,PR.w,{p:PR.r,d:DV});PR.sw()}
+run(P.grd,V.w,{p:PR.r,v:V.r});V.sw();
+run(P.advm,M.w,{v:V.r,s:M.r,dt:dt,rel:.006});M.sw();
+gl.disable(gl.BLEND);run(P.show,null,{m:M.r,v:V.r,asp:asp,T:t});E*=.985}}}
+
+FL=mkFluid(gl);
 
 var N=24,TR=[],U={},S=.5,W=0,H=0,raf=0,last=0,t0=performance.now();
-if(gl){
+if(gl&&!FL){
 var vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 var fs='precision mediump float;uniform vec2 R;uniform float T;uniform vec4 M['+N+'];\n'+
 'void main(){vec2 p=gl_FragCoord.xy/R.y;\n'+
@@ -8087,19 +8144,19 @@ D[k++]=255*(.36*A1+.878*A2+.72*A3)/T;D[k++]=255*(.66*A1+.475*A2+.87*A3)/T;D[k++]
 CX.putImageData(d,0,0)}
 function ss(a,b,x){x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x)}
 function size(){W=Math.max(1,Math.round(innerWidth*S));H=Math.max(1,Math.round(innerHeight*S));cv.width=W;cv.height=H;if(gl)gl.viewport(0,0,W,H)}
-function draw(){var t=(performance.now()-t0)/1000;if(!gl){if(CX)cpu(t);return}
+function draw(){var t=(performance.now()-t0)/1000;if(FL){FL.frame(t,1/60);return}if(!gl){if(CX)cpu(t);return}
 for(var i=0;i<N;i++){var q=TR[i];MA[i*4]=q[0]*S;MA[i*4+1]=(innerHeight-q[1])*S;MA[i*4+2]=q[2];MA[i*4+3]=-q[3]}
 gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform4fv(U.M,MA);gl.drawArrays(gl.TRIANGLES,0,3)}
 function step(now){raf=0;if(document.documentElement.classList.contains('cn-noglow')||document.hidden)return;
 var e=0;for(var i=0;i<N;i++){var q=TR[i];q[2]*=.982;q[3]*=.982;e+=Math.abs(q[2])+Math.abs(q[3])}
-draw();if(e>.002||now-last<2500)raf=requestAnimationFrame(step)}
+draw();if((FL&&FL.busy())||e>.002||now-last<2500)raf=requestAnimationFrame(step)}
 function kick(){if(!raf&&(gl||CX))raf=requestAnimationFrame(step)}
 var px=null,py=null;
-function mv(e){var x=e.clientX,y=e.clientY;if(px!==null){var dx=x-px,dy=y-py,dl=Math.hypot(dx,dy);
+function mv(e){var x=e.clientX,y=e.clientY;if(FL){if(px!==null&&(x!=px||y!=py))FL.splat(x,y,x-px,y-py);px=x;py=y;last=performance.now();kick();return}if(px!==null){var dx=x-px,dy=y-py,dl=Math.hypot(dx,dy);
 if(dl>10){var st=Math.min(dl/35,1.4)*(RM?.6:1);TR.shift();TR.push([x,y,dx/dl*st,dy/dl*st]);px=x;py=y}}else{px=x;py=y}last=performance.now();kick()}
 function mount(){if(!document.body)return setTimeout(mount,30);document.body.prepend(g);size();sync();draw()}
 addEventListener('hashchange',sync);addEventListener('popstate',sync);
-addEventListener('resize',function(){size();draw()});
+addEventListener('resize',function(){size();if(FL)try{FL.resize()}catch(e){}draw()});
 document.addEventListener('visibilitychange',kick);
 if(FINE)addEventListener('pointermove',mv,{passive:true});
 mount()})();
