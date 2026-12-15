@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=32">
+<link rel="stylesheet" href="/pages.css?v=33">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Accessibility at Citenest", "url": "https://citenest.org/accessibility/", "description": "Citenest’s accessibility tools (read aloud, dyslexia-friendly font, extra time, keyboard access) and our accessibility goals.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Accessibility", "item": "https://citenest.org/accessibility/"}]}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -145,7 +145,7 @@ function sync(){document.documentElement.classList.toggle('cn-noglow',off());kic
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
 var gl=cv.getContext('webgl',{premultipliedAlpha:true,alpha:true,antialias:false,depth:false});
-if(!gl){g.classList.add('cn-fb')}
+
 var N=24,TR=[],U={},S=.5,W=0,H=0,raf=0,last=0,t0=performance.now();
 if(gl){
 var vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -162,28 +162,41 @@ var fs='precision mediump float;uniform vec2 R;uniform float T;uniform vec4 M['+
 'vec3 col=(c1*A1+c2*A2+c3*A3)/max(A1+A2+A3,.001);gl_FragColor=vec4(col*A,A);}';
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
-if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null;g.classList.add('cn-fb')}else{
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl=null}else{
 gl.useProgram(pr);var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
 var al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
 U.R=gl.getUniformLocation(pr,'R');U.T=gl.getUniformLocation(pr,'T');U.M=gl.getUniformLocation(pr,'M');}}
 for(var i=0;i<N;i++)TR.push([-9999,-9999,0,0]);
 var MA=new Float32Array(N*4);
+var CX=gl?null:cv.getContext('2d'),ID=null;if(!gl){S=.125}
+function cpu(t){var w=W,h=H,d=ID&&ID.width==w&&ID.height==h?ID:(ID=CX.createImageData(w,h)),D=d.data,k=0;
+var ms=[];for(var i=0;i<N;i++){var q=TR[i];var st=Math.hypot(q[2],q[3]);if(st>.01)ms.push([q[0]*S/h,(innerHeight-q[1])*S/h,q[2],-q[3],st])}
+for(var y=0;y<h;y++)for(var x=0;x<w;x++){var px_=x/h,py_=(h-1-y)/h;
+for(var j=0;j<ms.length;j++){var m=ms[j],dx=px_-m[0],dy=py_-m[1],r2=dx*dx+dy*dy,f=Math.exp(-r2/.055);if(f<.003)continue;
+var cr=(m[2]*dy-m[3]*dx)/(m[4]*Math.sqrt(r2)+1e-4),an=m[4]*f*(2.6+2.4*cr),c=Math.cos(an),sn=Math.sin(an);
+var nx=c*dx-sn*dy,ny=sn*dx+c*dy;px_=m[0]+nx-m[2]*f*.14;py_=m[1]+ny-m[3]*f*.14}
+var a=Math.sin(px_*4.6+t*.13)+Math.sin(py_*5.3-t*.09)+Math.sin((px_-py_)*3.8+t*.07)+Math.sin(Math.hypot(px_-.9,py_-.35)*7.5-t*.17);
+var te=ss(.4,2.2,a),co=ss(.9,2.6,-a),lb=1-ss(0,1.1,Math.abs(a-.2));
+var A1=te*.2,A2=co*.13,A3=lb*.2,T=A1+A2+A3||.001,A=Math.min(T,.3);
+D[k++]=255*(.36*A1+.878*A2+.72*A3)/T;D[k++]=255*(.66*A1+.475*A2+.87*A3)/T;D[k++]=255*(.76*A1+.29*A2+.92*A3)/T;D[k++]=255*A}
+CX.putImageData(d,0,0)}
+function ss(a,b,x){x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x)}
 function size(){W=Math.max(1,Math.round(innerWidth*S));H=Math.max(1,Math.round(innerHeight*S));cv.width=W;cv.height=H;if(gl)gl.viewport(0,0,W,H)}
-function draw(){if(!gl)return;var t=(performance.now()-t0)/1000;
+function draw(){var t=(performance.now()-t0)/1000;if(!gl){if(CX)cpu(t);return}
 for(var i=0;i<N;i++){var q=TR[i];MA[i*4]=q[0]*S;MA[i*4+1]=(innerHeight-q[1])*S;MA[i*4+2]=q[2];MA[i*4+3]=-q[3]}
 gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform4fv(U.M,MA);gl.drawArrays(gl.TRIANGLES,0,3)}
 function step(now){raf=0;if(document.documentElement.classList.contains('cn-noglow')||document.hidden)return;
 var e=0;for(var i=0;i<N;i++){var q=TR[i];q[2]*=.982;q[3]*=.982;e+=Math.abs(q[2])+Math.abs(q[3])}
 draw();if(e>.002||now-last<2500)raf=requestAnimationFrame(step)}
-function kick(){if(!raf&&gl)raf=requestAnimationFrame(step)}
+function kick(){if(!raf&&(gl||CX))raf=requestAnimationFrame(step)}
 var px=null,py=null;
 function mv(e){var x=e.clientX,y=e.clientY;if(px!==null){var dx=x-px,dy=y-py,dl=Math.hypot(dx,dy);
-if(dl>10){var st=Math.min(dl/35,1.4);TR.shift();TR.push([x,y,dx/dl*st,dy/dl*st]);px=x;py=y}}else{px=x;py=y}last=performance.now();kick()}
+if(dl>10){var st=Math.min(dl/35,1.4)*(RM?.6:1);TR.shift();TR.push([x,y,dx/dl*st,dy/dl*st]);px=x;py=y}}else{px=x;py=y}last=performance.now();kick()}
 function mount(){if(!document.body)return setTimeout(mount,30);document.body.prepend(g);size();sync();draw()}
 addEventListener('hashchange',sync);addEventListener('popstate',sync);
 addEventListener('resize',function(){size();draw()});
 document.addEventListener('visibilitychange',kick);
-if(!RM&&FINE)addEventListener('pointermove',mv,{passive:true});
+if(FINE)addEventListener('pointermove',mv,{passive:true});
 mount()})();</script>
 </body>
 </html>
