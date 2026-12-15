@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=33">
+<link rel="stylesheet" href="/pages.css?v=34">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "APA Format for Students (APA 7): Title Page, Citations, References", "url": "https://citenest.org/guides/apa-format/", "description": "How to format an APA 7 student paper: title page, running head, headings, in-text citations and the References page, with examples.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://citenest.org/guides/"}, {"@type": "ListItem", "position": 3, "name": "APA format for students", "item": "https://citenest.org/guides/apa-format/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What’s the difference between APA 6 and APA 7?", "acceptedAnswer": {"@type": "Answer", "text": "APA 7 (2019) dropped the publisher location for books, uses et al. for three or more authors from the first citation, formats DOIs as https://doi.org/ links, and doesn’t require a running head on student papers."}}, {"@type": "Question", "name": "Do student papers need an abstract?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not. Only include one if your teacher asks."}}, {"@type": "Question", "name": "What do I do if there’s no date?", "acceptedAnswer": {"@type": "Answer", "text": "Write (n.d.), which means “no date,” in both the reference and the in-text citation: (World Health Organization, n.d.)."}}, {"@type": "Question", "name": "Is APA double-spaced?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, the whole paper: title page, body, and references."}}]}, {"@type": "Article", "headline": "APA format for students", "description": "How to format an APA 7 student paper: title page, running head, headings, in-text citations and the References page, with examples.", "dateModified": "2026-12-13", "author": {"@type": "Organization", "name": "Citenest"}, "publisher": {"@type": "Organization", "name": "Citenest"}, "mainEntityOfPage": "https://citenest.org/guides/apa-format/"}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -142,7 +142,7 @@ var fs='precision mediump float;uniform vec2 R;uniform float T;uniform vec4 M['+
 'float a=sin(p.x*4.6+T*.13)+sin(p.y*5.3-T*.09)+sin((p.x-p.y)*3.8+T*.07)+sin(length(p-vec2(.9,.35))*7.5-T*.17);\n'+
 'float te=smoothstep(.4,2.2,a),co=smoothstep(.9,2.6,-a),lb=1.-smoothstep(0.,1.1,abs(a-.2));\n'+
 'vec3 c1=vec3(.36,.66,.76),c2=vec3(.878,.475,.29),c3=vec3(.72,.87,.92);\n'+
-'float A1=te*.2,A2=co*.13,A3=lb*.2;float A=min(A1+A2+A3,.3);\n'+
+'float A1=te*.12,A2=co*.08,A3=lb*.13;float A=min(A1+A2+A3,.18);\n'+
 'vec3 col=(c1*A1+c2*A2+c3*A3)/max(A1+A2+A3,.001);gl_FragColor=vec4(col*A,A);}';
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
@@ -161,7 +161,7 @@ var cr=(m[2]*dy-m[3]*dx)/(m[4]*Math.sqrt(r2)+1e-4),an=m[4]*f*(2.6+2.4*cr),c=Math
 var nx=c*dx-sn*dy,ny=sn*dx+c*dy;px_=m[0]+nx-m[2]*f*.14;py_=m[1]+ny-m[3]*f*.14}
 var a=Math.sin(px_*4.6+t*.13)+Math.sin(py_*5.3-t*.09)+Math.sin((px_-py_)*3.8+t*.07)+Math.sin(Math.hypot(px_-.9,py_-.35)*7.5-t*.17);
 var te=ss(.4,2.2,a),co=ss(.9,2.6,-a),lb=1-ss(0,1.1,Math.abs(a-.2));
-var A1=te*.2,A2=co*.13,A3=lb*.2,T=A1+A2+A3||.001,A=Math.min(T,.3);
+var A1=te*.12,A2=co*.08,A3=lb*.13,T=A1+A2+A3||.001,A=Math.min(T,.18);
 D[k++]=255*(.36*A1+.878*A2+.72*A3)/T;D[k++]=255*(.66*A1+.475*A2+.87*A3)/T;D[k++]=255*(.76*A1+.29*A2+.92*A3)/T;D[k++]=255*A}
 CX.putImageData(d,0,0)}
 function ss(a,b,x){x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x)}
