@@ -446,6 +446,17 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 :root:root .home>header::before,:root:root .top{-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important}
 :root:root :is(.mn-panel,.mbox,.cpbox,.rt-card,.cpal,.modal){-webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important}
 
+/* ===== cursor glow ===== */
+#cnglow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#cnglow i{position:absolute;left:0;top:0;width:700px;height:700px;border-radius:50%;will-change:transform;transform:translate3d(-999px,-999px,0)}
+#cnglow .gb1{background:radial-gradient(closest-side,rgba(14,116,144,.26),rgba(14,116,144,0))}
+#cnglow .gb2{background:radial-gradient(closest-side,rgba(224,121,74,.18),rgba(224,121,74,0))}
+#cnglow .gb3{background:radial-gradient(closest-side,rgba(140,195,210,.32),rgba(140,195,210,0))}
+html.cn-noglow #cnglow{display:none}
+html:not(.cn-noglow) body{background-color:transparent!important}
+html:not(.cn-noglow) .home.nh .nh-grid,html:not(.cn-noglow) .home.nh{background-color:transparent!important}
+@media print{#cnglow{display:none}}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}

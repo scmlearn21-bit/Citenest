@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=26">
+<link rel="stylesheet" href="/pages.css?v=27">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "APA Citation Generator (7th Edition), Free", "url": "https://citenest.org/apa-citation-generator/", "description": "Free APA 7th edition citation generator for students. Make references and in-text citations for websites, books, journal articles and YouTube videos.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "APA citation generator", "item": "https://citenest.org/apa-citation-generator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this citation generator free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It’s free, there are no ads, and you don’t need an account. If you want to save your sources with your paper, you can open them in Citenest for free."}}, {"@type": "Question", "name": "Which citation styles does it support?", "acceptedAnswer": {"@type": "Answer", "text": "MLA 9th edition, APA 7th edition, and Chicago 17th edition (notes and bibliography). Switch styles at the top and the citation updates right away."}}, {"@type": "Question", "name": "Does it make in-text citations too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Under every citation you get the in-text version for MLA and APA, or the footnote version for Chicago."}}, {"@type": "Question", "name": "Will the italics copy into Google Docs or Word?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Copy citation keeps the italics, so you can paste straight into Google Docs, Word or Pages."}}, {"@type": "Question", "name": "How do I make a whole Works Cited or References page?", "acceptedAnswer": {"@type": "Answer", "text": "Click “Add to my list” after each source. Your list is put in alphabetical order, and “Copy the whole list” copies all of it at once."}}]}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -119,6 +119,27 @@ new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var tg=ms[i].targ
 addEventListener('resize',function(){document.querySelectorAll('.mnav.has-ind').forEach(function(n){line(n,true);pill(n,null)})});
 /* card spotlight: a soft light follows the pointer */
 if(FINE&&!RM)document.addEventListener('pointermove',function(e){var c=e.target.closest&&e.target.closest('.hub>a, .feat, .nh-card, .clgrid>*, .cls-card, .asgcard, .ccard, .tile, .spot');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')},{passive:true});
-})();</script>
+})();
+(function(){if(window.__cnGlow)return;window.__cnGlow=1;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
+if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
+if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
+var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
+g.innerHTML='<i class="gb1"></i><i class="gb2"></i><i class="gb3"></i>';
+function mount(){if(!document.body)return setTimeout(mount,30);document.body.prepend(g);sync()}
+function sync(){document.documentElement.classList.toggle('cn-noglow',off())}
+addEventListener('hashchange',sync);addEventListener('popstate',sync);
+var B=[g.children[0],g.children[1],g.children[2]],K=[.09,.05,.03],F=[1,-.55,.35];
+var W=innerWidth,H=innerHeight,tx=W*.7,ty=H*.3,P=[[W*.7,H*.25],[W*.2,H*.7],[W*.5,H*.5]],raf=0;
+function step(){raf=0;var moving=false;for(var i=0;i<3;i++){var cx=W/2+(tx-W/2)*F[i],cy=H/2+(ty-H/2)*F[i];
+var dx=cx-P[i][0],dy=cy-P[i][1];P[i][0]+=dx*K[i];P[i][1]+=dy*K[i];if(Math.abs(dx)+Math.abs(dy)>.5)moving=true;
+B[i].style.transform='translate3d('+(P[i][0]-350).toFixed(1)+'px,'+(P[i][1]-350).toFixed(1)+'px,0)'}
+if(moving)raf=requestAnimationFrame(step)}
+function kick(){if(!raf)raf=requestAnimationFrame(step)}
+if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;kick()},{passive:true});
+addEventListener('resize',function(){W=innerWidth;H=innerHeight;kick()})}
+mount();kick()})();</script>
 </body>
 </html>
