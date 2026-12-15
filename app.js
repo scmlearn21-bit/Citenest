@@ -1057,7 +1057,7 @@ if(fine){document.addEventListener('mouseover',function(e){var m=e.target.closes
   document.addEventListener('mouseout',function(e){var m=e.target.closest&&e.target.closest('.mn');if(!m)return;if(e.relatedTarget&&m.contains(e.relatedTarget))return;clearTimeout(T);T=setTimeout(function(){if(!m.matches(':hover'))close()},220)})}
 addEventListener('hashchange',function(){close()})})();
 function topHead(k){if(k===undefined){const h=(location.hash||'').replace(/^#\/?/,'').split('/')[0]||'home';k=h}return`<header class="tophd"><a class="logo" href="#" aria-label="Citenest home">${LOGO}</a>${homeTabs(k)}<button type="button" class="hsearch" data-act="cpopen" aria-label="Search Citenest and get help (Ctrl K)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search or get help</span><kbd>Ctrl K</kbd></button><span class="acct row"></span></header>`}
-function homeRecent(all){const ps=sortPapers(all,'recent').slice(0,3);if(!ps.length)return'';return`<section class="hrecent"><div class="hrh"><h2>Jump back in</h2><a href="#work">All your work${all.length>3?` (${all.length})`:''} →</a></div><div class="hrl">${ps.map(p=>`<a class="hri" href="#p/${p.id}/${p.lastTab||'write'}"><i style="background:${pcolor(p)}"></i><b>${esc(pname(p))}</b><span>${MODEN[p.mode]||''} · ${ago(p.updated)}</span></a>`).join('')}</div></section>`}
+function homeRecent(all){const ps=sortPapers(all,'recent').slice(0,4);if(!ps.length)return'';return`<section class="hrecent"><div class="hrh"><h2>Jump back in</h2><a href="#work">All your work${all.length>4?` (${all.length})`:''} →</a></div><div class="hrl">${ps.map(p=>`<a class="hri" href="#p/${p.id}/${p.lastTab||'write'}"><span class="hri-pv" aria-hidden="true"><span><u></u><s></s><s></s><s class="sh"></s><s></s></span></span><span class="hri-tx"><b>${esc(pname(p))}</b><span><em class="hri-k hri-${p.mode||'docs'}">${MODEN[p.mode]||'Docs'}</em>${ago(p.updated)}</span></span></a>`).join('')}</div></section>`}
 function renderAllPapers(kind){const T={mine:'My papers',shared:'Shared with you',trash:'Recently deleted'}[kind]||'My papers';let body='';
   if(kind=='trash'){const t=S.trash||[];body=t.length?`<div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="mute">Papers here are deleted for good after ${TRASH_DAYS} days.</span><button class="ghost sm" data-act="tempty" style="color:var(--bad)">Empty trash</button></div><div class="cards">${t.map(trashCard).join('')}</div>`:`<div class="pempty"><b>${V('Nothing here. You’ve never regretted anything.','Nothing here')}</b><span class="mute">Papers you delete show up here for 30 days.</span></div>`}
   else if(kind=='shared')body='<div id="sharedw" data-full="1"><div class="bookload" role="status" aria-label="Loading"><span class="bl-stack" aria-hidden="true"><i></i><i></i><i></i></span><span class="bl-t">Loading</span></div></div>';
@@ -1263,7 +1263,7 @@ function renderHome(){const all=S.papers.slice(),has=all.length;
   const arrow=(x,y,w,h,d,id)=>`<svg class="nh-arrow" style="left:${x}px;top:${y}px" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10" style="stroke:var(--pen);fill:none;stroke-width:2"/></marker></defs><path d="${d}" marker-end="url(#${id})"/></svg>`;
   root.innerHTML=`<div class="home nh">${topHead('home')}
 <div class="nh-grid"><div class="nh-wrap">
-<section class="nh-hero"><div class="nh-copy"><p class="nh-kick">For essays, lab reports and theses · free, no limits</p><h1>Write the whole paper in <em>one</em> tab.</h1><p class="nh-sub">Sources, citations, LaTeX, graphs and the people you’re writing with, all in one place. No account until you want to share.</p><div class="nh-btns"><a class="hbtn pri" href="#new">Start a paper</a><button class="hbtn sec" data-act="importpick">Open a PDF or Word doc</button></div></div>
+<section class="nh-hero"><div class="nh-copy"><p class="nh-kick"><span class="nh-free">FREE</span>For essays, lab reports and theses · no limits</p><h1>Write the whole paper in <em>one</em> tab.</h1><p class="nh-sub">Sources, citations, LaTeX, graphs and the people you’re writing with, all in one place. No account until you want to share.</p><div class="nh-btns"><a class="hbtn pri" href="#new"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Start a paper</a><button class="hbtn sec" data-act="importpick">Open a PDF or Word doc</button></div><p class="nh-saved"><i></i>Saves as you type</p></div>
 <div class="nh-shelfbox"><div class="nh-note" style="left:6px;top:0;transform:rotate(-2deg)">click a book to open it</div>${arrow(236,6,80,70,'M6 16 Q 48 8, 56 60','nha0')}
 <div class="nh-shelf" role="group" aria-label="Library" id="nhshelf">${HBOOKS.map(bk).join('')}<div class="nh-stack" aria-hidden="true"><b style="background:#91c5eb;width:62px"></b><b style="background:#8560c2;width:56px;margin-left:5px"></b><b style="background:#f2a7d8;width:66px"></b></div></div><div class="nh-plank"></div>
 <div class="nh-card" id="nhcard" aria-live="polite">${nhc()}</div></div></section>
@@ -1278,7 +1278,7 @@ ${arrow(940,30,60,70,'M10 6 Q 50 28, 22 54','nha1')}${arrow(140,340,170,270,'M10
 <div class="nh-wrap">
 <section class="nh-video"><div class="nh-vhead"><h2>See it in under a minute</h2><p>40 tabs, messy citations, a paper due Friday. Here’s what Citenest does about it.</p></div><div class="nh-vframe"><video class="introv" src="media/citenest-intro.mp4" poster="media/citenest-intro.jpg" controls playsinline preload="none" aria-label="Citenest intro video, 54 seconds"></video></div></section>
 <section class="nh-modes">${[['DOCS','Click and type','A normal word processor with real page breaks and MLA or APA headers set up.'],['LATEX','Code with a live preview','Line numbers, colour-coded syntax, and red underlines when something’s broken.'],['MARKDOWN','If that’s your thing','Same preview, same draft. Double-click anything to jump to its source.'],['BOXES','For a blank page','Each section of the paper gets its own box, so you know what goes where.']].map(([k,t,d])=>`<div><small>${k}</small><b>${t}</b><p>${d}</p></div>`).join('')}</section>
-<section class="nh-quote"><img src="cawley.webp" alt="" width="84" height="91"><div><blockquote>“I just want you to sleep at 9 pm instead of 2 am.”</blockquote><small>Creator of Citenest · <a href="#about">Read why</a></small></div><a class="hbtn pri" href="#new">Start a paper</a></section>
+<section class="nh-quote"><img src="cawley.webp" alt="" width="84" height="91"><div><blockquote>“I just want you to sleep at 9 pm instead of 2 am.”</blockquote><small>Creator of Citenest · <a href="#about">Read why</a></small></div><a class="hbtn pri" href="#new"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Start a paper</a></section>
 </div>
 ${footHTML()}</div>`;paintAcct();loadDueSoon();setTimeout(cwMount,60);try{if(localStorage.getItem('cn.wanttour')){localStorage.removeItem('cn.wanttour');setTimeout(()=>tour(0),500)}}catch(_){}if(!S.toured)setTimeout(()=>{if(!S.toured&&['','home'].includes(location.hash.slice(1))&&!$('#tourpill'))document.body.insertAdjacentHTML('beforeend',`<div id="tourpill" class="tourpill" role="status"><span>New here? See how Citenest works in 30 seconds.</span><button class="btn sm" data-act="tourgo" data-i="0">Take the tour</button><button class="x" data-act="tourend" aria-label="No thanks">×</button></div>`)},1200)}
 function nhPaint(){const sh=$('#nhshelf'),c=$('#nhcard');if(!sh||!c)return;sh.querySelectorAll('.nh-book').forEach((b,i)=>b.setAttribute('aria-pressed',i==NHSEL));const b=HBOOKS[NHSEL];c.innerHTML=`<i style="background:${b[0]}"></i><div><b>${esc(b[6])}</b><p>${esc(b[7])}</p></div><a href="${b[5]}">Open →</a>`}
@@ -8041,6 +8041,27 @@ function typingHTML(s){const t=s&&s.stats&&s.stats.typing;if(!t)return'';const f
   return`<div class="svcard tccard ${f.length?'tcwarnc':''}"><h3>Typing check</h3><p class="mute" style="font-size:12.5px;margin:0 0 8px">${f.length?'Some typing didn’t look like a student at a keyboard. Talk with them before deciding anything.':'Looks like it was typed by hand.'}</p><ul>${items.join('')}</ul></div>`}
 {const _sr2=svReport;svReport=function(){return typingHTML(SV&&SV.s)+_sr2.apply(this,arguments)}}
 /* end typing check */
+/* cursor glow */(function(){if(window.__cnGlow)return;window.__cnGlow=1;
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
+if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
+if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
+var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
+g.innerHTML='<i class="gb1"></i><i class="gb2"></i><i class="gb3"></i>';
+function mount(){if(!document.body)return setTimeout(mount,30);document.body.prepend(g);sync()}
+function sync(){document.documentElement.classList.toggle('cn-noglow',off())}
+addEventListener('hashchange',sync);addEventListener('popstate',sync);
+var B=[g.children[0],g.children[1],g.children[2]],K=[.09,.05,.03],F=[1,-.55,.35];
+var W=innerWidth,H=innerHeight,tx=W*.7,ty=H*.3,P=[[W*.7,H*.25],[W*.2,H*.7],[W*.5,H*.5]],raf=0;
+function step(){raf=0;var moving=false;for(var i=0;i<3;i++){var cx=W/2+(tx-W/2)*F[i],cy=H/2+(ty-H/2)*F[i];
+var dx=cx-P[i][0],dy=cy-P[i][1];P[i][0]+=dx*K[i];P[i][1]+=dy*K[i];if(Math.abs(dx)+Math.abs(dy)>.5)moving=true;
+B[i].style.transform='translate3d('+(P[i][0]-350).toFixed(1)+'px,'+(P[i][1]-350).toFixed(1)+'px,0)'}
+if(moving)raf=requestAnimationFrame(step)}
+function kick(){if(!raf)raf=requestAnimationFrame(step)}
+if(!RM&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;kick()},{passive:true});
+addEventListener('resize',function(){W=innerWidth;H=innerHeight;kick()})}
+mount();kick()})();
 purgeTrash();Object.assign(ACT,CHACT,GACT);if(S.ui&&S.ui.moon)document.documentElement.classList.add('moonlogo');setTimeout(()=>{if(CW.el)cwGreet()},1400);window.__cw={cwSay,cwMood,CW,quip};applyTheme();route();paintAcct();applyPrefs();if(gState().open)gRender();
 window.console.log('[Citenest] build 2026-12-14g');__cn=()=>({S,P,CH,chartSVG,fitTrend,GC,FMT,GUIDE,inText,newPaper,flushLocal,mergeState,hpParas,hpKeys,flowCheck,plainText,CREATORS,onboardCheck,get P(){return P}});window.__cnSetSB=(c,u)=>{sb=c;USER=u;MYPROF=null};
 }
