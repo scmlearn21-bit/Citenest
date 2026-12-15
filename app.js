@@ -8063,7 +8063,7 @@ var fs='precision mediump float;uniform vec2 R;uniform float T;uniform vec4 M['+
 'float a=sin(p.x*4.6+T*.13)+sin(p.y*5.3-T*.09)+sin((p.x-p.y)*3.8+T*.07)+sin(length(p-vec2(.9,.35))*7.5-T*.17);\n'+
 'float te=smoothstep(.4,2.2,a),co=smoothstep(.9,2.6,-a),lb=1.-smoothstep(0.,1.1,abs(a-.2));\n'+
 'vec3 c1=vec3(.36,.66,.76),c2=vec3(.878,.475,.29),c3=vec3(.72,.87,.92);\n'+
-'float A1=te*.2,A2=co*.13,A3=lb*.2;float A=min(A1+A2+A3,.3);\n'+
+'float A1=te*.12,A2=co*.08,A3=lb*.13;float A=min(A1+A2+A3,.18);\n'+
 'vec3 col=(c1*A1+c2*A2+c3*A3)/max(A1+A2+A3,.001);gl_FragColor=vec4(col*A,A);}';
 function sh(t,s){var o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}
 var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
@@ -8082,7 +8082,7 @@ var cr=(m[2]*dy-m[3]*dx)/(m[4]*Math.sqrt(r2)+1e-4),an=m[4]*f*(2.6+2.4*cr),c=Math
 var nx=c*dx-sn*dy,ny=sn*dx+c*dy;px_=m[0]+nx-m[2]*f*.14;py_=m[1]+ny-m[3]*f*.14}
 var a=Math.sin(px_*4.6+t*.13)+Math.sin(py_*5.3-t*.09)+Math.sin((px_-py_)*3.8+t*.07)+Math.sin(Math.hypot(px_-.9,py_-.35)*7.5-t*.17);
 var te=ss(.4,2.2,a),co=ss(.9,2.6,-a),lb=1-ss(0,1.1,Math.abs(a-.2));
-var A1=te*.2,A2=co*.13,A3=lb*.2,T=A1+A2+A3||.001,A=Math.min(T,.3);
+var A1=te*.12,A2=co*.08,A3=lb*.13,T=A1+A2+A3||.001,A=Math.min(T,.18);
 D[k++]=255*(.36*A1+.878*A2+.72*A3)/T;D[k++]=255*(.66*A1+.475*A2+.87*A3)/T;D[k++]=255*(.76*A1+.29*A2+.92*A3)/T;D[k++]=255*A}
 CX.putImageData(d,0,0)}
 function ss(a,b,x){x=Math.min(Math.max((x-a)/(b-a),0),1);return x*x*(3-2*x)}
