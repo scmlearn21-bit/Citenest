@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var lk=localStorage.getItem('cn.look');if(lk=='dark'||(lk=='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to Make a Works Cited Page (MLA 9) with Examples | Citenest</title>
@@ -16,7 +17,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=36">
+<link rel="stylesheet" href="/pages.css?v=37">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "How to Make a Works Cited Page (MLA 9) with Examples", "url": "https://citenest.org/guides/works-cited-page/", "description": "How to format an MLA Works Cited page: title, alphabetical order, hanging indent, spacing, and example entries for websites, books and articles.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://citenest.org/guides/"}, {"@type": "ListItem", "position": 3, "name": "How to make a Works Cited page", "item": "https://citenest.org/guides/works-cited-page/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What’s the difference between Works Cited and a bibliography?", "acceptedAnswer": {"@type": "Answer", "text": "A Works Cited page only lists sources you actually cited in your paper. A bibliography can also include sources you read for background. MLA uses Works Cited."}}, {"@type": "Question", "name": "Do I double-space the Works Cited page?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, everything is double-spaced, just like the rest of an MLA paper."}}, {"@type": "Question", "name": "Does the Works Cited page count toward my page count?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not, but check with your teacher."}}]}, {"@type": "Article", "headline": "How to make a Works Cited page", "description": "How to format an MLA Works Cited page: title, alphabetical order, hanging indent, spacing, and example entries for websites, books and articles.", "dateModified": "2026-12-13", "author": {"@type": "Organization", "name": "Citenest"}, "publisher": {"@type": "Organization", "name": "Citenest"}, "mainEntityOfPage": "https://citenest.org/guides/works-cited-page/"}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -125,7 +126,10 @@ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(
 function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
 if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
 if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
-function sync(){document.documentElement.classList.toggle('cn-noglow',off());kick()}
+function fluidOff(){try{return localStorage.getItem('cn.fluid')=='off'}catch(e){return false}}
+function sync(){document.documentElement.classList.toggle('cn-noglow',off()||fluidOff());kick()}
+window.cnFluid=function(on){try{localStorage.setItem('cn.fluid',on?'on':'off')}catch(e){}sync()};
+addEventListener('storage',function(e){if(e.key=='cn.fluid')sync()});
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
 var GO={premultipliedAlpha:true,alpha:true,antialias:false,depth:false};var gl=cv.getContext('webgl2',GO)||cv.getContext('webgl',GO);

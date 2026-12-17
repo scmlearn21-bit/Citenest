@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try{var lk=localStorage.getItem('cn.look');if(lk=='dark'||(lk=='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>APA Citation Generator (7th Edition), Free | Citenest</title>
@@ -16,7 +17,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=36">
+<link rel="stylesheet" href="/pages.css?v=37">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "APA Citation Generator (7th Edition), Free", "url": "https://citenest.org/apa-citation-generator/", "description": "Free APA 7th edition citation generator for students. Make references and in-text citations for websites, books, journal articles and YouTube videos.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "APA citation generator", "item": "https://citenest.org/apa-citation-generator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this citation generator free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It’s free, there are no ads, and you don’t need an account. If you want to save your sources with your paper, you can open them in Citenest for free."}}, {"@type": "Question", "name": "Which citation styles does it support?", "acceptedAnswer": {"@type": "Answer", "text": "MLA 9th edition, APA 7th edition, and Chicago 17th edition (notes and bibliography). Switch styles at the top and the citation updates right away."}}, {"@type": "Question", "name": "Does it make in-text citations too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Under every citation you get the in-text version for MLA and APA, or the footnote version for Chicago."}}, {"@type": "Question", "name": "Will the italics copy into Google Docs or Word?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Copy citation keeps the italics, so you can paste straight into Google Docs, Word or Pages."}}, {"@type": "Question", "name": "How do I make a whole Works Cited or References page?", "acceptedAnswer": {"@type": "Answer", "text": "Click “Add to my list” after each source. Your list is put in alphabetical order, and “Copy the whole list” copies all of it at once."}}]}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -125,7 +126,10 @@ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(
 function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
 if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
 if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
-function sync(){document.documentElement.classList.toggle('cn-noglow',off());kick()}
+function fluidOff(){try{return localStorage.getItem('cn.fluid')=='off'}catch(e){return false}}
+function sync(){document.documentElement.classList.toggle('cn-noglow',off()||fluidOff());kick()}
+window.cnFluid=function(on){try{localStorage.setItem('cn.fluid',on?'on':'off')}catch(e){}sync()};
+addEventListener('storage',function(e){if(e.key=='cn.fluid')sync()});
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
 var GO={premultipliedAlpha:true,alpha:true,antialias:false,depth:false};var gl=cv.getContext('webgl2',GO)||cv.getContext('webgl',GO);

@@ -496,3 +496,46 @@ html:not(.cn-noglow) .home.nh .nh-grid,html:not(.cn-noglow) .home.nh{background-
 @media(max-width:700px){.top .in{flex-wrap:wrap!important;height:auto!important;row-gap:4px}.top nav.mnav{order:3!important;width:100%!important;flex:none!important;overflow-x:auto;scrollbar-width:none}.top .hsearch{margin-left:auto}.top .cta{margin-left:0}}
 @media print{.rv{opacity:1!important;animation:none!important}.rising .wr{opacity:1!important;animation:none!important}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1!important;animation:none!important}.mn-line,.mn-pill{transition:none}.rising .wr{opacity:1;animation:none}}
+
+/* ===== header fit ===== */
+@media(max-width:1380px){.hsearch{min-width:0!important;padding:0 10px!important}.hsearch span,.hsearch kbd{display:none!important}}
+
+/* ===== static dark ===== */
+:root[data-theme=dark]:root:root:not(#cnx){color-scheme:dark;--ink:#eef0f6;--mute:#a3abc0;--line:#2a3350;--bg:#0e1220;--panel:#151a2b;--panel2:#1c2236;--acc:#b4a6ff;--acc2:#d3caff;--pink:#f2a7d8;--cyan:#5fd6e0}
+:root[data-theme=dark]:root:root:not(#cnx) body{background:var(--bg)!important;color:var(--ink)}
+:root[data-theme=dark]:root:root:not(#cnx) body *{--ink:#eef0f6;--mute:#a3abc0;--line:#2a3350;--panel:#151a2b;--panel2:#1c2236}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.feat,.hub a,.hub>a,.card,.gen,.faq details,.ex,.toc,form.lead,.callout,table.t,.full,.box,.cpbox,.mbox,.rt-card,.promo,.gen.full .clist li,.steps div){background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.3)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=date],input[type=password],select,textarea,.fields input,.fields textarea,.fields select,.gen.full .paste input){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.btn,.btn.ghost,.cta,.sch-hero .acts .btn.ghost,.gen .types button,.gen.full .ib button,.seg,.seg button[aria-pressed=true]){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.btn:not(.ghost),.cta){color:var(--acc)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.top,.home>header::before){background:rgba(14,18,32,.82)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.top nav a:hover,.top nav a[aria-current]){background:transparent!important;color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.mn-panel,.toast,.hsearch){background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.gl-hov,.gl-soft .gl-pill,.mn-pill,.gl-class>.on,.gl-class>[aria-pressed=true],.gl-class>.gl-now){background:var(--panel2)!important;box-shadow:none!important}
+:root[data-theme=dark]:root:root:not(#cnx) .mn-line{background:var(--acc)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(footer.foot b,.promo h3){color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) footer.foot a:hover{background:transparent!important;color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(a){color:var(--acc)}
+:root[data-theme=dark]:root:root:not(#cnx) :is(h1,h2,h3,h4,.top nav a,.mn-top){color:var(--ink)}
+:root[data-theme=dark]:root:root:not(#cnx) :is(p,li,small,.sub,.lede){color:inherit}
+:root[data-theme=dark]:root:root:not(#cnx) .bl-stack i:nth-child(2){background:var(--panel2)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .skip:focus{background:var(--panel)!important;color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(code,kbd,pre){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root :is(input,textarea,select):not([type=checkbox]):not([type=radio]):not([type=range]){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root :is(.out,.sec.alt,#pilot,form.lead,.lead,.sch-form,#labcon,.labname,.labrun,.labtabs li.on,.labtabs li,button.ghost.sm,.ghost){background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root .sec.alt{background:#121729!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root #pilot>div>div,:root[data-theme=dark]:root:root:not(#cnx):root:root .sec form{background:var(--panel)!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root :is(label small,.hint,.fields small,.labdot,#labstat,.labtabs button){color:var(--mute)!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root :is(.row>b,.out,.out *){color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root .betatag{background:#2a2350!important;color:#d3caff!important}
+:root[data-theme=dark]:root:root:not(#cnx):root:root :is(.sch-hero ~ .sec .grid>div,.feat>div){background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)}
+:root[data-theme=dark]:root:root:not(#cnx) .labpage :is(textarea,pre,select,input,button:not(.labrun),.labtabs li,.labname){background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .labpage .labrun{background:var(--acc)!important;border-color:var(--acc)!important;color:#14112a!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.cm-editor,.cm-scroller){background:var(--panel)!important;color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .cm-gutters{background:var(--panel2)!important;color:var(--mute)!important;border-color:var(--line)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .cm-activeLine{background:rgba(255,255,255,.04)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .cm-cursor{border-left-color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(.labdot,#labstat,.labtabs button,.labpage small){color:var(--mute)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .row>b{color:var(--ink)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .labext{color:var(--acc)!important}
+:root[data-theme=dark]:root:root:not(#cnx) .empty-l{color:var(--mute)!important}

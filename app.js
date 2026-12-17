@@ -2972,7 +2972,7 @@ function renderSettings(){const u=UI(),th=u.theme||'ocean';
 <h1 style="font-size:clamp(28px,4vw,38px);margin:10px 0 4px">Settings</h1><p class="mute" style="margin:0 0 10px">Changes save right away.</p>
 <div class="setgrid"><nav class="setnav" aria-label="Settings sections"><a href="#settings" data-jump="s-look">Appearance</a><a href="#settings" data-jump="s-vibe">Personality</a><a href="#settings" data-jump="s-write">Writing</a><a href="#settings" data-jump="s-latex">LaTeX editor</a><a href="#settings" data-jump="s-layout">Layout</a><a href="#settings" data-jump="s-acct">Account &amp; data</a><a href="#settings" data-jump="s-help">Help</a></nav>
 <div class="setmain">
-<section class="scard" id="s-look"><h2>Appearance</h2><div class="themes" role="radiogroup" aria-label="Theme">${[['ocean','Ocean'],['dark','Dark (classic)'],['light','Light'],['system','Match my device']].map(([k,l])=>`<button class="thc" role="radio" aria-checked="${th==k}" data-act="settheme" data-t="${k}"><span class="thp thp-${k}"><i></i><i></i><i></i></span>${l}</button>`).join('')}</div></section>
+<section class="scard" id="s-look"><h2>Appearance</h2><div class="themes" role="radiogroup" aria-label="Theme">${[['ocean','Ocean'],['dark','Dark (classic)'],['light','Light'],['system','Match my device']].map(([k,l])=>`<button class="thc" role="radio" aria-checked="${th==k}" data-act="settheme" data-t="${k}"><span class="thp thp-${k}"><i></i><i></i><i></i></span>${l}</button>`).join('')}</div><label class="chk fluidrow"><input type="checkbox" id="fluidtog" ${(()=>{try{return localStorage.getItem('cn.fluid')!='off'}catch(_){return true}})()?'checked':''}> <span><b>Fluid background</b><small>Colors behind the page swirl like water when you move your mouse.</small></span></label></section>
 <section class="scard" id="s-vibe"><h2>Personality</h2><p class="mute">How Citenest talks to you in little messages and empty pages.</p>${ssel('vibe','Citenest’s vibe','',[['friendly','Friendly: encouraging and kind'],['goofy','Goofy: roasts you a little']],u.vibe||'friendly')}
 ${sw('cawley',u.cawley!==false,'Show Cawley','Your crow buddy in the corner of the home page and the writing page.')}</section>
 <section class="scard" id="s-write"><h2>Writing</h2><p class="mute">Used for new papers. You can still change each paper in its sidebar.</p>
@@ -8046,7 +8046,10 @@ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(
 function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
 if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
 if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
-function sync(){document.documentElement.classList.toggle('cn-noglow',off());kick()}
+function fluidOff(){try{return localStorage.getItem('cn.fluid')=='off'}catch(e){return false}}
+function sync(){document.documentElement.classList.toggle('cn-noglow',off()||fluidOff());kick()}
+window.cnFluid=function(on){try{localStorage.setItem('cn.fluid',on?'on':'off')}catch(e){}sync()};
+addEventListener('storage',function(e){if(e.key=='cn.fluid')sync()});
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
 var GO={premultipliedAlpha:true,alpha:true,antialias:false,depth:false};var gl=cv.getContext('webgl2',GO)||cv.getContext('webgl',GO);
