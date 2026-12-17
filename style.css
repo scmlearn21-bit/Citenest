@@ -2907,7 +2907,7 @@ html,body{overflow-x:clip}
 :root .home.nh .nh-hero h1{font-size:clamp(48px,7.2vw,96px);line-height:.92;letter-spacing:-.025em;margin:0 0 24px}
 :root .home.nh .nh-sub{font-size:18px;line-height:1.6;margin-bottom:32px}
 :root .home.nh .nh-btns .hbtn{display:inline-flex;align-items:center;gap:9px;min-height:52px;padding:0 24px;border-radius:16px;font-size:16px;transition:transform .25s,box-shadow .25s}
-:root .home.nh .nh-btns .hbtn.pri{background:var(--panel);box-shadow:0 1px 2px rgba(19,33,43,.13),0 1px 3px 1px rgba(19,33,43,.06),0 0 0 1px color-mix(in srgb,var(--acc) 10%,transparent)}
+:root[data-look=ocean] .home.nh .nh-btns .hbtn.pri{background:var(--panel);box-shadow:0 1px 2px rgba(19,33,43,.13),0 1px 3px 1px rgba(19,33,43,.06),0 0 0 1px color-mix(in srgb,var(--acc) 10%,transparent)}
 :root .home.nh .nh-btns .hbtn:hover{transform:translateY(-1px);box-shadow:0 2px 4px rgba(19,33,43,.12),0 12px 28px -12px rgba(19,33,43,.32)}
 :root .home.nh .nh-saved{display:flex;align-items:center;gap:10px;margin:26px 0 0;font-size:13px;color:var(--mute)}
 :root .home.nh .nh-saved i{width:8px;height:8px;border-radius:50%;background:#2f9e6e;box-shadow:0 0 0 4px rgba(47,158,110,.16)}
@@ -2933,6 +2933,12 @@ html,body{overflow-x:clip}
 :root .home.nh .hri-k.hri-boxes{background:color-mix(in srgb,#3f5f93 16%,transparent);color:#3f5f93}
 @media (prefers-reduced-motion:reduce){:root .home.nh .nh-book:hover,:root .home.nh .hri:hover,:root .home.nh .nh-card:hover,:root .home.nh .nh-btns .hbtn:hover{transform:none}}
 
+/* ===== fluid toggle ===== */
+.scard .fluidrow{display:flex;align-items:flex-start;gap:12px;margin-top:18px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--panel) 70%,transparent);border:1px solid var(--line);cursor:pointer}
+.scard .fluidrow input{width:18px;height:18px;margin-top:2px;accent-color:var(--acc);flex:none}
+.scard .fluidrow span{display:flex;flex-direction:column;gap:3px}
+.scard .fluidrow small{color:var(--mute);font-size:13px;line-height:1.45}
+
 /* ===== cursor glow ===== */
 #cnglow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
 #cnglow canvas{width:100%;height:100%;display:block}
@@ -2941,6 +2947,10 @@ html.cn-noglow #cnglow{display:none}
 html:not(.cn-noglow) body{background-color:transparent!important}
 html:not(.cn-noglow) .home.nh .nh-grid,html:not(.cn-noglow) .home.nh{background-color:transparent!important}
 @media print{#cnglow{display:none}}
+
+/* ===== header fit ===== */
+@media(max-width:1380px){.hsearch{min-width:0!important;padding:0 10px!important}.hsearch span,.hsearch kbd{display:none!important}}
+@media(max-width:560px){.home.nh .nh-shelf{gap:2px!important;padding:0!important}.home.nh .nh-shelf>.nh-book{width:auto!important;flex:1 1 0;min-width:0}.home.nh .nh-book span{font-size:9px;letter-spacing:.04em}}
 
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
