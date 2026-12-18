@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#e9eef2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/pages.css?v=41">
+<link rel="stylesheet" href="/pages.css?v=42">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "MLA Format: How to Set Up Your Paper (MLA 9)", "url": "https://citenest.org/guides/mla-format/", "description": "How to format a paper in MLA 9: heading, header, title, margins, font, spacing, in-text citations and the Works Cited page, with examples.", "dateModified": "2026-12-13", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://citenest.org/guides/"}, {"@type": "ListItem", "position": 3, "name": "MLA format: how to set up your paper", "item": "https://citenest.org/guides/mla-format/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does MLA need a title page?", "acceptedAnswer": {"@type": "Answer", "text": "No. MLA uses the four-line heading on the first page instead. Only make a title page if your teacher asks for one."}}, {"@type": "Question", "name": "What’s the newest edition of MLA?", "acceptedAnswer": {"@type": "Answer", "text": "The 9th edition of the MLA Handbook, published in 2021. It’s the version most schools use now."}}, {"@type": "Question", "name": "Do I include URLs in MLA?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for online sources. MLA 9 suggests leaving off the “https://” part. If a source has a DOI, use the DOI instead of the URL."}}, {"@type": "Question", "name": "Should the Works Cited page be double-spaced?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Double-space everything, with no extra space between entries."}}]}, {"@type": "Article", "headline": "MLA format: how to set up your paper", "description": "How to format a paper in MLA 9: heading, header, title, margins, font, spacing, in-text citations and the Works Cited page, with examples.", "dateModified": "2026-12-13", "author": {"@type": "Organization", "name": "Citenest"}, "publisher": {"@type": "Organization", "name": "Citenest"}, "mainEntityOfPage": "https://citenest.org/guides/mla-format/"}]}</script>
 <script defer src="/tools.js?v=4"></script>
 </head>
@@ -127,9 +127,12 @@ function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'')
 if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
 if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
 function fluidOff(){try{return localStorage.getItem('cn.fluid')=='off'}catch(e){return false}}
-function sync(){document.documentElement.classList.toggle('cn-noglow',off()||fluidOff());kick()}
+function flag(n,on){var de=document.documentElement;if(on)de.setAttribute(n,'');else de.removeAttribute(n)}
+function sync(){flag('data-nofluid',fluidOff());flag('data-noglow',off()||fluidOff());kick()}
 window.cnFluid=function(on){try{localStorage.setItem('cn.fluid',on?'on':'off')}catch(e){}sync()};
 addEventListener('storage',function(e){if(e.key=='cn.fluid')sync()});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id=='fluidtog'){window.cnFluid(t.checked);if(typeof toast=='function')toast(t.checked?'Fluid background on':'Fluid background off')}});
+
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
 var GO={premultipliedAlpha:true,alpha:true,antialias:false,depth:false};var gl=cv.getContext('webgl2',GO)||cv.getContext('webgl',GO);
@@ -230,7 +233,7 @@ function size(){W=Math.max(1,Math.round(innerWidth*S));H=Math.max(1,Math.round(i
 function draw(){var t=(performance.now()-t0)/1000;if(FL){FL.frame(t,1/60);return}if(!gl){if(CX)cpu(t);return}
 for(var i=0;i<N;i++){var q=TR[i];MA[i*4]=q[0]*S;MA[i*4+1]=(innerHeight-q[1])*S;MA[i*4+2]=q[2];MA[i*4+3]=-q[3]}
 gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform4fv(U.M,MA);gl.drawArrays(gl.TRIANGLES,0,3)}
-function step(now){raf=0;if(document.documentElement.classList.contains('cn-noglow')||document.hidden)return;
+function step(now){raf=0;if(document.documentElement.hasAttribute('data-noglow')||document.hidden)return;
 var e=0;for(var i=0;i<N;i++){var q=TR[i];q[2]*=.982;q[3]*=.982;e+=Math.abs(q[2])+Math.abs(q[3])}
 draw();if((FL&&FL.busy())||e>.002||now-last<2500)raf=requestAnimationFrame(step)}
 function kick(){if(!raf&&(gl||CX))raf=requestAnimationFrame(step)}

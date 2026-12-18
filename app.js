@@ -5381,12 +5381,12 @@ function sbShow(e){const old=$('#selbub');if(old)old.remove();if(!P||TAB!=='writ
 /* ---- read aloud ---- */
 let RA=null;
 function raStart(text){if(!window.speechSynthesis){toast('Your browser can’t read aloud');return}speechSynthesis.cancel();const t=(text||plainText()).trim();if(!t){toast('Nothing to read yet');return}
-  RA={q:hpSents(t.replace(/\n+/g,'. ').replace(/\.\s*\./g,'.')),i:0,on:true,rate:UI().rarate||1};raBar();raNext()}
-function raNext(){if(!RA||!RA.on)return;if(RA.i>=RA.q.length){raStop();return}const s=RA.q[RA.i];const u=new SpeechSynthesisUtterance(s);u.rate=RA.rate;const v=speechSynthesis.getVoices().find(v=>/en[-_]US/i.test(v.lang)&&/natural|google|samantha|aria|jenny/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;
+  RA={q:raChunks(t),i:0,on:true,rate:UI().rarate||1};raBar();raNext()}
+function raNext(){if(!RA||!RA.on)return;if(RA.i>=RA.q.length){raStop();return}const s=RA.q[RA.i];const u=new SpeechSynthesisUtterance(s);u.rate=RA.rate;const v=raPick();if(v){try{u.voice=v}catch(_){}u.lang=v.lang;if(raScore(v)<90)u.rate=RA.rate*.96}
   u.onend=()=>{if(RA&&RA.on){RA.i++;raNext()}};u.onerror=()=>{};speechSynthesis.speak(u);raBar();if(P&&s.length>8)try{locateText(s.slice(0,Math.min(60,s.length)))}catch(_){}}
 function raStop(){if(RA)RA.on=false;RA=null;try{speechSynthesis.cancel()}catch(_){}const b=$('#rabar');if(b)b.remove()}
 function raBar(){let b=$('#rabar');if(!RA){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='rabar';b.className='rabar';b.setAttribute('role','region');b.setAttribute('aria-label','Read aloud');document.body.appendChild(b)}
-  b.innerHTML=`<span class="ralab">${RA.i+1}/${RA.q.length}</span><span class="rat">${esc((RA.q[RA.i]||'').slice(0,90))}</span><button data-act="rapause">${RA.on?'Pause':'Resume'}</button><select id="rarate" aria-label="Speed">${[.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${RA.rate==v?'selected':''}>${v}×</option>`).join('')}</select><button data-act="rastop" aria-label="Stop">✕</button>`}
+  b.innerHTML=`<span class="ralab">${RA.i+1}/${RA.q.length}</span><span class="rat">${esc((RA.q[RA.i]||'').slice(0,90))}</span><button data-act="rapause">${RA.on?'Pause':'Resume'}</button>${(()=>{const V=raVoices().slice(0,14),cur=raPick();return V.length?`<select id="ravoice" aria-label="Voice">${V.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(raLabel(v))}</option>`).join('')}</select>`:''})()}<select id="rarate" aria-label="Speed">${[.75,.9,1,1.1,1.25,1.5,2].map(v=>`<option value="${v}" ${RA.rate==v?'selected':''}>${v}×</option>`).join('')}</select><button data-act="rastop" aria-label="Stop">✕</button>`}
 document.addEventListener('change',e=>{if(e.target&&e.target.id=='rarate'&&RA){RA.rate=+e.target.value;UI().rarate=RA.rate;save();speechSynthesis.cancel();raNext()}});
 addEventListener('hashchange',()=>{if(RA&&!/^#p\//.test(location.hash))raStop()});
 
@@ -8042,15 +8042,34 @@ function typingHTML(s){const t=s&&s.stats&&s.stats.typing;if(!t)return'';const f
   return`<div class="svcard tccard ${f.length?'tcwarnc':''}"><h3>Typing check</h3><p class="mute" style="font-size:12.5px;margin:0 0 8px">${f.length?'Some typing didn’t look like a student at a keyboard. Talk with them before deciding anything.':'Looks like it was typed by hand.'}</p><ul>${items.join('')}</ul></div>`}
 {const _sr2=svReport;svReport=function(){return typingHTML(SV&&SV.s)+_sr2.apply(this,arguments)}}
 /* end typing check */
+
+/* ---- read aloud v2 ---- */
+const RA_JUNK=/\b(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Grandma|Grandpa|Rocko|Shelley|Sandy|Eddy|Flo|Reed)\b/i;
+function raScore(v){let s=0;const n=v.name||'';
+if(/natural/i.test(n))s+=100;if(/online/i.test(n))s+=60;if(/premium|enhanced|neural/i.test(n))s+=70;if(/^Google/i.test(n))s+=55;
+if(/\b(Ava|Samantha|Zoe|Allison|Evan|Nathan|Tom|Susan|Serena|Daniel|Karen|Moira|Tessa|Aria|Jenny|Guy|Sonia|Libby|Emma|Andrew|Brian|Michelle)\b/i.test(n))s+=25;
+if(/en[-_]US/i.test(v.lang))s+=10;else if(/en[-_](GB|AU|CA|IE|NZ)/i.test(v.lang))s+=6;if(v.localService===false)s+=5;return s}
+function raVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!RA_JUNK.test(v.name)).sort((a,b)=>raScore(b)-raScore(a))}catch(_){return[]}}
+function raLabel(v){let n=v.name.replace(/^Microsoft\s+/,'').replace(/\s*\(Natural\)/i,'').replace(/\s+Online/i,'').replace(/\s*-\s*English.*$/,'').trim();
+const reg=(v.lang.split(/[-_]/)[1]||'').toUpperCase();const tag=raScore(v)>=90?' ✦ natural':'';return n+(reg?' ('+reg+')':'')+tag}
+function raPick(){const L=raVoices();const want=UI().ravoice;return(want&&L.find(v=>v.name===want))||L[0]||null}
+function raChunks(t){const S=hpSents(t.replace(/\n+/g,'. ').replace(/\.\s*\./g,'.').replace(/\s+/g,' '));const out=[];let cur='';
+for(const s of S){if(cur&&(cur+' '+s).length>230){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}if(cur)out.push(cur);return out}
+try{speechSynthesis.addEventListener('voiceschanged',()=>{if(document.querySelector('#rabar'))raBar()})}catch(_){}
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='ravoice'&&RA){UI().ravoice=e.target.value;save();speechSynthesis.cancel();raNext()}});
+/* ---- read aloud v2 end ---- */
 /* cursor glow */(function(){if(window.__cnGlow)return;window.__cnGlow=1;
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function off(){var p=location.pathname,h=(location.hash||'').replace(/^#\/?/,'');
 if(/^\/code\//.test(p)||/citation-generator/.test(p))return true;
 if(/^(p\/|(lib|new|code)(\/|$))/.test(h))return true;return false}
 function fluidOff(){try{return localStorage.getItem('cn.fluid')=='off'}catch(e){return false}}
-function sync(){document.documentElement.classList.toggle('cn-noglow',off()||fluidOff());kick()}
+function flag(n,on){var de=document.documentElement;if(on)de.setAttribute(n,'');else de.removeAttribute(n)}
+function sync(){flag('data-nofluid',fluidOff());flag('data-noglow',off()||fluidOff());kick()}
 window.cnFluid=function(on){try{localStorage.setItem('cn.fluid',on?'on':'off')}catch(e){}sync()};
 addEventListener('storage',function(e){if(e.key=='cn.fluid')sync()});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id=='fluidtog'){window.cnFluid(t.checked);if(typeof toast=='function')toast(t.checked?'Fluid background on':'Fluid background off')}});
+
 var g=document.createElement('div');g.id='cnglow';g.setAttribute('aria-hidden','true');
 var cv=document.createElement('canvas');g.appendChild(cv);
 var GO={premultipliedAlpha:true,alpha:true,antialias:false,depth:false};var gl=cv.getContext('webgl2',GO)||cv.getContext('webgl',GO);
@@ -8151,7 +8170,7 @@ function size(){W=Math.max(1,Math.round(innerWidth*S));H=Math.max(1,Math.round(i
 function draw(){var t=(performance.now()-t0)/1000;if(FL){FL.frame(t,1/60);return}if(!gl){if(CX)cpu(t);return}
 for(var i=0;i<N;i++){var q=TR[i];MA[i*4]=q[0]*S;MA[i*4+1]=(innerHeight-q[1])*S;MA[i*4+2]=q[2];MA[i*4+3]=-q[3]}
 gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform4fv(U.M,MA);gl.drawArrays(gl.TRIANGLES,0,3)}
-function step(now){raf=0;if(document.documentElement.classList.contains('cn-noglow')||document.hidden)return;
+function step(now){raf=0;if(document.documentElement.hasAttribute('data-noglow')||document.hidden)return;
 var e=0;for(var i=0;i<N;i++){var q=TR[i];q[2]*=.982;q[3]*=.982;e+=Math.abs(q[2])+Math.abs(q[3])}
 draw();if((FL&&FL.busy())||e>.002||now-last<2500)raf=requestAnimationFrame(step)}
 function kick(){if(!raf&&(gl||CX))raf=requestAnimationFrame(step)}
