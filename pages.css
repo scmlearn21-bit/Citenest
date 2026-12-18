@@ -446,15 +446,6 @@ body::before{content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:n
 :root:root .home>header::before,:root:root .top{-webkit-backdrop-filter:blur(16px) saturate(180%)!important;backdrop-filter:blur(16px) saturate(180%)!important}
 :root:root :is(.mn-panel,.mbox,.cpbox,.rt-card,.cpal,.modal){-webkit-backdrop-filter:blur(18px) saturate(170%)!important;backdrop-filter:blur(18px) saturate(170%)!important}
 
-/* ===== cursor glow ===== */
-#cnglow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
-#cnglow canvas{width:100%;height:100%;display:block}
-#cnglow.cn-fb{background:radial-gradient(900px 600px at 80% 20%,rgba(14,116,144,.14),transparent 70%),radial-gradient(700px 500px at 15% 80%,rgba(224,121,74,.10),transparent 70%)}
-html.cn-noglow #cnglow{display:none}
-html:not(.cn-noglow) body{background-color:transparent!important}
-html:not(.cn-noglow) .home.nh .nh-grid,html:not(.cn-noglow) .home.nh{background-color:transparent!important}
-@media print{#cnglow{display:none}}
-
 /* ===== apple buttons ===== */
 :root:root:not([data-theme=dark]):not(#cnx) .sch-hero :is(.btn,.cta,.ghost):not(.danger):not(.bad):not(.x){background:#ffffff!important}
 :root:root:not([data-theme=dark]):not(#cnx) .sch-hero :is(.btn,.cta,.ghost):not(.danger):not(.bad):not(.x):hover{background:#ecf6f9!important}
@@ -463,6 +454,25 @@ html:not(.cn-noglow) .home.nh .nh-grid,html:not(.cn-noglow) .home.nh{background-
 :root:root:not([data-theme=dark]):not(#cnx) :is(.btn,.cta,.go,.primary,.ghost):not(.danger):not(.bad):not(.x):active{transform:translateY(0) scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 2px rgba(19,33,43,.08)!important}
 :root:root:not([data-theme=dark]):not(#cnx) :is(.btn,.cta,.go,.primary,.ghost):not(.danger):not(.bad):not(.x):disabled{transform:none;opacity:.55}
 @media(prefers-reduced-motion:reduce){:root:root:not([data-theme=dark]):not(#cnx) :is(.btn,.cta,.go,.primary,.ghost):not(.danger):not(.bad):not(.x):hover,:root:root:not([data-theme=dark]):not(#cnx) :is(.btn,.cta,.go,.primary,.ghost):not(.danger):not(.bad):not(.x):active{transform:none}}
+
+/* ===== glass pass ===== */
+
+:root:root:not([data-theme=dark]):not(#cnx) :is(input[type=search],.paste input,#pq,.gen input[type=text],.gen input[type=url]){background-color:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(19,33,43,.04),0 12px 32px -18px rgba(19,33,43,.22)!important;background-image:linear-gradient(var(--acc),var(--acc))!important;background-repeat:no-repeat!important;background-position:50% 100%!important;background-size:0% 2px!important;border-radius:14px!important;outline:none!important;transition:background-size .45s cubic-bezier(.22,1,.36,1),background-color .25s,box-shadow .25s!important}
+:root:root:not([data-theme=dark]):not(#cnx) :is(input[type=search],.paste input,#pq,.gen input[type=text],.gen input[type=url]):focus{background-size:100% 2px!important;border-color:rgba(255,255,255,.9)!important;background-color:rgba(255,255,255,.88)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(19,33,43,.05),0 16px 36px -18px rgba(14,116,144,.35)!important}
+:root:root:not([data-theme=dark]):not(#cnx) :is(.gen,.gen.full,.faq details[open],.toc,.callout,.ex){background-color:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(19,33,43,.04),0 12px 32px -18px rgba(19,33,43,.22)!important}
+html[data-nofluid] body::before{display:none!important}
+html[data-nofluid] body{background-image:none!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(input[type=search],.paste input,#pq){background-image:linear-gradient(var(--acc),var(--acc))!important;background-repeat:no-repeat!important;background-position:50% 100%!important;background-size:0% 2px!important;transition:background-size .45s cubic-bezier(.22,1,.36,1)!important}
+:root[data-theme=dark]:root:root:not(#cnx) :is(input[type=search],.paste input,#pq):focus{background-size:100% 2px!important;outline:none!important}
+
+/* ===== cursor glow ===== */
+#cnglow{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#cnglow canvas{width:100%;height:100%;display:block}
+#cnglow.cn-fb{background:radial-gradient(900px 600px at 80% 20%,rgba(14,116,144,.14),transparent 70%),radial-gradient(700px 500px at 15% 80%,rgba(224,121,74,.10),transparent 70%)}
+html[data-noglow] #cnglow{display:none}
+html:not([data-noglow]) body{background-color:transparent!important}
+html:not([data-noglow]) .home.nh .nh-grid,html:not([data-noglow]) .home.nh{background-color:transparent!important}
+@media print{#cnglow{display:none}}
 
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
