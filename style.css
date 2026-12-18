@@ -2959,6 +2959,11 @@ html:not(.cn-noglow) .home.nh .nh-grid,html:not(.cn-noglow) .home.nh{background-
 :root[data-look=ocean]:root:not(#cnx) :is(.btn,.hbtn.pri,.labrun,.wnew,.ghost,.hbtn.sec,.pt-find,.chcb):not(.danger):not(.bad):not(.x):disabled{transform:none;opacity:.55}
 @media(prefers-reduced-motion:reduce){:root[data-look=ocean]:root:not(#cnx) :is(.btn,.hbtn.pri,.labrun,.wnew,.ghost,.hbtn.sec,.pt-find,.chcb):not(.danger):not(.bad):not(.x):hover,:root[data-look=ocean]:root:not(#cnx) :is(.btn,.hbtn.pri,.labrun,.wnew,.ghost,.hbtn.sec,.pt-find,.chcb):not(.danger):not(.bad):not(.x):active{transform:none}}
 
+/* ===== legal footer ===== */
+.legalfoot{text-align:center;font-size:12.5px;padding:22px 16px 28px;color:var(--mute)}
+.legalfoot a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.legalfoot a:hover{color:var(--ink)}
+
 /* ===== motion layer ===== */
 .has-glide{isolation:isolate}
 .gl-pill{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;opacity:0;border-radius:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1),height .42s cubic-bezier(.22,1,.36,1),opacity .2s}
