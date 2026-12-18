@@ -1,3 +1,5 @@
+// cloudflare worker for citenest
+// handles the /api stuff (schools, code runner, metadata)
 /* Citenest site worker.
    Serves the static site, plus one helper: /api/meta?url=... reads a web page's citation info
    (title, authors, date, site, DOI…) so the citation generator can fill in the boxes. */

@@ -1,3 +1,4 @@
+// the free citation generator pages run on this
 /* Citenest quick citation generator: MLA 9, APA 7 and Chicago 17 (notes and bibliography).
    Any element with data-cite-gen gets a generator. Options: data-style, data-type, data-mini, data-list. */
 (function(){

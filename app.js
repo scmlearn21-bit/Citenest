@@ -1,3 +1,6 @@
+// citenest :)
+// made by smera (+ jerry). research + citations + writing in one tab
+// heads up this file is huge, use ctrl f
 /* Yjs 13.6 (MIT, github.com/yjs/yjs) bundled for live co-editing */
 (()=>{var Zi=Object.defineProperty;var Qi=(e,t)=>{for(var n in t)Zi(e,n,{get:t[n],enumerable:!0})};var Qr={};Qi(Qr,{AbsolutePosition:()=>An,AbstractConnector:()=>Dr,AbstractStruct:()=>ae,AbstractType:()=>C,Array:()=>Nt,ContentAny:()=>yt,ContentBinary:()=>Rt,ContentDeleted:()=>he,ContentDoc:()=>$t,ContentEmbed:()=>at,ContentFormat:()=>E,ContentJSON:()=>He,ContentString:()=>Y,ContentType:()=>K,Doc:()=>vt,GC:()=>L,ID:()=>ct,Item:()=>b,Map:()=>Lt,PermanentUserData:()=>vr,RelativePosition:()=>ce,Skip:()=>O,Snapshot:()=>Re,Text:()=>le,Transaction:()=>Dn,UndoManager:()=>Lr,UpdateDecoderV1:()=>q,UpdateDecoderV2:()=>$,UpdateEncoderV1:()=>nt,UpdateEncoderV2:()=>J,XmlElement:()=>Mt,XmlFragment:()=>Bt,XmlHook:()=>ze,XmlText:()=>Bn,YArrayEvent:()=>Vn,YEvent:()=>Ot,YMapEvent:()=>On,YTextEvent:()=>Nn,YXmlEvent:()=>Ln,applyUpdate:()=>vc,applyUpdateV2:()=>$n,cleanupYTextFormatting:()=>Ji,compareIDs:()=>At,compareRelativePositions:()=>Xc,convertUpdateFormatV1ToV2:()=>pl,convertUpdateFormatV2ToV1:()=>Di,createAbsolutePositionFromRelativePosition:()=>Jc,createDeleteSet:()=>Rn,createDeleteSetFromStructStore:()=>Fr,createDocFromSnapshot:()=>Qc,createID:()=>m,createRelativePositionFromJSON:()=>$c,createRelativePositionFromTypeIndex:()=>jc,createSnapshot:()=>Jr,decodeRelativePosition:()=>Hc,decodeSnapshot:()=>Yc,decodeSnapshotV2:()=>mi,decodeStateVector:()=>Gr,decodeUpdate:()=>cl,decodeUpdateV2:()=>_i,diffUpdate:()=>ul,diffUpdateV2:()=>Xr,emptySnapshot:()=>Wc,encodeRelativePosition:()=>Gc,encodeSnapshot:()=>Kc,encodeSnapshotV2:()=>gi,encodeStateAsUpdate:()=>Oc,encodeStateAsUpdateV2:()=>di,encodeStateVector:()=>Bc,encodeStateVectorFromUpdate:()=>ll,encodeStateVectorFromUpdateV2:()=>Ui,equalDeleteSets:()=>hi,equalSnapshots:()=>Pc,findIndexSS:()=>P,findRootTypeKey:()=>Hr,getItem:()=>It,getState:()=>S,getTypeChildren:()=>yl,isDeleted:()=>Ft,isParentOf:()=>Me,iterateDeletedStructs:()=>Dt,logType:()=>Mc,logUpdate:()=>ol,logUpdateV2:()=>Si,mergeDeleteSets:()=>Tt,mergeUpdates:()=>Ei,mergeUpdatesV2:()=>Fe,obfuscateUpdate:()=>dl,obfuscateUpdateV2:()=>fl,parseUpdateMeta:()=>al,parseUpdateMetaV2:()=>Ci,readUpdate:()=>Tc,readUpdateV2:()=>qr,relativePositionToJSON:()=>Rc,snapshot:()=>Zc,snapshotContainsUpdate:()=>el,transact:()=>x,tryGc:()=>sl,typeListToArraySnapshot:()=>xl,typeMapGetAllSnapshot:()=>ji,typeMapGetSnapshot:()=>Sl});var A=()=>new Map,Xe=e=>{let t=A();return e.forEach((n,r)=>{t.set(r,n)}),t},B=(e,t,n)=>{let r=e.get(t);return r===void 0&&e.set(t,r=n()),r},ns=(e,t)=>{let n=[];for(let[r,s]of e)n.push(t(s,r));return n},rs=(e,t)=>{for(let[n,r]of e)if(t(r,n))return!0;return!1};var st=()=>new Set;var Pe=e=>e[e.length-1];var ss=(e,t)=>{for(let n=0;n<t.length;n++)e.push(t[n])},W=Array.from,Ke=(e,t)=>{for(let n=0;n<e.length;n++)if(!t(e[n],n,e))return!1;return!0},fe=(e,t)=>{for(let n=0;n<e.length;n++)if(t(e[n],n,e))return!0;return!1};var is=(e,t)=>{let n=new Array(e);for(let r=0;r<e;r++)n[r]=t(r,n);return n};var it=Array.isArray;var jt=class{constructor(){this._observers=A()}on(t,n){return B(this._observers,t,st).add(n),n}once(t,n){let r=(...s)=>{this.off(t,r),n(...s)};this.on(t,r)}off(t,n){let r=this._observers.get(t);r!==void 0&&(r.delete(n),r.size===0&&this._observers.delete(t))}emit(t,n){return W((this._observers.get(t)||A()).values()).forEach(r=>r(...n))}destroy(){this._observers=A()}};var M=Math.floor;var xt=Math.abs;var Ye=(e,t)=>e<t?e:t,ot=(e,t)=>e>t?e:t,ea=Number.isNaN;var We=e=>e!==0?e<0:1/e<0;var qt=Number.MAX_SAFE_INTEGER,zn=Number.MIN_SAFE_INTEGER,na=1<<31;var os=Number.isInteger||(e=>typeof e=="number"&&isFinite(e)&&M(e)===e),ra=Number.isNaN,sa=Number.parseInt;var Jn=String.fromCharCode,to=String.fromCodePoint,ia=Jn(65535),eo=e=>e.toLowerCase(),no=/^\s*/g,ro=e=>e.replace(no,""),so=/([A-Z])/g,Xn=(e,t)=>ro(e.replace(so,n=>`${t}${eo(n)}`));var io=e=>{let t=unescape(encodeURIComponent(e)),n=t.length,r=new Uint8Array(n);for(let s=0;s<n;s++)r[s]=t.codePointAt(s);return r},zt=typeof TextEncoder<"u"?new TextEncoder:null,oo=e=>zt.encode(e),cs=zt?oo:io;var Gt=typeof TextDecoder>"u"?null:new TextDecoder("utf-8",{fatal:!0,ignoreBOM:!0});Gt&&Gt.decode(new Uint8Array).length===1&&(Gt=null);var Ze=(e,t)=>is(t,()=>e).join("");var bt=class{constructor(){this.cpos=0,this.cbuf=new Uint8Array(100),this.bufs=[]}},St=()=>new bt;var co=e=>{let t=e.cpos;for(let n=0;n<e.bufs.length;n++)t+=e.bufs[n].length;return t};var G=e=>{let t=new Uint8Array(co(e)),n=0;for(let r=0;r<e.bufs.length;r++){let s=e.bufs[r];t.set(s,n),n+=s.length}return t.set(new Uint8Array(e.cbuf.buffer,0,e.cpos),n),t},lo=(e,t)=>{let n=e.cbuf.length;n-e.cpos<t&&(e.bufs.push(new Uint8Array(e.cbuf.buffer,0,e.cpos)),e.cbuf=new Uint8Array(ot(n,t)*2),e.cpos=0)},D=(e,t)=>{let n=e.cbuf.length;e.cpos===n&&(e.bufs.push(e.cbuf),e.cbuf=new Uint8Array(n*2),e.cpos=0),e.cbuf[e.cpos++]=t};var Pt=D;var g=(e,t)=>{for(;t>127;)D(e,128|127&t),t=M(t/128);D(e,127&t)},ye=(e,t)=>{let n=We(t);for(n&&(t=-t),D(e,(t>63?128:0)|(n?64:0)|63&t),t=M(t/64);t>0;)D(e,(t>127?128:0)|127&t),t=M(t/128)},Pn=new Uint8Array(3e4),ao=Pn.length/3,ho=(e,t)=>{if(t.length<ao){let n=zt.encodeInto(t,Pn).written||0;g(e,n);for(let r=0;r<n;r++)D(e,Pn[r])}else F(e,cs(t))},uo=(e,t)=>{let n=unescape(encodeURIComponent(t)),r=n.length;g(e,r);for(let s=0;s<r;s++)D(e,n.codePointAt(s))},ht=zt&&zt.encodeInto?ho:uo;var ds=(e,t)=>Kt(e,G(t)),Kt=(e,t)=>{let n=e.cbuf.length,r=e.cpos,s=Ye(n-r,t.length),i=t.length-s;e.cbuf.set(t.subarray(0,s),r),e.cpos+=s,i>0&&(e.bufs.push(e.cbuf),e.cbuf=new Uint8Array(ot(n*2,i)),e.cbuf.set(t.subarray(s)),e.cpos=i)},F=(e,t)=>{g(e,t.byteLength),Kt(e,t)},Kn=(e,t)=>{lo(e,t);let n=new DataView(e.cbuf.buffer,e.cpos,t);return e.cpos+=t,n},fo=(e,t)=>Kn(e,4).setFloat32(0,t,!1),po=(e,t)=>Kn(e,8).setFloat64(0,t,!1),go=(e,t)=>Kn(e,8).setBigInt64(0,t,!1);var as=new DataView(new ArrayBuffer(4)),mo=e=>(as.setFloat32(0,e),as.getFloat32(0)===e),Jt=(e,t)=>{switch(typeof t){case"string":D(e,119),ht(e,t);break;case"number":os(t)&&xt(t)<=2147483647?(D(e,125),ye(e,t)):mo(t)?(D(e,124),fo(e,t)):(D(e,123),po(e,t));break;case"bigint":D(e,122),go(e,t);break;case"object":if(t===null)D(e,126);else if(it(t)){D(e,117),g(e,t.length);for(let n=0;n<t.length;n++)Jt(e,t[n])}else if(t instanceof Uint8Array)D(e,116),F(e,t);else{D(e,118);let n=Object.keys(t);g(e,n.length);for(let r=0;r<n.length;r++){let s=n[r];ht(e,s),Jt(e,t[s])}}break;case"boolean":D(e,t?120:121);break;default:D(e,127)}},we=class extends bt{constructor(t){super(),this.w=t,this.s=null,this.count=0}write(t){this.s===t?this.count++:(this.count>0&&g(this,this.count-1),this.count=1,this.w(this,t),this.s=t)}};var hs=e=>{e.count>0&&(ye(e.encoder,e.count===1?e.s:-e.s),e.count>1&&g(e.encoder,e.count-2))},kt=class{constructor(){this.encoder=new bt,this.s=0,this.count=0}write(t){this.s===t?this.count++:(hs(this),this.count=1,this.s=t)}toUint8Array(){return hs(this),G(this.encoder)}};var us=e=>{if(e.count>0){let t=e.diff*2+(e.count===1?0:1);ye(e.encoder,t),e.count>1&&g(e.encoder,e.count-2)}},Xt=class{constructor(){this.encoder=new bt,this.s=0,this.count=0,this.diff=0}write(t){this.diff===t-this.s?(this.s=t,this.count++):(us(this),this.count=1,this.diff=t-this.s,this.s=t)}toUint8Array(){return us(this),G(this.encoder)}},Qe=class{constructor(){this.sarr=[],this.s="",this.lensE=new kt}write(t){this.s+=t,this.s.length>19&&(this.sarr.push(this.s),this.s=""),this.lensE.write(t.length)}toUint8Array(){let t=new bt;return this.sarr.push(this.s),this.s="",ht(t,this.sarr.join("")),Kt(t,this.lensE.toUint8Array()),G(t)}};var z=e=>new Error(e),H=()=>{throw z("Method unimplemented")},T=()=>{throw z("Unexpected case")};var en=z("Unexpected end of array"),fs=z("Integer out of Range"),yo=(e,t,n)=>{if(t<0||n<0||t+n>e.length)throw en;return new Uint8Array(e.buffer,e.byteOffset+t,n)},xo=(e,t,n)=>{if(t<0||n<0||t+n>e.length)throw en;return new DataView(e.buffer,e.byteOffset+t,n)},Yt=class{constructor(t){this.arr=t,this.pos=0}},v=e=>new Yt(e),Wn=e=>e.pos!==e.arr.length;var bo=(e,t)=>{let n=yo(e.arr,e.pos,t);return e.pos+=t,n},j=e=>bo(e,w(e));var _t=e=>e.arr[e.pos++];var w=e=>{let t=0,n=1,r=e.arr.length;for(;e.pos<r;){let s=e.arr[e.pos++];if(t=t+(s&127)*n,n*=128,s<128)return t;if(t>qt)throw fs}throw en},be=e=>{let t=e.arr[e.pos++],n=t&63,r=64,s=(t&64)>0?-1:1;if((t&128)===0)return s*n;let i=e.arr.length;for(;e.pos<i;){if(t=e.arr[e.pos++],n=n+(t&127)*r,r*=128,t<128)return s*n;if(n>qt)throw fs}throw en};var ko=e=>{let t=w(e);if(t===0)return"";{let n=String.fromCodePoint(_t(e));if(--t<100)for(;t--;)n+=String.fromCodePoint(_t(e));else for(;t>0;){let r=t<1e4?t:1e4,s=e.arr.subarray(e.pos,e.pos+r);e.pos+=r,n+=String.fromCodePoint.apply(null,s),t-=r}return decodeURIComponent(escape(n))}},So=e=>Gt.decode(j(e)),dt=Gt?So:ko;var Zn=(e,t)=>{let n=xo(e.arr,e.pos,t);return e.pos+=t,n},_o=e=>Zn(e,4).getFloat32(0,!1),Eo=e=>Zn(e,8).getFloat64(0,!1),Uo=e=>Zn(e,8).getBigInt64(0,!1);var Co=[e=>{},e=>null,be,_o,Eo,Uo,e=>!1,e=>!0,dt,e=>{let t=w(e),n={};for(let r=0;r<t;r++){let s=dt(e);n[s]=Wt(e)}return n},e=>{let t=w(e),n=[];for(let r=0;r<t;r++)n.push(Wt(e));return n},j],Wt=e=>Co[127-_t(e)](e),xe=class extends Yt{constructor(t,n){super(t),this.reader=n,this.s=null,this.count=0}read(){return this.count===0&&(this.s=this.reader(this),Wn(this)?this.count=w(this)+1:this.count=-1),this.count--,this.s}};var Et=class extends Yt{constructor(t){super(t),this.s=0,this.count=0}read(){if(this.count===0){this.s=be(this);let t=We(this.s);this.count=1,t&&(this.s=-this.s,this.count=w(this)+2)}return this.count--,this.s}};var Zt=class extends Yt{constructor(t){super(t),this.s=0,this.count=0,this.diff=0}read(){if(this.count===0){let t=be(this),n=t&1;this.diff=M(t/2),this.count=1,n&&(this.count=w(this)+2)}return this.s+=this.diff,this.count--,this.s}},tn=class{constructor(t){this.decoder=new Et(t),this.str=dt(this.decoder),this.spos=0}read(){let t=this.spos+this.decoder.read(),n=this.str.slice(this.spos,t);return this.spos=t,n}};var la=crypto.subtle,ps=crypto.getRandomValues.bind(crypto);var Qn=()=>ps(new Uint32Array(1))[0];var Io="10000000-1000-4000-8000"+-1e11,gs=()=>Io.replace(/[018]/g,e=>(e^Qn()&15>>e/4).toString(16));var nn=Date.now;var tr=e=>new Promise(e);var ua=Promise.all.bind(Promise);var er=e=>e===void 0?null:e;var nr=class{constructor(){this.map=new Map}setItem(t,n){this.map.set(t,n)}getItem(t){return this.map.get(t)}},ws=new nr,Vo=!0;try{typeof window<"u"&&typeof localStorage<"u"&&localStorage&&(ws=localStorage,Vo=!1)}catch{}var ys=ws;var Ut=Symbol("Equality"),rn=(e,t)=>e===t||!!e?.[Ut]?.(t)||!1;var xs=e=>typeof e=="object",bs=Object.assign,No=Object.keys;var ks=(e,t)=>{for(let n in e)t(e[n],n)};var ke=e=>No(e).length;var Ss=e=>{for(let t in e)return!1;return!0},Qt=(e,t)=>{for(let n in e)if(!t(e[n],n))return!1;return!0},Se=(e,t)=>Object.prototype.hasOwnProperty.call(e,t),sr=(e,t)=>e===t||ke(e)===ke(t)&&Qt(e,(n,r)=>(n!==void 0||Se(t,r))&&rn(t[r],n)),Lo=Object.freeze,ir=e=>{for(let t in e){let n=e[t];(typeof n=="object"||typeof n=="function")&&ir(e[t])}return Lo(e)};var Ee=(e,t,n=0)=>{try{for(;n<e.length;n++)e[n](...t)}finally{n<e.length&&Ee(e,t,n+1)}};var cr=e=>e;var _e=(e,t)=>{if(e===t)return!0;if(e==null||t==null||e.constructor!==t.constructor&&(e.constructor||Object)!==(t.constructor||Object))return!1;if(e[Ut]!=null)return e[Ut](t);switch(e.constructor){case ArrayBuffer:e=new Uint8Array(e),t=new Uint8Array(t);case Uint8Array:{if(e.byteLength!==t.byteLength)return!1;for(let n=0;n<e.length;n++)if(e[n]!==t[n])return!1;break}case Set:{if(e.size!==t.size)return!1;for(let n of e)if(!t.has(n))return!1;break}case Map:{if(e.size!==t.size)return!1;for(let n of e.keys())if(!t.has(n)||!_e(e.get(n),t.get(n)))return!1;break}case void 0:case Object:if(ke(e)!==ke(t))return!1;for(let n in e)if(!Se(e,n)||!_e(e[n],t[n]))return!1;break;case Array:if(e.length!==t.length)return!1;for(let n=0;n<e.length;n++)if(!_e(e[n],t[n]))return!1;break;default:return!1}return!0},_s=(e,t)=>t.includes(e);var Ue=typeof process<"u"&&process.release&&/node|io\.js/.test(process.release.name)&&Object.prototype.toString.call(typeof process<"u"?process:0)==="[object process]";var da=typeof navigator<"u"?/Mac/.test(navigator.platform):!1,Z,Bo=[],Mo=()=>{if(Z===void 0)if(Ue){Z=A();let e=process.argv,t=null;for(let n=0;n<e.length;n++){let r=e[n];r[0]==="-"?(t!==null&&Z.set(t,""),t=r):t!==null?(Z.set(t,r),t=null):Bo.push(r)}t!==null&&Z.set(t,"")}else typeof location=="object"?(Z=A(),(location.search||"?").slice(1).split("&").forEach(e=>{if(e.length!==0){let[t,n]=e.split("=");Z.set(`--${Xn(t,"-")}`,n),Z.set(`-${Xn(t,"-")}`,n)}})):Z=A();return Z},ar=e=>Mo().has(e);var Ce=e=>Ue?er(process.env[e.toUpperCase().replaceAll("-","_")]):er(ys.getItem(e));var Es=e=>ar("--"+e)||Ce(e)!==null,Us=Es("production"),Ro=Ue&&_s(process.env.FORCE_COLOR,["true","1","2"]),Cs=Ro||!ar("--no-colors")&&!Es("no-color")&&(!Ue||process.stdout.isTTY)&&(!Ue||ar("--color")||Ce("COLORTERM")!==null||(Ce("TERM")||"").includes("color"));var $o=e=>new Uint8Array(e);var As=e=>{let t=$o(e.byteLength);return t.set(e),t};var ur=class{constructor(t,n){this.left=t,this.right=n}},Q=(e,t)=>new ur(e,t);var dr=e=>e.next()>=.5,sn=(e,t,n)=>M(e.next()*(n+1-t)+t);var fr=(e,t,n)=>M(e.next()*(n+1-t)+t);var pr=(e,t,n)=>fr(e,t,n);var qo=e=>Jn(pr(e,97,122)),Is=(e,t=0,n=20)=>{let r=pr(e,t,n),s="";for(let i=0;i<r;i++)s+=qo(e);return s};var on=(e,t)=>t[pr(e,0,t.length-1)];var zo=Symbol("0schema"),gr=class{constructor(){this._rerrs=[]}extend(t,n,r,s=null){this._rerrs.push({path:t,expected:n,has:r,message:s})}toString(){let t=[];for(let n=this._rerrs.length-1;n>0;n--){let r=this._rerrs[n];t.push(Ze(" ",(this._rerrs.length-n)*2)+`${r.path!=null?`[${r.path}] `:""}${r.has} doesn't match ${r.expected}. ${r.message}`)}return t.join(`
 `)}},mr=(e,t)=>e===t?!0:e==null||t==null||e.constructor!==t.constructor?!1:e[Ut]?rn(e,t):it(e)?Ke(e,n=>fe(t,r=>mr(n,r))):xs(e)?Qt(e,(n,r)=>mr(n,t[r])):!1,V=class{static _dilutes=!1;extends(t){let[n,r]=[this.shape,t.shape];return this.constructor._dilutes&&([r,n]=[n,r]),mr(n,r)}equals(t){return this.constructor===t.constructor&&_e(this.shape,t.shape)}[zo](){return!0}[Ut](t){return this.equals(t)}validate(t){return this.check(t)}check(t,n){H()}get nullable(){return se(this,yn)}get optional(){return new cn(this)}cast(t){return Ds(t,this),t}expect(t){return Ds(t,this),t}},Ae=class extends V{constructor(t,n){super(),this.shape=t,this._c=n}check(t,n=void 0){let r=t?.constructor===this.shape&&(this._c==null||this._c(t));return!r&&n?.extend(null,this.shape.name,t?.constructor.name,t?.constructor!==this.shape?"Constructor match failed":"Check failed"),r}},U=(e,t=null)=>new Ae(e,t),pa=U(Ae),Ie=class extends V{constructor(t){super(),this.shape=t}check(t,n){let r=this.shape(t);return!r&&n?.extend(null,"custom prop",t?.constructor.name,"failed to check custom prop"),r}},I=e=>new Ie(e),ga=U(Ie),ne=class extends V{constructor(t){super(),this.shape=t}check(t,n){let r=this.shape.some(s=>s===t);return!r&&n?.extend(null,this.shape.join(" | "),t.toString()),r}},mn=(...e)=>new ne(e),Ts=U(ne),Ho=RegExp.escape||(e=>e.replace(/[().|&,$^[\]]/g,t=>"\\"+t)),vs=e=>{if(re.check(e))return[Ho(e)];if(Ts.check(e))return e.shape.map(t=>t+"");if(Bs.check(e))return["[+-]?\\d+.?\\d*"];if(Ms.check(e))return[".*"];if(pn.check(e))return e.shape.map(vs).flat(1);T()},wr=class extends V{constructor(t){super(),this.shape=t,this._r=new RegExp("^"+t.map(vs).map(n=>`(${n.join("|")})`).join("")+"$")}check(t,n){let r=this._r.exec(t)!=null;return!r&&n?.extend(null,this._r.toString(),t.toString(),"String doesn't match string template."),r}};var ma=U(wr),Jo=Symbol("optional"),cn=class extends V{constructor(t){super(),this.shape=t}check(t,n){let r=t===void 0||this.shape.check(t);return!r&&n?.extend(null,"undefined (optional)","()"),r}get[Jo](){return!0}},Xo=U(cn),ln=class extends V{check(t,n){return n?.extend(null,"never",typeof t),!1}},wa=new ln,ya=U(ln),an=class e extends V{constructor(t,n=!1){super(),this.shape=t,this._isPartial=n}static _dilutes=!0;get partial(){return new e(this.shape,!0)}check(t,n){return t==null?(n?.extend(null,"object","null"),!1):Qt(this.shape,(r,s)=>{let i=this._isPartial&&!Se(t,s)||r.check(t[s],n);return!i&&n?.extend(s.toString(),r.toString(),typeof t[s],"Object property does not match"),i})}},Po=e=>new an(e),Ko=U(an),Yo=I(e=>e!=null&&(e.constructor===Object||e.constructor==null)),hn=class extends V{constructor(t,n){super(),this.shape={keys:t,values:n}}check(t,n){return t!=null&&Qt(t,(r,s)=>{let i=this.shape.keys.check(s,n);return!i&&n?.extend(s+"","Record",typeof t,i?"Key doesn't match schema":"Value doesn't match value"),i&&this.shape.values.check(r,n)})}},Vs=(e,t)=>new hn(e,t),Wo=U(hn),un=class extends V{constructor(t){super(),this.shape=t}check(t,n){return t!=null&&Qt(this.shape,(r,s)=>{let i=r.check(t[s],n);return!i&&n?.extend(s.toString(),"Tuple",typeof r),i})}},Zo=(...e)=>new un(e),xa=U(un),dn=class extends V{constructor(t){super(),this.shape=t.length===1?t[0]:new De(t)}check(t,n){let r=it(t)&&Ke(t,s=>this.shape.check(s));return!r&&n?.extend(null,"Array",""),r}},Os=(...e)=>new dn(e),Qo=U(dn),tc=I(e=>it(e)),fn=class extends V{constructor(t,n){super(),this.shape=t,this._c=n}check(t,n){let r=t instanceof this.shape&&(this._c==null||this._c(t));return!r&&n?.extend(null,this.shape.name,t?.constructor.name),r}},ec=(e,t=null)=>new fn(e,t),ba=U(fn),nc=ec(V),yr=class extends V{constructor(t){super(),this.len=t.length-1,this.args=Zo(...t.slice(-1)),this.res=t[this.len]}check(t,n){let r=t.constructor===Function&&t.length<=this.len;return!r&&n?.extend(null,"function",typeof t),r}};var rc=U(yr),sc=I(e=>typeof e=="function"),xr=class extends V{constructor(t){super(),this.shape=t}check(t,n){let r=Ke(this.shape,s=>s.check(t,n));return!r&&n?.extend(null,"Intersectinon",typeof t),r}};var ka=U(xr,e=>e.shape.length>0),De=class extends V{static _dilutes=!0;constructor(t){super(),this.shape=t}check(t,n){let r=fe(this.shape,s=>s.check(t,n));return n?.extend(null,"Union",typeof t),r}},se=(...e)=>e.findIndex(t=>pn.check(t))>=0?se(...e.map(t=>Te(t)).map(t=>pn.check(t)?t.shape:[t]).flat(1)):e.length===1?e[0]:new De(e),pn=U(De),Ns=()=>!0,gn=I(Ns),ic=U(Ie,e=>e.shape===Ns),kr=I(e=>typeof e=="bigint"),oc=I(e=>e===kr),Ls=I(e=>typeof e=="symbol"),Sa=I(e=>e===Ls),ee=I(e=>typeof e=="number"),Bs=I(e=>e===ee),re=I(e=>typeof e=="string"),Ms=I(e=>e===re),wn=I(e=>typeof e=="boolean"),cc=I(e=>e===wn),Rs=mn(void 0),_a=U(ne,e=>e.shape.length===1&&e.shape[0]===void 0),Ea=mn(void 0);var yn=mn(null),lc=U(ne,e=>e.shape.length===1&&e.shape[0]===null),Ua=U(Uint8Array),Ca=U(Ae,e=>e.shape===Uint8Array),ac=se(ee,re,yn,Rs,kr,wn,Ls),Aa=(()=>{let e=Os(gn),t=Vs(re,gn),n=se(ee,re,yn,wn,e,t);return e.shape=n,t.shape.values=n,n})(),Te=e=>{if(nc.check(e))return e;if(Yo.check(e)){let t={};for(let n in e)t[n]=Te(e[n]);return Po(t)}else{if(tc.check(e))return se(...e.map(Te));if(ac.check(e))return mn(e);if(sc.check(e))return U(e)}T()},Ds=Us?()=>{}:(e,t)=>{let n=new gr;if(!t.check(e,n))throw z(`Expected value to be of type ${t.constructor.name}.
@@ -3051,7 +3054,10 @@ const cols=c=>Math.max(...c.grid.map(r=>r.length));
 function chData(c){const rows=c.grid.slice(1).filter(r=>r.some(v=>String(v).trim()));const hdr=c.grid[0]||[];const xs=rows.map(r=>r[c.xcol]??'');
   const ser=c.ycols.filter(j=>j!==c.xcol&&j<cols(c)).map((j,k)=>({j,name:String(hdr[j]||'Series '+(k+1)),color:c.colors[j]||CHPAL[k%CHPAL.length],vals:rows.map(r=>chNum(r[j]))}));
   const numX=xs.length>0&&xs.every(x=>chNum(x)!=null);return{rows,xs,ser,numX,xn:xs.map(chNum)}}
+
 /* --- math: least squares fits --- */
+// best fit lines!! took me forever to get the quadratic one right
+
 function solveLin(A,b){const n=b.length;A=A.map((r,i)=>[...r,b[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];if(Math.abs(A[c][c])<1e-14)return null;for(let r=0;r<n;r++){if(r==c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<=n;k++)A[r][k]-=f*A[c][k]}}return A.map((r,i)=>r[n]/r[i])}
 const binom=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
 function polyFit(xs,ys,d){const n=xs.length;if(n<=d)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,sx=Math.sqrt(xs.reduce((a,x)=>a+(x-mx)**2,0)/n)||1;const us=xs.map(x=>(x-mx)/sx);
@@ -3067,7 +3073,10 @@ function fitTrend(t,xs,ys,opt){const P2=xs.map((x,i)=>[x,ys[i]]).filter(([x,y])=
   else if(t=='power'){const Q=P2.filter(p=>p[0]>0&&p[1]>0);if(Q.length<2)return{err:'Power needs positive x and y values'};const c=polyFit(Q.map(p=>Math.log(p[0])),Q.map(p=>Math.log(p[1])),1);if(!c)return null;const a=Math.exp(c[0]),b=c[1];f=x=>x>0?a*x**b:NaN;eq=`y = ${fmtC(a)}x^${fmtC(b)}`}
   else if(t=='ma'){const p=Math.max(2,+opt.per||3);const s=P2.slice().sort((a,b)=>a[0]-b[0]);const pts=[];for(let i=p-1;i<s.length;i++){let m=0;for(let k=0;k<p;k++)m+=s[i-k][1];pts.push([s[i][0],m/p])}return{pts,eq:`${p}-point moving average`}}
   const my=Y.reduce((a,b)=>a+b,0)/Y.length,sst=Y.reduce((a,y)=>a+(y-my)**2,0),sse=X.reduce((a,x,i)=>a+(Y[i]-f(x))**2,0);const r2=sst>0?1-sse/sst:1;return{f,eq,r2,co}}
+
 /* --- scales & ticks --- */
+// nice round tick numbers so graphs dont look weird
+
 function niceTicks(lo,hi,n=6){if(!(hi>lo)){hi=lo+1}const sp=hi-lo,raw=sp/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>sp/x<=n)||10*mag;const a=Math.ceil(lo/st-1e-9)*st,b=Math.floor(hi/st+1e-9)*st;const t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(10));return{t,st}}
 function stepTicks(lo,hi,st){const t=[];if(!(st>0))return t;let v=Math.ceil(lo/st-1e-9)*st;for(let k=0;v<=hi+1e-9&&k<400;k++,v+=st)t.push(+v.toFixed(10));return t}
 function logTicks(lo,hi){const t=[];for(let e=Math.floor(Math.log10(lo));e<=Math.ceil(Math.log10(hi));e++){const v=10**e;if(v>=lo*0.999&&v<=hi*1.001)t.push(v)}return t.length?t:[lo,hi]}
@@ -3144,7 +3153,10 @@ function chartSVG(c0,opts={}){const c=chMigrate(c0),[W,H]=chSize(c),fs=+c.fs||12
   const xl=horiz?c.yl:c.xl,yl=horiz?c.xl:c.yl;if(xl)o+=`<text x="${L+pw/2}" y="${H-legB-fs*.7}" text-anchor="middle" font-size="${fs*1.08}" font-weight="600" fill="#333">${e(xl)}</text>`;if(yl)o+=`<text transform="translate(${fs*1.2} ${T+ph/2}) rotate(-90)" text-anchor="middle" font-size="${fs*1.08}" font-weight="600" fill="#333">${e(yl)}</text>`;
   return o+legend()+'</svg>'}
 function svgToPng(svg){const m=svg.match(/viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/);const W=m?+m[1]:640,H=m?+m[2]:420;return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.scale(2,2);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);res(cv.toDataURL('image/png'))}catch(e){rej(e)}};img.onerror=()=>rej(new Error('Couldn’t draw the chart'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+
 /* --- studio UI --- */
+// graph studio stuff
+
 function chartModal(name){P.charts=P.charts||{};CH=name&&P.charts[name]?chMigrate(JSON.parse(JSON.stringify(P.charts[name]))):chNew();CH.name=name||null;CHTAB='setup';CHSEL=saveSelSnapshot();const mb=$('#mbox');mb.classList.add('wide','chstudio');paintChart(true);$('#modal').hidden=false;setTimeout(()=>{const i=$('.sheet input[data-r="1"][data-c="0"]');if(i&&!CH.name)i.focus()},50)}
 function saveSelSnapshot(){const a=LASTBOX&&document.body.contains(LASTBOX)?LASTBOX:null;return a?{ta:a,s:a.selectionStart}:null}
 function sheetHTML(){const c=CH,nc=cols(c);c.grid.forEach(r=>{while(r.length<nc)r.push('')});
@@ -5087,7 +5099,10 @@ const hpKeys=t=>[...new Set((String(t).toLowerCase().match(/[a-z][a-z'’-]{3,}/
 const hpIco=s=>s=='ok'?'✓':s=='warn'?'!':s=='bad'?'✕':'?';
 const hpRow=(x,extra)=>`<div class="tic ${x.s}"><span class="tim">${hpIco(x.s)}</span><div><b>${esc(x.t)}</b>${x.d?`<p>${x.d}</p>`:''}${extra||''}</div></div>`;
 
+
 /* ---- thesis ---- */
+// thesis checker
+
 function thesisGuess(){const ps=hpParas();if(!ps.length)return'';const ss=hpSents(ps[0]);return ss[ss.length-1]||''}
 function thesisCheck(th){th=String(th||'').trim();const L=[],add=(s,t,d)=>L.push({s,t,d:d||''});
   if(!th)return[{s:'bad',t:'No thesis yet',d:'Paste your thesis above, or write it as the last sentence of your first paragraph.'}];
@@ -5108,14 +5123,20 @@ function thesisCheck(th){th=String(th||'').trim();const L=[],add=(s,t,d)=>L.push
   if(ps.length>=3&&K.length){const c=hpKeys(ps[ps.length-1]).filter(k=>K.includes(k)).length;add(c>=2?'ok':'warn','Conclusion comes back to it',c>=2?'':'Your last paragraph barely mentions your thesis. Restate it in new words.')}
   return L}
 
+
 /* ---- flow / transitions ---- */
+// transition words check
+
 const TRANS=/^(however|moreover|furthermore|additionally|in addition|also|similarly|likewise|in contrast|on the other hand|conversely|nevertheless|nonetheless|still|yet|meanwhile|consequently|as a result|therefore|thus|hence|for example|for instance|in particular|specifically|first|firstly|second|secondly|third|finally|lastly|next|then|afterward|later|in conclusion|ultimately|overall|to begin|beyond|while|although|though|despite|because|since|another|this|these|that|such|building on|equally|even so|instead|rather|after|before|when|once|at the same time|by contrast|in short|in fact|indeed|notably|importantly|to conclude|in the end|not only|just as|unlike|like)\b/i;
 const TRCH=[['Add','In addition,','Similarly,','Beyond this,'],['Contrast','However,','On the other hand,','Even so,'],['Cause','As a result,','Because of this,','Therefore,'],['Example','For example,','In particular,'],['Wrap up','Ultimately,','Overall,']];
 function trAddTo(ex,w){const f=ex.replace(/^\s+/,'');const keepCap=/^(I\b|[A-Z][a-z]+ [A-Z]|[A-Z]{2})/.test(f)||/^[A-Z][a-z]+\b/.test(f)&&!/^(The|A|An|This|These|That|Those|It|In|On|At|As|By|For|With|We|They|He|She|Many|Some|Most|One|When|While|If|Although|Because|There|Their|Its|His|Her|Our|Each|Every|All|After|Before|During|Since|Not|No)\b/.test(f);
   const nf=w+' '+(keepCap?f:f[0].toLowerCase()+f.slice(1));if(!replaceFirst(f,nf))toast('Couldn’t find that sentence. It may have changed.');else toast('Added “'+w+'”');renderWrite()}
 
 
+
 /* ---- what kind of paper is this? (so the advice fits) ---- */
+// guesses the paper type so tips actually make sense
+
 const WTYPES=[['argument','Essay with a thesis'],['research','Research paper'],['personal','Personal / narrative'],['lab','Lab / science'],['creative','Creative']];
 function wType(){if(P.wtype)return P.wtype;const t=P.tpl||'';
   if(/^(narrative|personal|whyus|scholarship|supplement|reflection|g-statement|eventrecap)$/.test(t))return'personal';
@@ -5126,7 +5147,10 @@ function wType(){if(P.wtype)return P.wtype;const t=P.tpl||'';
   if((fp>.025||dlg>=2)&&cited<2)return'personal';return'argument'}
 const needsThesis=()=>/^(argument|research)$/.test(wType());
 
+
 /* ---- smarter flow check ---- */
+// v2 of the flow check bc v1 was kinda dumb
+
 function flowCheck(){const ty=wType(),ps=hpParas(),out=[];
   if(ty=='argument'||ty=='research'){const K=hpKeys(P.thesis||thesisGuess());
     for(let i=2;i<ps.length-1;i++){const p=ps[i];if(/^["“‘']/.test(p)||p.split(/\s+/).length<40)continue;const first=hpSents(p)[0]||'';if(TRANS.test(first.replace(/^["“'‘(]+/,'')))continue;
@@ -5137,7 +5161,10 @@ function flowCheck(){const ty=wType(),ps=hpParas(),out=[];
   return out}
 const hpQ=t=>esc(String(t||'').trim().replace(/^["“”‘’']+|["“”‘’']+$/g,''));
 
+
 /* ---- Ask AI chat ---- */
+// the ask AI panel. it helps, it doesnt write ur essay
+
 const AIQ=[['good','Is this good?','Is this a strong passage for my paper? Give me what works and the one or two most important things to fix.'],['fact','Fact-check it','Fact-check this. Search the web, say which claims are accurate, which are wrong or unsupported, and cite your sources.'],['clear','Make it clearer','Suggest a clearer version that keeps my voice and meaning.'],['grammar','Check grammar','Check grammar, punctuation and word choice. List only real mistakes.'],['simple','Explain it','Explain what this means in simple words.']];
 function aiSys(){const t=plainText().slice(0,9000);return`You are the writing assistant inside Citenest, a site where students write papers. Be honest, specific and encouraging, and keep answers short (under 180 words unless asked). Talk like a helpful tutor, not a robot. Don't write whole papers for students; help them improve their own writing. When you suggest a rewrite of their text, put the rewrite alone inside <rewrite></rewrite> tags so they can swap it in. When asked to fact-check, use web search and name your sources. Use plain text with **bold** and "- " bullets only.
 Paper title: ${pname(P)}. Kind of paper: ${(WTYPES.find(x=>x[0]==wType())||[])[1]||'essay'}. Citation style: ${FMTN[P.fmt]||'none'}.
@@ -5175,7 +5202,10 @@ Object.assign(ACT,{
   hptrai:b=>{const L=flowCheck();const x=L[+b.dataset.i];if(!x)return;const ps=hpParas();aiOpen(x.ex,`Paragraph ${x.i+1} of my paper starts with the sentence above. The paragraph before it ends: "${(hpSents(ps[x.i-1]||'').slice(-1)[0]||'')}". Suggest a better first sentence that connects the two paragraphs and still introduces the new point.`)}
 });
 
+
 /* ---- wordiness: passive voice + filler ---- */
+// passive voice + filler words (very, really, basically...)
+
 const PASSRE=/\b(is|are|was|were|be|been|being)\s+(\w+ly\s+)?(\w+ed|built|done|made|given|taken|seen|written|known|shown|found|told|held|kept|left|lost|paid|sold|sent|spent|thought|brought|caught|taught|chosen|drawn|driven|eaten|forgotten|grown|hidden|ridden|spoken|stolen|thrown|worn|beaten|bitten|broken|frozen)\b(?!\s+(?:to|that)\b)/gi;
 const FILL=[[/\bin order to\b/gi,'to'],[/\bdue to the fact that\b/gi,'because'],[/\bat this point in time\b/gi,'now'],[/\bin the event that\b/gi,'if'],[/\bit is important to note that\s*/gi,''],[/\bit should be noted that\s*/gi,''],[/\bfor the purpose of\b/gi,'to'],[/\bin spite of the fact that\b/gi,'although'],[/\bwith regard to\b/gi,'about'],[/\bin regards? to\b/gi,'about'],[/\ba (?:large|great) number of\b/gi,'many'],[/\bthe majority of\b/gi,'most'],[/\b(?:basically|actually|literally|totally|definitely|really|very|quite|extremely)\s+/gi,''],[/\b(?:kind of|sort of)\s+/gi,''],[/\beach and every\b/gi,'every'],[/\bfirst and foremost\b/gi,'first'],[/\bpast history\b/gi,'history'],[/\bend result\b/gi,'result'],[/\bfree gift\b/gi,'gift'],[/\bclose proximity\b/gi,'proximity'],[/\bfuture plans\b/gi,'plans'],[/\bbasic fundamentals\b/gi,'fundamentals'],[/\bin today'?s society\b/gi,'today'],[/\ba lot of\b/gi,'many'],[/\bis able to\b/gi,'can'],[/\bare able to\b/gi,'can'],[/\bhas the ability to\b/gi,'can'],[/\bin the process of\s*/gi,''],[/\bon a daily basis\b/gi,'daily'],[/\bat the end of the day\b/gi,'ultimately']];
 function fillItems(){const t=plainText(),out=[],seen=new Set();for(const [re,rep] of FILL){for(const m of t.matchAll(re)){const ex=m[0];if(seen.has(ex.toLowerCase()))continue;seen.add(ex.toLowerCase());let fix=rep;if(/^[A-Z]/.test(ex)&&fix)fix=fix[0].toUpperCase()+fix.slice(1);
@@ -5189,7 +5219,10 @@ function hlRun(){if(!(window.CSS&&CSS.highlights&&window.Highlight))return;['cnp
   CSS.highlights.set('cnpass',pass);CSS.highlights.set('cnfill',fill)}
 document.addEventListener('input',e=>{if(UI().whl&&e.target&&e.target.id=='ed'){clearTimeout(hlRun.t);hlRun.t=setTimeout(hlRun,350)}});
 
+
 /* ---- rubric: auto-check each line ---- */
+// checks rubric lines automatically where it can
+
 function rubAuto(t){const lo=t.toLowerCase(),txt=plainText(),wc=wcount(txt),ps=hpParas();
   if(/counter|rebuttal|opposing|refut|other side|concession/.test(lo)){const has=/\b(critics|opponents|some (may |might |would )?argue|others (argue|claim|believe|say)|on the other hand|although some|skeptics|it could be argued|counterargument|admittedly|granted)\b/i.test(txt);return{s:has?'ok':'bad',d:has?'Found a counterargument.':'No counterargument found. Add what someone who disagrees would say, then answer it.'}}
   if(/\b(thesis|claim|central argument|position statement)\b/.test(lo)){if(!needsThesis())return{s:'manual',d:'Set to a personal or creative piece, so there’s no thesis to check. Tick it when you’re happy with your main idea.'};const L=thesisCheck(P.thesis||thesisGuess());const bad=L.filter(x=>x.s=='bad').length,w=L.filter(x=>x.s=='warn').length;return{s:bad?'bad':w>1?'warn':'ok',d:bad?'Your thesis has problems. Open the Thesis tab.':w?`Thesis is OK. ${w} thing${w>1?'s':''} to tighten in the Thesis tab.`:'Your thesis checks out.'}}
@@ -5269,7 +5302,10 @@ ${L.length?`<p class="mute hpd">${L.length} formula${L.length>1?'s':''} in your 
 <h4 class="hph">Balance an equation</h4><input id="cbal" placeholder="e.g. C3H8 + O2 -> CO2 + H2O" value="${esc(DR.cbal||'')}" autocomplete="off" spellcheck="false"><div id="cbout" class="ucout">${balHTML(DR.cbal||'')}</div>`}}
   d.innerHTML=head+`<div class="hpbody">${b}${AIOK&&k=='whelp'?`<button class="ghost sm hpaskai" data-act="aiopen">Ask AI about my paper</button>`:''}</div>`}
 
+
 /* ---- units ---- */
+// unit conversions
+
 const DIMN=['m','kg','s','A','K','mol'];
 const dimOf=spec=>{const d=[0,0,0,0,0,0];String(spec).split(' ').filter(Boolean).forEach(t=>{const m=t.match(/^([a-zA-Z]+)(-?\d+)?$/);const i=DIMN.indexOf(m[1]);d[i]+=m[2]?+m[2]:1});return d};
 const UDEF={m:[1,'m'],cm:[.01,'m'],mm:[.001,'m'],km:[1000,'m'],nm:[1e-9,'m'],um:[1e-6,'m'],'µm':[1e-6,'m'],in:[.0254,'m'],ft:[.3048,'m'],yd:[.9144,'m'],mi:[1609.344,'m'],
@@ -5312,7 +5348,10 @@ function unitParseLoose(u){try{return qParse(u).q.d}catch(_){return null}}
 function sigScan(){const t=plainText();const nums=[...t.matchAll(/(?<![\w.])(\d+\.\d+)(?![\w.])/g)].map(m=>m[1]);if(nums.length<4)return[];const sfs=nums.map(n=>sigCount(n).n).sort((a,b)=>a-b);const med=sfs[Math.floor(sfs.length/2)];const out=[],seen=new Set();
   nums.forEach(n=>{const c=sigCount(n).n;if(c>=med+3&&c>=5&&!seen.has(n)){seen.add(n);const r=String(+(+n).toPrecision(med));out.push({type:'Too many digits',ex:n,fix:r,msg:`${c} sig figs, but most of your numbers have about ${med}. Round to ${r}?`})}});return out}
 
+
 /* ---- tables → graph ---- */
+// table -> graph in one click
+
 function findTables(){const out=[];const md=s=>{const L=String(s||'').split('\n');let cur=[];const flush=()=>{if(cur.length>=3)out.push(cur.filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c.trim()))));cur=[]};
     L.forEach(l=>{if(/^\s*\|.*\|\s*$/.test(l))cur.push(l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim().replace(/\*\*/g,'')));else flush()});flush()};
   if(P.mode=='docs'){const d=document.createElement('div');d.innerHTML=P.docs||'';d.querySelectorAll('table').forEach(t=>{const rows=[...t.rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));if(rows.length>=2)out.push(rows)})}
@@ -5324,7 +5363,10 @@ function graphRows(rows){if(!rows||rows.length<2)return toast('Need a header row
   const ycols=[];for(let c=1;c<w;c++)if(grid.slice(1).some(r=>isN(r[c])))ycols.push(c);
   chartModal(null);CH.grid=grid;CH.xcol=0;CH.ycols=ycols.length?ycols:[1];CH.type=numX?'scatter':'bar';CH.xl=grid[0][0]||'';CH.yl=ycols.length==1?grid[0][ycols[0]]:'';CH.title=(CH.yl&&CH.xl)?`${CH.yl} vs. ${CH.xl}`:'';if(numX){CH.trend.type='linear';CH.trend.eq=true;CH.trend.r2=true}paintChart(true)}
 
+
 /* ---- chemistry ---- */
+// chem equations + balancing. jerry dont break this
+
 const ELEM=new Set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr'.split(' '));
 function isFormula(w){if(!/\d/.test(w)||!/^[A-Z(]/.test(w))return false;const t=w.match(/[A-Z][a-z]?|\d+|[()]/g);if(!t||t.join('')!==w)return false;let el=0;for(const x of t)if(/^[A-Z]/.test(x)){if(!ELEM.has(x))return false;el++}if(/^\d/.test(t[0]))return false;
   return el>=2||/^(H2|O2|N2|Cl2|Br2|I2|O3|F2|S8|P4)$/.test(w)}
@@ -5367,7 +5409,10 @@ function smartDocs(){if(!P||P.mode!=='docs'||(typeof AC=='function'&&AC().q===fa
 let PEER=false,PEERWAS=null;addEventListener('hashchange',()=>{if(!/^#collab\//.test(location.hash)&&PEER){PEER=false;if(PEERWAS!=null){UI().suggest=PEERWAS;PEERWAS=null;save()}}});
 let HPT=null;document.addEventListener('input',e=>{if(!DR||!HELPK[DR.kind]||!e.target||!e.target.closest||!e.target.closest('#ed,#codeed,#mded,[data-bv]'))return;clearTimeout(HPT);HPT=setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#drawer'))return;renderDrawer()},900)});
 
+
 /* ---- selection bubble: Define / Translate / Read aloud ---- */
+// the little bubble when u highlight text
+
 let SB=null;
 document.addEventListener('mouseup',e=>{if(e.target.closest&&e.target.closest('#selbub'))return;setTimeout(()=>sbShow(e),10)});
 document.addEventListener('mousedown',e=>{if(!(e.target.closest&&e.target.closest('#selbub'))){const b=$('#selbub');if(b)b.remove()}});
@@ -5378,7 +5423,10 @@ function sbShow(e){const old=$('#selbub');if(old)old.remove();if(!P||TAB!=='writ
   b.innerHTML=`${AIOK?'<button data-act="sbai">Ask AI</button>':''}${words<=3?'<button data-act="sbdef">Define</button>':''}${t.id=='ed'||t.tagName=='TEXTAREA'?'<button data-act="sbtr">文A Translate</button>':''}<button data-act="sbread">Read aloud</button>${words>=8&&words<=60&&needsThesis()?'<button data-act="sbthesis">Check as thesis</button>':''}`;
   document.body.appendChild(b);const w=b.offsetWidth;b.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px';b.style.top=Math.max(8,e.clientY-b.offsetHeight-14)+'px'}
 
+
 /* ---- read aloud ---- */
+// read aloud. voices come from the browser, edge has the best ones
+
 let RA=null;
 function raStart(text){if(!window.speechSynthesis){toast('Your browser can’t read aloud');return}speechSynthesis.cancel();const t=(text||plainText()).trim();if(!t){toast('Nothing to read yet');return}
   RA={q:raChunks(t),i:0,on:true,rate:UI().rarate||1};raBar();raNext()}
@@ -5390,7 +5438,10 @@ function raBar(){let b=$('#rabar');if(!RA){if(b)b.remove();return}if(!b){b=docum
 document.addEventListener('change',e=>{if(e.target&&e.target.id=='rarate'&&RA){RA.rate=+e.target.value;UI().rarate=RA.rate;save();speechSynthesis.cancel();raNext()}});
 addEventListener('hashchange',()=>{if(RA&&!/^#p\//.test(location.hash))raStop()});
 
+
 /* ---- paragraph mover (setting) ---- */
+// drag paragraphs around (its a setting)
+
 let PM=null;const pmBlocks=ed=>[...ed.children].filter(c=>!c.matches('.pgf,.pgn,.pgbrk,script,style'));
 document.addEventListener('mousemove',e=>{if(!UI().pmove||!P||P.mode!=='docs'||PM&&PM.drag)return;const ed=$('#ed');let h=$('#pmh');if(!ed){if(h)h.remove();return}
   const r=ed.getBoundingClientRect();if(e.clientX<r.left-44||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(h&&!(e.target.closest&&e.target.closest('#pmh')))h.hidden=true;return}
@@ -5404,7 +5455,10 @@ document.addEventListener('mousemove',e=>{if(!PM||!PM.drag)return;const ed=$('#e
 addEventListener('mouseup',()=>{if(!PM||!PM.drag)return;const ln=$('#pmline');if(ln)ln.remove();PM.blk.classList.remove('pmsrc');const {blk,tgt,after}=PM;PM=null;if(!tgt||tgt===blk)return;
   if(after)tgt.after(blk);else tgt.before(blk);syncEd();try{schedPaginate()}catch(_){}toast('Moved')});
 
+
 /* ---- quote → source auto-link on paste ---- */
+// paste a quote and it finds which source its from
+
 const qnorm=s=>String(s||'').toLowerCase().replace(/[“”"‘’'`]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 document.addEventListener('paste',e=>{const t=e.target&&e.target.closest&&e.target.closest('#ed,#codeed,#mded,[data-bv]');if(!t||!P||!(P.quotes||[]).length)return;const tx=(e.clipboardData&&e.clipboardData.getData('text/plain'))||'';const n=qnorm(tx);if(n.length<20)return;
   const q=P.quotes.find(q=>{const qq=qnorm(q.text);return qq.length>=15&&(qq.includes(n)||n.includes(qq)||qq.slice(0,60)==n.slice(0,60))});if(!q)return;const i=P.sources.findIndex(s=>s.id===q.src);if(i<0)return;
@@ -5412,7 +5466,10 @@ document.addEventListener('paste',e=>{const t=e.target&&e.target.closest&&e.targ
 function qlCard(q,i){const s=P.sources[i];let c=$('#qlcard');if(!c){c=document.createElement('div');c.id='qlcard';c.className='qlcard';c.setAttribute('role','status');document.body.appendChild(c)}
   c.innerHTML=`<span>That quote is from <b>${esc(shortT(s))}</b>${q.page?`, p. ${esc(q.page)}`:''}.</span><button class="btn sm" data-act="qlyes" data-i="${i}" data-pg="${esc(q.page||'')}">Add citation</button><button class="linkb" data-act="qlno">No thanks</button>`;clearTimeout(qlCard.t);qlCard.t=setTimeout(()=>{const x=$('#qlcard');if(x)x.remove()},9000)}
 
+
 /* ---- command palette (Ctrl+K) ---- */
+// ctrl k menu, my fav feature ngl
+
 let CP=null;
 function cpItems(){const L=[];const go=h=>()=>{location.hash=h};
   L.push(['New paper','Start',go('new')],['Home','Go to',go('')],['Your work','Go to',go('work')],['Folders','Go to',go('work/folders')],['Starred','Go to',go('work/starred')],['Trash','Go to',go('work/trash')],['Settings','Go to',go('settings')],['Changelog','Go to',go('changelog')],['Citenest Wrapped','Go to',go('wrapped')]);
@@ -5434,23 +5491,35 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&
 document.addEventListener('input',e=>{if(e.target&&e.target.id=='cpq'&&CP){CP.q=e.target.value;CP.i=0;cpPaint()}});
 document.addEventListener('click',e=>{if(!CP)return;const b=e.target.closest&&e.target.closest('[data-cpi]');if(b){cpRun(+b.dataset.cpi);return}if(e.target.id=='cpal')cpClose()});
 
+
 /* ---- focus timer on its own ---- */
+// focus timer
+
 function ftSolo(){FT.solo=!FT.solo;if(FT.solo){FT.w0=P?wcount(plainText()):0;FT.wp=P&&P.id}ftPaint();if(FT.solo)toast('Focus timer on. Hit Start when you’re ready.')}
 
+
 /* ---- Google Classroom ---- */
+// classroom sync. needs the google verification thing to be fully done
+
 function gcModal(){dModal('Turn in to Google Classroom',`<ol class="gcsteps"><li><b>Download your paper</b><div class="row" style="gap:8px;margin-top:8px"><button class="btn sm" data-act="gcdl" data-k="word">Word file</button><button class="ghost sm" data-act="gcdl" data-k="pdf">PDF</button><button class="ghost sm" data-act="gcdl" data-k="gdocs">Google Doc</button></div></li>
 <li><b>Open the assignment in Classroom</b><p class="mute">Opens your to-do list in a new tab. Pick the assignment.</p><a class="ghost sm" href="https://classroom.google.com/a/not-turned-in/all" target="_blank" rel="noopener">Open Google Classroom ↗</a></li>
 <li><b>Add it and turn it in</b><p class="mute">Under <b>Your work</b>, click <b>+ Add or create</b> → <b>File</b> (or <b>Google Drive</b> for the Google Doc), pick your paper, then <b>Turn in</b>.</p></li></ol>
 <p class="mute" style="font-size:12.5px;margin-top:10px">Tip: run <a href="#" data-act="gcrev">Turn-in check</a> first so nothing gets marked down.</p>`)}
 
+
 /* ---- annotated bibliography drafts ---- */
+// drafts the little summary under each source (student still edits it)
+
 async function annDraft(){const cs=P.sources;let n=0;if(AIOK){toast('Writing annotations…');for(const s of cs){if((s.annot||'').trim())continue;try{const j=await ai(`Write a 3-sentence annotated bibliography entry for a high school student's paper titled "${pname(P)}". Source: ${shortT(s)}. Sentence 1: what it says. Sentence 2: how reliable or who wrote it. Sentence 3: how it helps the paper. Plain language. Reply as JSON {"annotation":"..."}`);if(j&&j.annotation){s.annot=j.annotation;n++}}catch(_){}}}
   else for(const s of cs){if((s.annot||'').trim())continue;const au=pa(s.authors||[]).map(FL);const who=au.length?au[0]+(au.length>1?' and others':''):(s.container||'This source');const kind=(TYPEN[s.type]||'source').toLowerCase();
     const sum=(s.abstract||s.summary||s.desc||s.description||s.note||s.notes||'').trim();const qs=(P.quotes||[]).filter(q=>q.src===s.id);
     s.annot=`${who}${s.year?` (${s.year})`:''} ${au.length?'writes':'covers'} about ${s.title?'“'+s.title.replace(/[.!?]$/,'')+'”':'this topic'}${s.container&&au.length?` in ${s.container}`:''}. ${sum?hpSents(sum).slice(0,2).join(' '):qs.length?`A key point: “${qs[0].text.slice(0,140)}${qs[0].text.length>140?'…':''}”`:'[What does it argue or show?]'} As a ${kind}${s.container?` from ${s.container}`:''}, it is ${/\.(gov|edu)\b/.test(s.url||s.link||'')||s.type=='journal'||s.type=='book'?'a credible source':'[how reliable is it?]'}. I use it to [how it supports my paper].`;n++}
   save();renderCited();toast(n?`Drafted ${n} annotation${n>1?'s':''}${AIOK?'':'. Fill in the parts in [brackets].'}`:'Every source already has an annotation')}
 
+
 /* ---- writing log: streaks + Wrapped ---- */
+// streaks + citenest wrapped!!
+
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 function wlogTrack(n){if(!P)return;S.wlast=S.wlast||{};const k=P.id,was=S.wlast[k];S.wlast[k]=n;if(was==null||n<=was)return;const add=Math.min(n-was,2500);S.wlog=S.wlog||{};const d=dayKey();S.wlog[d]=(S.wlog[d]||0)+add;S.whr=S.whr||Array(24).fill(0);S.whr[new Date().getHours()]+=add}
 function wlogDays(){const m=Object.assign({},S.wlog||{});S.papers.forEach(p=>(p.history||[]).forEach(h=>{if(h&&h.t){const k=dayKey(new Date(h.t));if(!m[k])m[k]=1}}));return m}
@@ -5486,7 +5555,10 @@ ${[[W.papers,'papers'],[W.srcs,'sources'],[W.cites,'citations'],[W.days,'days wr
 <text x="44" y="560" fill="#fff" font-size="30" font-weight="800">${e(W.who[0])}</text><text x="44" y="595" fill="#ede9fe" font-size="18">${e(W.who[1])}</text><text x="44" y="640" fill="#ffffffaa" font-size="16">citenest.org</text></svg>`}
 async function wrapDownload(){const svg=wrapCardSVG(wrapStats());const img=new Image();img.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg);await img.decode();const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d');g.drawImage(img,0,0,1080,1350);c.toBlob(b=>saveFile('citenest-wrapped-'+new Date().getFullYear()+'.png',b),'image/png')}
 
+
 /* ---- actions ---- */
+// all the button clicks go thru here
+
 Object.assign(ACT,{
   whelp:()=>openHelp('whelp'),stemh:()=>openHelp('stem'),aiopen:()=>aiOpen(null),
   hpsub:b=>{DR.sub=b.dataset.k;UI()[DR.kind=='whelp'?'whsub':'stsub']=DR.sub;save();renderDrawer()},
@@ -5556,7 +5628,10 @@ async function googleSignIn(){if(!sb){toast('Accounts aren’t connected on this
   if(error)toast(/provider is not enabled|Unsupported provider/i.test(error.message)?'Google sign-in isn’t turned on yet. Turn on Google under Authentication → Providers in Supabase.':error.message)}
 function oauthReturn(){try{const q=new URLSearchParams(location.search);if(q.has('code')||q.has('error_description')){if(q.get('error_description'))setTimeout(()=>toast('Google sign-in didn’t work: '+q.get('error_description')),400);const o=JSON.parse(localStorage.getItem('cn.oauth')||'null');localStorage.removeItem('cn.oauth');history.replaceState(null,'',location.pathname+(o&&o.hash&&!/^#(|home|new)$/.test(o.hash)?o.hash:location.hash||''))}}catch(_){}}
 
+
 /* ---- first login: how will you use Citenest? ---- */
+// first time setup questions
+
 let OBOPEN=false;
 async function onboardCheck(){if(OBOPEN||!sb||!USER||!USER.id||UI()['ob_'+USER.id])return;const pending=(()=>{try{return localStorage.getItem('cn.joincode')}catch(_){return null}})();
   if(pending){try{localStorage.removeItem('cn.joincode');await sbq(sb.rpc('cn_join_class',{join_code:pending}));UI()['ob_'+USER.id]=1;save();toast('You joined the class');location.hash='classes';return}catch(e){toast(/No class/i.test(e.message||'')?'No class with that code':'Couldn’t join that class')}}
@@ -5579,7 +5654,10 @@ Object.assign(ACT,{
     catch(e){b.disabled=false;OB.err=/No class/i.test(e.message||'')?'No class with that code. Check it with your teacher.':/relation|schema cache/i.test(e.message||'')?'The site needs the newest setup.sql run in Supabase.':(e.message||'Something went wrong');obPaint()}}
 });
 
+
 /* ---- invite links and the big code ---- */
+// join codes + the giant code for the projector
+
 const joinLink=code=>location.origin+location.pathname+'#join/'+encodeURIComponent(code);
 function routeJoin(code){code=decodeURIComponent(code||'').toUpperCase();if(!code){location.hash='classes';return}
   if(!sb){toast('Accounts aren’t connected on this copy of the site');location.hash='';return}
@@ -5588,7 +5666,10 @@ function routeJoin(code){code=decodeURIComponent(code||'').toUpperCase();if(!cod
 function bigCode(code){let o=$('#bigcode');if(!o){o=document.createElement('div');o.id='bigcode';o.className='bigcode';o.setAttribute('role','dialog');o.setAttribute('aria-label','Class code');document.body.appendChild(o)}
   o.innerHTML=`<p>Go to <b>${esc(location.host+location.pathname.replace(/\/$/,''))}</b> → Classes → Join, and type</p><div class="bcode">${esc(code)}</div><p class="mute">or open ${esc(joinLink(code))}</p><button class="ghost" data-act="bigclose">Close</button>`;o.hidden=false}
 
+
 /* ---- class rules (what students can use) ---- */
+// what students r allowed to use in a class
+
 const FEATS=[['help','Writing help','Thesis, flow, wordiness and rubric checks'],['stem','STEM help','Unit checker, sig figs and equation balancer'],['tr','Translator','Turn off for language classes'],['read','Read aloud','Good for accessibility'],['def','Dictionary','Define highlighted words'],['ver','Version history','Students can see and restore old drafts'],['share','Share outside the class','Send the paper to people who aren’t in this class']];
 const RULE0={tpl:null,tplLock:false,fmt:null,fmtLock:false,modes:null,lookLock:false,look:{font:'tnr',fsize:12,lh:2},feat:{},paste:'allow',tick:30};
 const mergeRules=(c,a)=>{c=c||{};a=a||{};return{...RULE0,...c,...a,feat:{...(c.feat||{}),...(a.feat||{})},look:{...RULE0.look,...(c.look||{}),...(a.look||{})}}};
@@ -5635,7 +5716,10 @@ Object.assign(ACT,{
 });
 async function turnInPaper(p,cid,aid){try{const me=await myProfile();const copy=JSON.parse(JSON.stringify(p));delete copy.collab;delete copy.shareId;const row={class_id:cid,title:pname(p),student_name:(me&&me.name)||USER.email||'',paper:copy};if(aid)row.assignment_id=aid;await sbq(sb.from('submissions').insert(row));toast('Turned in “'+pname(p)+'”');return true}catch(e){toast('Couldn’t turn it in: '+(e.message||''));return false}}
 
+
 /* ---- enforcing the rules inside a paper ---- */
+// actually blocks stuff the teacher turned off
+
 const RL=()=>P&&P.cls&&P.cls.rules||null;
 const can=f=>{const r=RL();return!r||!r.feat||r.feat[f]!==false};
 const lockToast=what=>toast(`${what} is turned off for this assignment`);
@@ -5671,7 +5755,10 @@ document.addEventListener('drop',e=>{const r=RL();if(!r||r.paste!=='block'||(typ
 
 
 /* ==================== Classroom: stream, classwork, people, grades, replay ==================== */
+
 /* ---- due dates with a time ---- */
+// due dates can have a time now (11:59 pm gang)
+
 const dueAt=(d,tm)=>d?new Date(d+'T'+(/^\d\d:\d\d$/.test(tm||'')?tm:'23:59')+':00'):null;
 const tmTxt=tm=>{if(!/^\d\d:\d\d$/.test(tm||''))return'11:59 PM';const [h,m]=tm.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};
 dueTxt=function(d,tm){if(!d)return'';const at=dueAt(d,tm),now=new Date();const days=Math.round((new Date(d+'T00:00:00')-new Date(now.toDateString()))/864e5);const T=tm?' at '+tmTxt(tm):'';
@@ -5687,13 +5774,19 @@ const linkify=t=>esc(t||'').replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g,u=>`<
 const ICASG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9.5 13h6M9.5 17h4"/></svg>';
 const ICPOST='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6"/></svg>';
 
+
 /* ---- class colours (book-spine banner) ---- */
+// the spine colors on each class
+
 const CTH={navy:['#27406b','#41639a'],teal:['#1b5f5b','#2f8a82'],plum:['#4b3366','#7653a0'],forest:['#2a5640','#3f7d5d'],slate:['#36414f','#5a6b80'],rose:['#7a3348','#a5506b'],sky:['#2a5a87','#4d86bd'],moss:['#4d5530','#717d44']};
 const CTHN={navy:'Navy',teal:'Teal',plum:'Plum',forest:'Forest',slate:'Slate',rose:'Rose',sky:'Sky',moss:'Moss'};
 function cTheme(c){const ks=Object.keys(CTH);let k=c&&c.theme;if(!CTH[k]){let h=0;for(const ch of String(c&&(c.id||c.name)||'x'))h=(h*31+ch.charCodeAt(0))>>>0;k=ks[h%ks.length]}return{k,a:CTH[k][0],b:CTH[k][1]}}
 const CBART=`<svg class="cbart" viewBox="0 0 220 120" aria-hidden="true"><g fill="#fff">${[[8,54,16],[28,40,14],[46,62,18],[68,34,12],[84,50,20],[108,44,14],[126,66,16],[146,38,13],[163,56,18]].map(([x,h,w],i)=>`<rect x="${x}" y="${104-h}" width="${w}" height="${h}" rx="2.5" opacity="${[.16,.24,.13,.2,.27,.15,.22,.12,.19][i]}"/>`).join('')}<rect x="183" y="58" width="15" height="48" rx="2.5" opacity=".22" transform="rotate(-14 190 104)"/><rect x="0" y="104" width="220" height="5" rx="2" opacity=".28"/></g></svg>`;
 
+
 /* ---- loading a class ---- */
+// loading a class from supabase
+
 let NEED13=false,CLD=null;
 const SUBCOLS='id,class_id,student_id,student_name,title,submitted_at,assignment_id,stats,grade,feedback,returned_at';
 const SUBCOLS0='id,class_id,student_id,student_name,title,submitted_at,assignment_id';
@@ -5713,7 +5806,10 @@ const stChip=st=>`<span class="stchip s-${st.k}">${esc(st.t)}</span>`;
 function clsChrome(back,label,cls){const h=root.querySelector('.pghead');if(h)h.remove();const b=root.querySelector('.back');if(b){b.href=back;b.textContent='← '+label}const home=root.querySelector('.home');if(home){home.classList.add('cwide');if(cls)home.classList.add(cls);home.style.maxWidth=''}}
 const need13=isT=>NEED13&&isT?`<div class="smpbar"><span><b>One more setup step:</b> run step 13 of the newest setup.sql in Supabase to turn on due times, grading, rubrics and announcements.</span></div>`:'';
 
+
 /* ---- Classes list ---- */
+// the shelf of classes (book spines!!)
+
 renderClasses=async function(){document.title='Classes · Citenest';if(!sb||!USER||!USER.id)return needLogin('Classes');root.innerHTML=pageShell('Classes','<div id="pbody"><div class="bookload" role="status" aria-label="Loading"><span class="bl-stack" aria-hidden="true"><i></i><i></i><i></i></span><span class="bl-t">Loading</span></div></div>',true);const home=root.querySelector('.home');if(home){home.classList.add('cwide');home.style.maxWidth=''}paintAcct();const me=await myProfile();const body=$('#pbody');
   try{NEED13=false;const cls=await sbq(sb.from('classes').select('*').order('created_at',{ascending:false}));const ids=cls.map(c=>c.id);
     let asg=[];try{asg=ids.length?await sbq(sb.from('assignments').select('*').in('class_id',ids)):[]}catch(_){}
@@ -5732,7 +5828,10 @@ ${cls.length?`<div class="clgrid">${cls.map(card).join('')}</div>`:`<div class="
 ${me&&me.level!='teacher'?'<p class="mute" style="margin-top:26px;font-size:13px">Teaching? Set “I’m in” to Teacher on <a href="#profile">your profile</a> to make classes.</p>':''}`}
   catch(e){console.warn(e);body.innerHTML=`<div class="pempty"><b>Couldn’t load classes</b><span class="mute">${/relation|does not exist|schema cache/i.test(e.message||'')?'The site owner needs to run the newest setup.sql in Supabase.':esc(e.message||'Try again.')}</span></div>`}};
 
+
 /* ---- one class ---- */
+// one class page
+
 const dTile=(a,big)=>{if(!a.due)return`<span class="dtile none${big?' big':''}" aria-label="No due date"><i>—</i></span>`;const d=dueAt(a.due,a.due_time);return`<span class="dtile${d<new Date()?' past':''}${big?' big':''}" aria-hidden="true"><b>${d.toLocaleDateString([],{month:'short'}).toUpperCase()}</b><i>${d.getDate()}</i></span>`};
 function clsShell(D,tab){const {c,isT}=D,th=cTheme(c),T=D.profs[c.teacher_id];const tabs=isT?[['','Board'],['work','Assignments'],['people','Students'],['grades','Gradebook'],['insights','Insights']]:[['','Board'],['work','Assignments'],['grades','My grades'],['tools','Tools']];
   const nA=D.asg.length,nS=D.mem.length,toG=isT?D.asg.reduce((k,a)=>k+studLatest(D.subs,a.id).filter(s=>s.grade==null).length,0):0;const miss=!isT?D.asg.filter(a=>!latestSub(D.subs,a.id,USER.id)&&aStatus(a,null).k=='missing').length:0;
@@ -5774,7 +5873,10 @@ function cGrades(D){const {mem}=D;if(!mem.length)return'<div class="pempty"><b>N
     return{n:p.name||'Student',h:`<tr><th scope="row"><span class="row" style="gap:8px;flex-wrap:nowrap">${avatar(p,26)}${esc(p.name||'Student')}</span></th><td class="gavg">${max?Math.round(got/max*100)+'%':'—'}</td>${cells}</tr>`}}).sort((a,b)=>a.n.localeCompare(b.n));
   return`<div class="row" style="margin-bottom:10px"><span class="mute" style="font-size:13px">Click a grade to open that paper. The average only counts graded work with points.</span><span class="sp"></span><button class="ghost sm" data-act="gcsv">Download CSV</button><button class="ghost sm" data-act="lmsmodal" title="Fill your Canvas or Schoology gradebook export with these grades">Canvas / Schoology</button></div><div class="gwrap"><table class="gtab"><thead><tr><th>Student</th><th>Average</th>${A.map(a=>`<th><a href="#asg/${a.id}">${esc(a.title)}</a><small>${a.due?esc(dueAt(a.due).toLocaleDateString([],{month:'short',day:'numeric'})):'No due date'}${a.points?` · ${a.points} pts`:''}</small></th>`).join('')}</tr></thead><tbody>${rows.map(r=>r.h).join('')}</tbody></table></div>`}
 
+
 /* ---- create / edit assignment ---- */
+// making + editing assignments
+
 let AM=null;
 function asgModal(cid,a){AM={cid,id:a?a.id:null,a,att:JSON.parse(JSON.stringify((a&&Array.isArray(a.attachments))?a.attachments:[])),rub:(a&&Array.isArray(a.rubric)?a.rubric:[]).map(x=>({c:x.c||'',p:+x.p||0}))};const s=(a&&a.settings)||{};
   dModal(a?'Edit assignment':'New assignment',`<div class="amgrid"><div><label for="am-t">Title</label><input id="am-t" maxlength="120" value="${esc(a?a.title:'')}" placeholder="Like: Rhetorical analysis essay">
@@ -5793,7 +5895,10 @@ function asgModal(cid,a){AM={cid,id:a?a.id:null,a,att:JSON.parse(JSON.stringify(
 function amRub(){const el=$('#am-rub');if(!el)return;const tot=AM.rub.reduce((k,r)=>k+(+r.p||0),0);el.innerHTML=AM.rub.map((r,i)=>`<div class="amr"><input data-amr="${i}" data-f="c" value="${esc(r.c)}" placeholder="Like: Thesis is clear and arguable" maxlength="140" aria-label="Rubric row ${i+1}"><input data-amr="${i}" data-f="p" type="number" min="0" max="1000" value="${r.p||''}" placeholder="pts" aria-label="Points for row ${i+1}"><button class="x" data-act="amrubdel" data-i="${i}" aria-label="Remove row">×</button></div>`).join('')+(AM.rub.length?`<p class="mute" id="am-rtot" style="font-size:12.5px;margin:6px 0 0">Rubric adds up to ${tot} points.</p>`:'')}
 document.addEventListener('input',e=>{const t=e.target;if(!AM||!t.dataset||t.dataset.amr==null)return;const r=AM.rub[+t.dataset.amr];if(!r)return;if(t.dataset.f=='p'){r.p=+t.value||0;const tot=AM.rub.reduce((k,x)=>k+(+x.p||0),0);const q=$('#am-rtot');if(q)q.textContent=`Rubric adds up to ${tot} points.`;const pt=$('#am-p');if(pt&&tot)pt.value=tot}else r.c=t.value});
 
+
 /* ---- assignment page ---- */
+// one assignment, student side
+
 async function renderAsg(id){if(!sb||!USER||!USER.id)return needLogin('Assignment');root.innerHTML=pageShell('','<div id="pbody"><div class="bookload" role="status" aria-label="Loading"><span class="bl-stack" aria-hidden="true"><i></i><i></i><i></i></span><span class="bl-t">Loading</span></div></div>',true);clsChrome('#classes','Classes');paintAcct();
   try{const a=await sbq(sb.from('assignments').select('*').eq('id',+id).maybeSingle());if(!a){$('#pbody').innerHTML='<div class="pempty"><b>Assignment not found</b><span class="mute">It may have been deleted.</span></div>';return}
     const D=await clsData(a.class_id);if(!D){$('#pbody').innerHTML='<div class="pempty"><b>Class not found</b></div>';return}CLD=D;D.a=a;document.title=a.title+' · Citenest';clsChrome(`#class/${D.c.id}/work`,D.c.name);
@@ -5868,7 +5973,10 @@ function recAnalyze(p,tick){tick=tick||30;const fin=plainText(p);const words=wco
   return{none:false,coarse:!!r.coarse,r,fin:s,o,evk,evw,pz,sessions,active,typed,pasted,jump,base,pastedRed,words,typedPct:own?Math.round(typed/own*100):100,flags,tick}}
 function subStats(p,tick){try{const A=recAnalyze(p,tick);if(A.none)return{words:A.words,rec:false};return{words:A.words,active:A.active,sessions:A.sessions.length,typed:A.typedPct,red:A.flags.filter(f=>f.k=='r').length,yellow:A.flags.filter(f=>f.k=='y').length,jumps:A.flags.filter(f=>f.k=='j').length,rec:!A.coarse}}catch(e){console.warn(e);return{}}}
 
+
 /* ---- turning in ---- */
+// turning in!!
+
 turnInPaper=async function(p,cid,aid){try{if(p.cls)recTick(p);const me=await myProfile();const copy=JSON.parse(JSON.stringify(p));delete copy.collab;delete copy.shareId;
     let tick=30;try{tick=(p.cls&&p.cls.rules&&p.cls.rules.tick)||30}catch(_){}
     const row={class_id:cid,title:pname(p),student_name:(me&&me.name)||'',paper:copy,stats:subStats(p,tick)};if(aid)row.assignment_id=aid;
@@ -5971,7 +6079,10 @@ function svTime(){const A=SV.an;if(A.none)return'<div class="pempty"><b>No timel
   return`<div class="svcard"><h3>Words over time</h3><svg class="tlchart" viewBox="-6 -6 ${W+12} ${H+12}" role="img" aria-label="Word count over the writing sessions">${sep}<polyline points="${pts}" fill="none" stroke="#5b8def" stroke-width="2.5" stroke-linejoin="round"/>${dots}</svg><p class="svnote" style="margin-top:4px">Each gray line is a new session. Dots are pastes and jumps. A steady climb usually means it was written here. A sudden cliff is worth a look.</p></div>
 <div class="svcard" style="margin-top:12px"><h3>Writing sessions</h3><table class="subt"><thead><tr><th>#</th><th>When</th><th>Time writing</th><th>Words</th><th>Pastes</th><th></th></tr></thead><tbody>${A.sessions.map((x,i)=>{const d=x.w1-x.w0;return`<tr><td>${i+1}</td><td>${tFull(A.r.t0+x.t0*1000)}</td><td>${fmtDur(x.act)}</td><td>${d>=0?'+':''}${d.toLocaleString()}</td><td>${x.pz||'—'}</td><td><button class="ghost sm" data-act="svgo" data-ev="${x.i0}">Replay</button></td></tr>`}).join('')}</tbody></table></div>`}
 
+
 /* ---- comment replies and resolve ---- */
+// replying to comments
+
 async function svCmAct(i,txt,res){try{const m=await sbq(sb.rpc('cn_comment_act',{p_sub:SV.s.id,p_ci:i,p_txt:txt,p_resolve:res}));if(m&&typeof m=='object'){SV.marks=m;SV.s.marks=m}svMargin();return true}catch(e){toast(/function|schema|cn_comment_act/i.test(e.message||'')?'Run step 20 of setup.sql in Supabase first':'Couldn’t save: '+(e.message||''));return false}}
 Object.assign(ACT,{
   svrply:b=>{const c=b.closest('.svmc');if(!c||c.querySelector('.svrbox'))return;const f=document.createElement('div');f.className='svrbox';f.innerHTML=`<label class="sr" for="svr${b.dataset.i}">Reply</label><textarea id="svr${b.dataset.i}" rows="2" maxlength="2000" placeholder="Write a reply"></textarea><div class="row" style="gap:6px;justify-content:flex-end"><button class="ghost sm" data-act="svrcancel">Cancel</button><button class="btn sm" data-act="svrsend" data-i="${b.dataset.i}">Reply</button></div>`;c.querySelector('.svca').before(f);f.querySelector('textarea').focus();if(SV.lay)SV.lay()},
@@ -6415,7 +6526,10 @@ function cevOnce(key,row){try{if(sessionStorage.getItem('cev:'+key))return;sessi
 async function cevList(q){try{return await sbq(q(sb.from('class_events').select('*')))}catch(e){if(/relation|class_events|schema/i.test(e.message||''))NEED16=true;return[]}}
 const relT=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':tShort(t)};
 
+
 /* ---- groups: who covers whom ---- */
+// group projects, who's doing what
+
 const subCovers=(s,sid)=>s.student_id===sid||(Array.isArray(s.group_members)&&s.group_members.includes(sid));
 studLatest=function(subs,aid){const seen=new Set(),out=[];subs.forEach(s=>{if(s.assignment_id!==aid)return;const who=[s.student_id,...(Array.isArray(s.group_members)?s.group_members:[])];if(who.some(u=>!seen.has(u))){who.forEach(u=>seen.add(u));out.push(s)}});return out};
 const myGroup=(a,uid)=>(Array.isArray(a&&a.groups)?a.groups:[]).find(g=>(g.members||[]).some(m=>m.u===(uid||USER.id)));
@@ -6569,7 +6683,10 @@ function staffSync(force){if(!sb||!USER||!USER.id)return Promise.resolve();if(ST
   document.body.classList.toggle('isTA',!!(D&&D.ta));return D}}
 addEventListener('hashchange',()=>{if(!/^#(class|asg|sub)\//.test(location.hash))document.body.classList.remove('isTA')});
 
+
 /* ---- Students tab (cards) ---- */
+// teacher view of every student as a card
+
 const PALL=['#6b58ea','#f2a7d8','#5fd6e0','#d36fd6','#91c5eb','#a98af0','#b9a6ef','#8560c2'];
 function stuSummary(D,u){let got=0,max=0,miss=0,late=0,done=0,red=0,last=0;D.asg.forEach(a=>{if(a.draft)return;const s=latestSub(D.subs,a.id,u),st=aStatus(a,s);if(s){done++;if(s.grade!=null&&a.points){got+=+s.grade;max+=a.points}if(st.k=='late')late++;if(s.stats&&s.stats.red)red++;last=Math.max(last,Date.parse(s.submitted_at))}else if(st.k=='missing')miss++});return{avg:max?Math.round(got/max*100):null,miss,late,done,red,last}}
 function cStudents(D){const {c,mem}=D;const owner=c.teacher_id===USER.id;const T=D.profs[c.teacher_id]||{id:c.teacher_id,name:'Teacher'};
@@ -6587,7 +6704,10 @@ async function invPaint(D){const el=$('#invlist');if(!el||D.ta)return;let r=[];t
 {const _cb=classBody;classBody=function(D,tab){if(D.isT&&tab=='people'){setTimeout(()=>invPaint(D),0);return cStudents(D)}if(D.isT&&tab=='insights'){setTimeout(()=>insPaint(D),0);return'<div id="insbox"><p class="mute">Crunching the numbers…</p></div>'}return _cb.apply(this,arguments)}}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.stusort!=null){const u=UI();u.stusort=e.target.value;save();if(CLD)$('#cbody').innerHTML=classBody(CLD,'people')}});
 
+
 /* ---- one student (drawer) ---- */
+// click a student -> this drawer
+
 async function stuOpen(u){const D=CLD;const p=D.profs[u]||{id:u,name:'Student'};const x=stuSummary(D,u);
   const A=gradeCols(D).filter(a=>!a.draft);const pts=A.map(a=>{const s=latestSub(D.subs,a.id,u);return{a,s,st:aStatus(a,s),g:s&&s.grade!=null&&a.points?Math.round(s.grade/a.points*100):null,w:s&&s.stats&&s.stats.words,ty:s&&s.stats&&s.stats.typed}});
   dModal('',`<div class="sdhead">${avatar(p,52)}<div><h2 style="margin:0">${esc(p.name||'Student')}</h2><span class="mute">${x.avg==null?'No graded work yet':x.avg+'% average'} · ${x.done} turned in · ${x.miss} missing</span></div></div>
@@ -6606,7 +6726,10 @@ async function msgLoad(cid,u,boxSel){const el=$(boxSel||'#sdmsg');if(!el)return;
 const MSEEN=()=>{try{return JSON.parse(localStorage.getItem('cn.mseen')||'{}')}catch(_){return{}}};
 const MSEEN_S=()=>{try{return +localStorage.getItem('cn.mseen.s.'+USER.id)||0}catch(_){return 0}};
 
+
 /* ---- student side: messages with the teacher ---- */
+// student <-> teacher messages
+
 {const _cx2=clsExtra;clsExtra=async function(D){await _cx2.apply(this,arguments);if(!D.isT){D.msgs=await cevList(q=>q.eq('class_id',D.id).eq('student_id',USER.id).in('kind',['msg','msg_s','lcom']).order('created_at',{ascending:true}).limit(200))}}}
 {const _sb2=stuBoard;stuBoard=function(D){return _sb2.apply(this,arguments)+stuMsgs(D)}}
 function stuMsgs(D){const r=D.msgs||[];const T=D.profs[D.c.teacher_id]||{name:'your teacher'};const seen=MSEEN_S();const nu=r.filter(m=>m.kind!='msg_s'&&Date.parse(m.created_at)>seen).length;setTimeout(()=>{try{localStorage.setItem('cn.mseen.s.'+USER.id,Date.now())}catch(_){}},1500);
@@ -6625,7 +6748,10 @@ async function draftSync(force){if(!P||!P.cls||!sb||!USER||P.cls.turned&&!force)
   try{await sbq(sb.from('live_drafts').upsert({assignment_id:p.cls.a,class_id:p.cls.c,student_name:MYN(),html:html.slice(0,399000),words:w,updated_at:new Date().toISOString()},{onConflict:'assignment_id,student_id'}))}catch(e){n17(e)}}
 setInterval(()=>{if(P&&P.cls&&TAB=='write'&&!document.hidden)draftSync()},30000);
 
+
 /* ---- teacher: peek at a draft, comment live ---- */
+// teachers can peek + comment while u write
+
 let PK=null;
 async function peekOpen(aid,u){const D=CLD;const p=D.profs[u]||{name:'Student'};PK={aid,u};dModal(`${esc(p.name||'Student')} · writing now`,`<div class="row" style="gap:8px;margin:-4px 0 10px"><span class="mute" id="pkst" style="font-size:12.5px;flex:1">Loading their draft…</span><button class="ghost sm" data-act="pkrefresh">Refresh</button></div><p class="mute svhint" style="margin:0 0 8px">Select text to comment on it. They see it while they write.</p><div class="svpaper pkpaper"><div class="page hvpage" id="pkpage"><p class="mute">…</p></div></div>
 <div class="pkbar" id="pkbar" hidden><q id="pkq"></q><textarea id="pkt" rows="2" maxlength="400" placeholder="Your comment" aria-label="Comment"></textarea><button class="btn sm" data-act="pksend">Comment</button></div>
@@ -6676,7 +6802,10 @@ async function invInsert(rows,b){const D=CLD;if(b)b.disabled=true;try{const have
 
 
 /* ==================== Round 2b: drafts, reuse, choice boards, revisions, copy check, insights, projector, Today ==================== */
+
 /* ---- assignment modal: posting options + choice board ---- */
+// posting an assignment
+
 {const _am=asgModal;asgModal=function(cid,a,copy){_am.apply(this,arguments);if(copy){const h=$('#modal h2,#modal .mh,#modal [id$=title]');if(h&&/Edit assignment/.test(h.textContent))h.textContent='Reuse assignment';const sb2=$('[data-act=amsave]');if(sb2)sb2.textContent='Assign'}
   const s=(a&&a.settings)||{};AM.ch=JSON.parse(JSON.stringify(Array.isArray(s.choices)?s.choices:[]));
   const side=$('.amside');if(side){const pa=a&&a.post_at?new Date(a.post_at):null;const loc=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16)};
@@ -6704,7 +6833,10 @@ const postChip=a=>a.draft?'<span class="pchip">Draft</span>':a.post_at&&Date.par
   h=h.replace('<p class="mute" style="font-size:12.5px;margin-top:18px">Your teacher can replay',box+'<p class="mute" style="font-size:12.5px;margin-top:18px">Your teacher can replay');if(mine==null)h=h.replace('data-act="asgstart"','data-act="chneed"');return h}}
 {const _ss2=subStats;subStats=function(p){const r=_ss2.apply(this,arguments);try{if(p&&p.cls){const c=(S.choices||{})[p.cls.a];if(c!=null)r.choice=c}}catch(_){}return r}}
 
+
 /* ---- revise & resubmit, undo turn in ---- */
+// undo turn in (we've all been there)
+
 {const _st=aStatus;aStatus=function(a,s){if(s&&s.returned_at&&s.marks&&s.marks.rev)return{k:'rev',t:'Revise'};return _st.apply(this,arguments)}}
 {const _ast2=asgStudent;asgStudent=function(D,a){let h=_ast2.apply(this,arguments);const s=latestSub(D.subs,a.id,USER.id);
   if(s&&s.returned_at&&s.marks&&s.marks.rev)h=h.replace('<aside class="ywork"><h3>',`<aside class="ywork"><div class="revb"><b>✏️ Your teacher asked for a revision</b><span>Read the comments, fix your paper, then turn it in again. They’ll see exactly what you changed.</span></div><h3>`);
@@ -6731,7 +6863,10 @@ function diffView(A,B,when){const pa=paras(A),pb=paras(B);const ops=lcsPairs(pa,
     if(o=='-'){del+=wcOf(t);html+=`<p class="dfdel"><del>${esc(t)}</del></p>`}else{add+=wcOf(t);html+=`<p class="dfins"><ins>${esc(t)}</ins></p>`}}
   return`<div class="dfhead"><b>Changes since the version turned in ${tShort(Date.parse(when))}</b><span><ins>+${add.toLocaleString()} words</ins> <del>−${del.toLocaleString()} words</del></span></div><div class="svpaper"><div class="page hvpage dfdoc">${html||'<p class="mute">No changes.</p>'}</div></div>`}
 
+
 /* ---- copy check between classmates ---- */
+// flags papers that are way too similar to each other
+
 const shWords=t=>String(t||'').toLowerCase().replace(/[“”"‘’'`]/g,'').match(/[a-z0-9]+/g)||[];
 function shingles(w,k){const m=new Map();for(let i=0;i+k<=w.length;i++){const s=w.slice(i,i+k).join(' ');if(!m.has(s))m.set(s,i)}return m}
 async function copyCheck(aid){const D=CLD,a=D.a;dModal('Copy check',`<p class="mute" id="ccst">Comparing every turned-in paper with every other one…</p><div id="ccbox"></div>`,true);
@@ -6744,7 +6879,10 @@ async function copyCheck(aid){const D=CLD,a=D.a;dModal('Copy check',`<p class="m
   $('#ccbox').innerHTML=pairs.length?`<div class="cclist">${pairs.map((p,i)=>`<button class="ccr" data-act="ccopen" data-i="${i}"><span class="ccpc ${p.pc>=30?'hi':p.pc>=12?'md':''}">${p.pc}%</span><b>${esc(p.x.s.student_name||'Student')}</b><span class="mute">and</span><b>${esc(p.y.s.student_name||'Student')}</b><span class="sp"></span><small class="mute">${p.n} shared 8-word runs</small></button>`).join('')}</div><p class="svnote">The % is how much of the shorter paper also shows up, word for word, in the other one. Shared quotes from the same source can cause small matches. Talk to the students before deciding anything.</p>`:''}
 function ccMark(d,other){const W=d.w,hit=new Uint8Array(W.length);const K=8;for(let i=0;i+K<=W.length;i++){if(other.m.has(W.slice(i,i+K).join(' ')))for(let k=i;k<i+K;k++)hit[k]=1}let out='',on=false;W.forEach((w,i)=>{if(hit[i]&&!on){out+='<mark>';on=true}if(!hit[i]&&on){out+='</mark>';on=false}out+=esc(w)+' '});if(on)out+='</mark>';return out}
 
+
 /* ---- insights ---- */
+// teacher insights
+
 async function insPaint(D){const el=$('#insbox');if(!el)return;let subs=[];try{subs=await sbq(sb.from('submissions').select('id,student_id,assignment_id,paper,stats,grade,submitted_at').eq('class_id',D.id))}catch(e){el.innerHTML='<p class="mute">Couldn’t load writing data.</p>';return}
   const hours=new Array(24).fill(0);const perStu={};let tot=0,late=0,lastDay=0,lastTot=0;
   subs.forEach(s=>{const r=s.paper&&s.paper.rec;if(!r||!Array.isArray(r.ev))return;const a=D.asg.find(x=>x.id===s.assignment_id);const due=a&&dueAt(a.due,a.due_time);const ps=perStu[s.student_id]||(perStu[s.student_id]={n:0,late:0,last:0});
@@ -6758,7 +6896,10 @@ async function insPaint(D){const el=$('#insbox');if(!el)return;let subs=[];try{s
     return`<tr><th scope="row"><button class="linkb" data-act="stuopen" data-u="${p.id}"><span class="row" style="gap:8px;flex-wrap:nowrap">${avatar(p,24)}${esc(p.name||'Student')}</span></button></th>${cell(pts.map(q=>q.g),c1,'%')}${cell(pts.map(q=>q.w),c2,'')}${cell(pts.map(q=>q.ty),c3,'%')}<td>${ps&&ps.n?Math.round(ps.late/ps.n*100)+'%':'—'}</td><td>${ps&&ps.n?Math.round(ps.last/ps.n*100)+'%':'—'}</td></tr>`}).join('')}</tbody></table></div><p class="svnote">Changes are from their first to their most recent assignment. Late night = typed 11pm to 5am. Last-minute = typed within 24 hours of the due time.</p>`}</section>`}
 function miniSpark(v){const pts=v.map((y,i)=>[i,y]).filter(q=>q[1]!=null);if(pts.length<2)return'';const W=70,H=22,mx=Math.max(...pts.map(q=>q[1])),mn=Math.min(...pts.map(q=>q[1])),n=v.length-1||1;return`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path d="${pts.map((q,k)=>(k?'L':'M')+(3+q[0]/n*(W-6)).toFixed(1)+' '+(H-3-(mx==mn?.5:(q[1]-mn)/(mx-mn))*(H-6)).toFixed(1)).join(' ')}" fill="none" stroke="#a98af0" stroke-width="1.8"/></svg>`}
 
+
 /* ---- projector view ---- */
+// big screen mode for class
+
 const PJ={on:false,t:null,anon:false,text:true,spot:null,start:0};
 async function projOpen(aid){const D=CLD;PJ.aid=aid;PJ.on=true;PJ.start=Date.now();PJ.spot=null;let el=$('#projv');if(!el){el=document.createElement('div');el.id='projv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Projector view');document.body.appendChild(el)}
   try{await el.requestFullscreen()}catch(_){}projDraw([]);projTick();clearInterval(PJ.t);PJ.t=setInterval(projTick,8000)}
@@ -6770,7 +6911,10 @@ ${sp?`<div class="pjspot"><div class="row"><b style="flex:1">${nm(sp,L.indexOf(s
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.pj;if(k){PJ[k]=e.target.checked;projDraw(PJ.rows||[])}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&PJ.on)ACT.projclose()});
 
+
 /* ---- Today (teacher home on the Classes page) ---- */
+// what teachers see first. keep it short
+
 {const _rc2=renderClasses;renderClasses=async function(){await _rc2.apply(this,arguments);try{await todayPaint()}catch(e){console.warn(e)}}}
 async function todayPaint(){const body=$('#pbody');if(!body||!sb||!USER)return;const cls=await sbq(sb.from('classes').select('*'));const T=cls.filter(cnT);if(!T.length)return;const ids=T.map(c=>c.id);const cn={};T.forEach(c=>cn[c.id]=c.name);
   const [asg,subs,mem]=await Promise.all([sbq(sb.from('assignments').select('*').in('class_id',ids)).catch(()=>[]),subsQ(q=>q.in('class_id',ids).order('submitted_at',{ascending:false})).catch(()=>[]),sbq(sb.from('class_members').select('class_id,user_id').in('class_id',ids)).catch(()=>[])]);
@@ -6787,11 +6931,17 @@ async function todayPaint(){const body=$('#pbody');if(!body||!sb||!USER)return;c
 <div class="tdc"><h3>Just turned in <span>${recent.length}</span></h3>${recent.length?recent.map(s=>`<a class="tdr" href="#sub/${s.id}"><b>${esc(s.student_name||'Student')}</b><small>${esc(s.title||'')} · ${relT(Date.parse(s.submitted_at))}</small>${s.stats&&s.stats.red?'<em class="r">Flagged</em>':''}</a>`).join(''):'<p class="mute">Nothing in the last day.</p>'}${sched.length?`<h3 style="margin-top:14px">Drafts and scheduled <span>${sched.length}</span></h3>${sched.slice(0,3).map(a=>`<a class="tdr" href="#asg/${a.id}"><b>${esc(a.title)}</b><small>${a.draft?'Draft':'Posts '+new Date(a.post_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'})} · ${esc(cn[a.class_id]||'')}</small></a>`).join('')}`:''}</div></div></section>`;
   const old=$('.today');if(old)old.remove();body.insertAdjacentHTML('afterbegin',html)}
 
+
 /* ---- in-app reminders for students (2 days and 1 day before) ---- */
+// reminders so nobody forgets (me)
+
 {const _sb3=stuBoard;stuBoard=function(D){const now=new Date();const R=D.asg.filter(a=>{const d=dueAt(a.due,a.due_time);if(!d||d<now||d-now>2*864e5)return false;return!latestSub(D.subs,a.id,USER.id)});if(!R.length)return _sb3.apply(this,arguments);
   const rem=`<div class="remb" role="status"><span aria-hidden="true">⏰</span><div>${R.map(a=>{const d=dueAt(a.due,a.due_time);const h=(d-now)/36e5;const p=S.papers.find(x=>x.cls&&x.cls.a===a.id);return`<a href="#asg/${a.id}"><b>${esc(a.title)}</b> is due ${h<24?'in less than a day':'in 2 days'}${p?` · you have ${wcount(plainText(p)).toLocaleString()} words`:' · not started yet'}</a>`}).join('')}</div></div>`;return rem+_sb3.apply(this,arguments)}}
 
+
 /* ---- engagement rows: peek + message ---- */
+// who's actually working rn
+
 {const _em=engMount;engMount=async function(D){await _em.apply(this,arguments);const box=$('#engbox');if(!box)return;const rows=$$('.engr',box);const order=D.mem.map(m=>m.user_id);
   let dr=[];try{dr=await sbq(sb.from('live_drafts').select('student_id,words,updated_at').eq('assignment_id',D.a.id))}catch(e){n17(e)}const hasD=new Set(dr.map(x=>x.student_id));rows.forEach(r=>{const nb=r.querySelector('b');if(!nb)return;const p=Object.values(D.profs).find(x=>(x.name||'Student')===nb.textContent&&order.includes(x.id));if(!p)return;const live=hasD.has(p.id);r.insertAdjacentHTML('beforeend',`${live?`<button class="ghost sm" data-act="peek" data-a="${D.a.id}" data-u="${p.id}">Peek</button>`:''}<button class="ghost sm" data-act="stuopen" data-u="${p.id}" title="Message, notes and all their work" aria-label="Message, notes and all their work">${ICMAIL}</button>`)});
   const ch=D.a.settings&&D.a.settings.choices;if(Array.isArray(ch)){const cnt=ch.map(()=>0);(D.ev||[]).filter(e=>e.kind=='choice').forEach(e=>{if(cnt[e.dur]!=null)cnt[e.dur]++});$$('[data-chn]').forEach(x=>{x.textContent=`${cnt[+x.dataset.chn]} picked this`})}}}
@@ -6823,7 +6973,10 @@ document.addEventListener('input',e=>{if(e.target.id=='rusq')rusDraw(e.target.va
 /* ==================== Round 3a: accessibility, timed tests, peer review, comment bank, voice, standards ==================== */
 let NEED18=false;const n18=e=>{if(/student_accom|peer_reviews|comment_bank|schools|school_admins|cn_peer|cn_school|relation|schema|function/i.test((e&&e.message)||''))NEED18=true};
 
+
 /* ---- accessibility: dyslexia font + read aloud ---- */
+// accessibility stuff, dont remove any of this pls
+
 const A11Y=()=>{try{return JSON.parse(localStorage.getItem('cn.a11y')||'{}')}catch(_){return{}}};
 const A11YSET=o=>{try{localStorage.setItem('cn.a11y',JSON.stringify({...A11Y(),...o}))}catch(_){}a11yApply()};
 let ACCOM=null;/* accommodations from the teacher for the class paper that's open */
@@ -6843,7 +6996,10 @@ function ttsPaint(){let b=$('#ttsbar');if(!TTS.on){if(b)b.remove();return}if(!b)
 addEventListener('hashchange',()=>{if(TTS.on)ttsStop()});
 {const _rw2=renderWrite;renderWrite=function(){const r=_rw2.apply(this,arguments);try{const bar=$('#main .bar');if(bar&&!$('[data-act=ttsgo]',bar)){const calc=bar.querySelector('[data-act=gopen]');const h=`<button class="ghost sm icb" data-act="ttsgo" title="Read your paper out loud (select text to read just that part)" aria-label="Read aloud">🔊<span>Read aloud</span></button>`;if(calc)calc.insertAdjacentHTML('beforebegin',h);else bar.insertAdjacentHTML('beforeend',h)}}catch(_){}return r}}
 
+
 /* ---- timed tests + extra time ---- */
+// timed tests + extra time for kids who get it
+
 async function accomLoad(){ACCOM=null;if(!P||!P.cls||!sb||!USER)return a11yApply();try{ACCOM=await sbq(sb.from('student_accom').select('*').eq('class_id',P.cls.c).eq('student_id',USER.id).maybeSingle())}catch(e){n18(e)}a11yApply()}
 let ACCP=null;addEventListener('hashchange',()=>{setTimeout(()=>{const k=P&&P.cls?P.cls.c:null;if(k!==ACCP){ACCP=k;accomLoad()}else a11yApply()},300)});
 const tmLimit=()=>{const r=tmR();if(!r||!r.tlim)return 0;return Math.round(r.tlim*6e4*((ACCOM&&+ACCOM.extra_time)||1))};
@@ -6865,7 +7021,10 @@ document.addEventListener('beforeinput',e=>{if(P&&P.cls&&P.cls.tdone&&!P.cls.tur
 {const _so=stuOpen;stuOpen=async function(u){await _so.apply(this,arguments);const D=CLD;const note=$('#sdnote');if(!note)return;note.closest('div').insertAdjacentHTML('afterbegin',`<h3 class="sdh">Accommodations <span class="mute" style="font-weight:500;text-transform:none;letter-spacing:0">the student sees these apply, not why</span></h3><div class="accb" id="accb"><label class="a11yr"><span style="flex:1"><b>Extra time on timed tests</b></span><select id="acc-t" style="width:auto"><option value="1">None</option><option value="1.25">+25%</option><option value="1.5">Time and a half</option><option value="2">Double time</option></select></label><label class="a11yr"><input type="checkbox" id="acc-d"><span><b>Dyslexia-friendly font</b><small>Turns it on in their class papers</small></span></label><label class="a11yr"><input type="checkbox" id="acc-s"><span><b>Read aloud allowed in tests</b></span></label><div class="row" style="justify-content:flex-end"><button class="ghost sm" data-act="accsave" data-u="${u}">Save accommodations</button></div></div>`);
   try{const r=await sbq(sb.from('student_accom').select('*').eq('class_id',D.id).eq('student_id',u).maybeSingle());if(r){$('#acc-t').value=String(+r.extra_time);$('#acc-d').checked=r.dys;$('#acc-s').checked=r.tts}}catch(e){n18(e);const el=$('#accb');if(el)el.innerHTML='<p class="mute" style="font-size:12.5px">Run step 18 of setup.sql to turn on accommodations.</p>'}}}
 
+
 /* ---- comment bank + voice feedback ---- */
+// saved comments so teachers dont retype the same thing 40 times
+
 let BANK=null;
 async function bankLoad(){if(BANK)return BANK;try{BANK=await sbq(sb.from('comment_bank').select('*').order('created_at',{ascending:false}).limit(300))}catch(e){n18(e);try{BANK=JSON.parse(localStorage.getItem('cn.bank')||'[]')}catch(_){BANK=[]}}return BANK}
 function bankChips(target){const B=BANK||[];return`<div class="bankb" data-for="${target}"><div class="row" style="gap:6px;margin-bottom:6px"><b style="font-size:12px;flex:1">Comment bank</b><button class="linkb" data-act="bankadd" data-for="${target}" style="font-size:12px">+ Save what I typed</button></div><div class="bankl">${B.length?B.map(x=>`<span class="bankc"><button data-act="bankuse" data-id="${x.id}" data-for="${target}" title="${esc(x.body)}">${esc(x.body.length>60?x.body.slice(0,58)+'…':x.body)}</button><button class="x" data-act="bankdel" data-id="${x.id}" aria-label="Remove from bank">×</button></span>`).join(''):'<span class="mute" style="font-size:12px">Type feedback you give a lot, then save it here.</span>'}</div></div>`}
@@ -6876,7 +7035,10 @@ const VREC={};
 {const _ss3=svStudentSide;svStudentSide=function(){const h=_ss3.apply(this,arguments);const V=(SV.marks.v||[]);if(!SV.s.returned_at||!V.length)return h;return h+`<div class="svcard"><h3>Voice feedback</h3>${V.map((x,i)=>`<div class="vitem"><audio controls preload="none" data-vpath="${esc(x.path)}" aria-label="Voice comment ${i+1}"></audio><small class="mute">${Math.round(x.dur||0)}s</small></div>`).join('')}</div>`}}
 {const _sp3=svPaint;svPaint=function(){_sp3.apply(this,arguments);$$('audio[data-vpath]').forEach(async a=>{try{const r=await sb.storage.from('class-files').createSignedUrl(a.dataset.vpath,3600);if(r&&r.data)a.src=r.data.signedUrl}catch(_){}})}}
 
+
 /* ---- standards on rubric rows ---- */
+// standards tags for teachers
+
 const CCSS=[['','No standard'],['W.1','W.1 Argument: claims, reasons, evidence'],['W.2','W.2 Explain: informative writing'],['W.3','W.3 Narrative'],['W.4','W.4 Clear, organized for audience and purpose'],['W.5','W.5 Plan, revise, edit'],['W.6','W.6 Use technology to publish'],['W.7','W.7 Short and longer research projects'],['W.8','W.8 Gather and cite credible sources'],['W.9','W.9 Use evidence from texts'],['W.10','W.10 Write routinely'],['L.1','L.1 Grammar and usage'],['L.2','L.2 Capitalization, punctuation, spelling'],['L.3','L.3 Style and language choices'],['L.6','L.6 Academic vocabulary'],['RI.1','RI.1 Cite textual evidence (informational)'],['RL.1','RL.1 Cite textual evidence (literature)'],['WHST.1','WHST.1 Argument in science/history'],['WHST.2','WHST.2 Explanatory writing in science/history'],['WHST.7','WHST.7 Research in science/history']];
 const stdName=k=>(CCSS.find(x=>x[0]==k)||[k,k])[1];
 {const _ar=amRub;amRub=function(){_ar.apply(this,arguments);$$('#am-rub .amr').forEach((row,i)=>{const r=AM.rub[i];if(!r||row.querySelector('select'))return;row.insertAdjacentHTML('beforeend',`<select data-amstd="${i}" aria-label="Standard for row ${i+1}" class="amstd">${CCSS.map(([k,l])=>`<option value="${k}" ${r.std==k?'selected':''}>${k||'Standard'}</option>`).join('')}</select>`)})}}
@@ -6888,7 +7050,10 @@ function masteryHTML(D){const A=gradeCols(D).filter(a=>!a.draft&&Array.isArray(a
   return`<section class="cbsec"><h2 class="cbh">Standards mastery</h2><div class="gwrap"><table class="gtab msttab"><thead><tr><th>Student</th>${stds.map(s=>`<th title="${esc(stdName(s))}">${esc(s)}</th>`).join('')}</tr></thead><tbody>${rows.map(({p,cell})=>`<tr><th scope="row">${esc(p.name||'Student')}</th>${cell.map(v=>`<td class="mst ${band(v)}">${v==null?'—':v+'%'}</td>`).join('')}</tr>`).join('')}<tr class="mstavg"><th scope="row">Class average</th>${avg.map(v=>`<td class="mst ${band(v)}">${v==null?'—':v+'%'}</td>`).join('')}</tr></tbody></table></div><div class="mstkey"><span class="mst m4">85%+ mastered</span><span class="mst m3">70–84% close</span><span class="mst m2">55–69% developing</span><span class="mst m1">below 55% needs help</span></div><p class="svnote">From rubric scores on returned work. Hover a code to see the standard.</p></section>`}
 {const _ip=insPaint;insPaint=async function(D){await _ip.apply(this,arguments);const el=$('#insbox');if(el)el.insertAdjacentHTML('afterbegin',masteryHTML(D))}}
 
+
 /* ---- peer review ---- */
+// peer review
+
 async function peerTeacherMount(D){const a=D.a;let box=$('#peerbox');if(!box){box=document.createElement('section');box.id='peerbox';const g=$('#grpbox')||$('#engbox');if(g)g.after(box);else{const pb=$('#pbody');if(pb)pb.appendChild(box)}}
   let R=[];try{R=await sbq(sb.from('peer_reviews').select('id,sub_id,author,reviewer,done_at,anon').eq('assignment_id',a.id))}catch(e){n18(e)}
   const nm=u=>(D.profs[u]||{}).name||'Student';const done=R.filter(r=>r.done_at).length;
@@ -6937,7 +7102,10 @@ Object.assign(ACT,{
 
 
 /* ==================== Round 3b: note cards, source finder, citation check, grammar+, slides, grade sync, school, clip ==================== */
+
 /* ---- note cards ---- */
+// note cards!! like the paper ones but better
+
 let NCED=null;
 function renderNotes(){const p=P;p.notes=p.notes||[];const srcOpt=sel=>`<option value="">No source</option>${p.sources.map((s,i)=>`<option value="${s.id}" ${sel===s.id?'selected':''}>${i+1}. ${esc(shortT(s))}</option>`).join('')}`;const ed=NCED&&p.notes.find(n=>n.id===NCED);const tags=[...new Set(p.notes.map(n=>n.tag).filter(Boolean))];const F=UI().ncf||'';
   $('#main').innerHTML=`<div class="vh"><h1>Note cards</h1><p class="mute" style="margin:0">One idea per card, in your own words, tied to where you found it. Drag them into your paper from the Write tab.</p></div>
@@ -6958,7 +7126,10 @@ addEventListener('hashchange',()=>setTimeout(ncDock,200));
 /* annotated bibliography: fill from note cards */
 {const _rc3=renderCited;renderCited=function(){_rc3.apply(this,arguments);const b=$('[data-act=anndraft]');if(b&&(P.notes||[]).length)b.insertAdjacentHTML('afterend','<button class="ghost sm" data-act="annfromnotes" style="margin:0 0 14px 8px">Fill from my note cards</button>')}}
 
+
 /* ---- source finder (OpenAlex) ---- */
+// finds real papers thru openalex
+
 const SF={q:'',oa:false,since:'',type:'',res:null,busy:false};
 const oaAbs=inv=>{if(!inv)return'';const w=[];Object.entries(inv).forEach(([k,ps])=>ps.forEach(p=>w[p]=k));return w.join(' ')};
 const oaToSrc=x=>{const loc=x.primary_location||{},so=loc.source||{};const b=x.biblio||{};const doi=(x.doi||'').replace(/^https?:\/\/doi\.org\//,'');const t=x.type=='book'||x.type=='book-chapter'?(x.type=='book'?'book':'chapter'):'journal';
@@ -6974,7 +7145,10 @@ async function sfSearch(){SF.q=$('#sfq').value.trim();SF.oa=$('#sfoa').checked;S
 document.addEventListener('submit',e=>{if(e.target.id=='sff'){e.preventDefault();sfSearch()}});
 {const _rsh=renderShelf;renderShelf=function(){_rsh.apply(this,arguments);const f=$('#qlink');if(f)f.insertAdjacentHTML('afterend',sfHTML())}}
 
+
 /* ---- Review drawer: citation check + deeper grammar ---- */
+// review drawer. languagetool only runs when u click the deeper check
+
 DRT_ALL.push(['cites','Citations'],['gram','Grammar+']);
 function citeIssues(){const p=P;const out=[];const txt=plainText(p);if(!txt.trim())return out;const src=p.sources||[];const num=NUMF.has(p.fmt);
   const lasts=src.map(s=>{const a=pa(s.authors);return{s,keys:(a.length?a.map(x=>x.l):[String(s.title||'').split(/[:.?!]/)[0].split(/\s+/).slice(0,3).join(' ')]).map(k=>k.toLowerCase()).filter(Boolean)}});
@@ -6999,7 +7173,10 @@ async function grRun(){const txt=plainText(P).slice(0,19000);if(!txt.trim()){toa
     GR.res=(j.matches||[]).filter(m=>!/TYPOGRAPHY|WHITESPACE/.test(m.rule&&m.rule.category&&m.rule.category.id||'')).slice(0,80).map(m=>{const ex=txt.substr(m.offset,m.length);const ctx=txt.slice(Math.max(0,m.offset-25),m.offset+m.length+25);return{cat:(m.rule&&m.rule.category&&m.rule.category.name)||'Suggestion',msg:m.message||'',ex,ctx:ctx.trim(),fix:(m.replacements||[]).slice(0,3).map(x=>x.value)}})}
   catch(e){GR.err=e.message=='busy'?'The free checker is busy. Wait a minute and try again.':'Couldn’t reach the grammar checker right now.'}GR.busy=false;renderDrawer()}
 
+
 /* ---- paper → slides ---- */
+// turns a paper into slides
+
 function slidesFrom(p){const div=document.createElement('div');let html='';try{html=verPaper(p,-1).html}catch(_){html='<p>'+esc(plainText(p))+'</p>'}div.innerHTML=html;div.querySelectorAll('.wcite,.mlahead,script,style').forEach(x=>x.remove());
   const title=String(p.title||pname(p)||'Untitled');const S2=[{k:'title',h:title,sub:''}];let cur=null;const firstSent=t=>{const m=String(t).replace(/\s+/g,' ').trim().match(/^.{20,}?[.!?](?=\s|$)/);const s=m?m[0]:String(t).trim();return s.length>170?s.slice(0,167).replace(/\s\S*$/,'')+'…':s};
   [...div.querySelectorAll('h1,h2,h3,p,li,blockquote,img,table')].forEach(el=>{const tg=el.tagName;const tx=el.textContent.trim();if(/^H[123]$/.test(tg)){if(/works cited|references|bibliography/i.test(tx)){cur=null;return}cur={k:'list',h:tx,b:[]};S2.push(cur);return}
@@ -7037,7 +7214,10 @@ function lmsDraw(){const D=CLD,L=LMS;const el=$('#lmsbody');if(!el||!L)return;co
   el.innerHTML=`<p style="margin:0 0 10px"><b>${nM} of ${L.rows.length-1}</b> students matched to Citenest.</p><div class="lmsmap">${L.A.map(a=>`<label class="a11yr"><span style="flex:1"><b>${esc(a.title)}</b></span><select data-lmsa="${a.id}" style="width:auto;max-width:280px"><option value="">Don’t fill</option>${L.hdr.map((h,j)=>`<option value="${j}" ${L.map[a.id]===j?'selected':''}>${esc(h.slice(0,60))}</option>`).join('')}</select></label>`).join('')}</div><p class="mute" style="font-size:12.5px;margin:10px 0 0">Pick the gradebook column for each assignment. Only returned grades get filled in, and nothing else in the file changes.</p><div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="ghost" data-act="closem">Cancel</button><button class="btn" data-act="lmsdl">Download filled gradebook</button></div>`}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.lmsa&&LMS){if(t.value==='')delete LMS.map[t.dataset.lmsa];else LMS.map[t.dataset.lmsa]=+t.value}if(t.id=='lmsfile'&&t.files[0])lmsLoad(t.files[0])});
 
+
 /* ---- school dashboard ---- */
+// school admin dashboard
+
 async function renderSchool(){document.title='School · Citenest';root.innerHTML=pageShell('Your school','<div id="schbox"><div class="bookload" role="status" aria-label="Loading"><span class="bl-stack" aria-hidden="true"><i></i><i></i><i></i></span><span class="bl-t">Loading</span></div></div>',true);paintAcct();if(!USER||!USER.id){$('#schbox').innerHTML='<p>Sign in with your school account to see your school dashboard.</p>';return}
   let mine=[];try{const r=await sb.rpc('cn_my_schools');if(r.error)throw r.error;mine=r.data||[]}catch(e){n18(e);$('#schbox').innerHTML=isCreator()?'<p class="mute">School dashboards need the database update: run <b>run-this-steps16-20.sql</b> in Supabase → SQL Editor.</p>':'<p class="mute">School dashboards aren’t turned on yet. Check back soon.</p>';return}
   if(!mine.length){schFindPaint();return}
@@ -7052,14 +7232,20 @@ let SCHSEL=null,SCHD=null;
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.schsel!=null){SCHSEL=e.target.value;renderSchool()}});
 {const _rc4=renderClasses;renderClasses=async function(){await _rc4.apply(this,arguments);try{if(!USER||!sb)return;const r=await sb.rpc('cn_my_schools');const n=(r.data||[]).length;const body=$('#pbody');if(!body||$('.schlink'))return;const me=await myProfile();if(!n&&!(me&&(me.level=='teacher'||me.level=='professor')))return;body.insertAdjacentHTML('afterbegin',`<a class="schlink" href="#school">${n?'School dashboard':'Your school'} →</a>`)}catch(_){}}}
 
+
 /* ---- clip from the browser extension ---- */
+// stuff coming in from the save to citenest extension
+
 function routeClip(raw){let d=null;try{d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw).replace(/-/g,'+').replace(/_/g,'/')))))}catch(_){}renderHome();if(!d||!d.title){toast('That clip didn’t come through');return}
   const src={...blankSrc(),type:d.type||'website',title:String(d.title).slice(0,300),authors:String(d.authors||'').slice(0,300),container:String(d.site||'').slice(0,200),publisher:String(d.publisher||'').slice(0,200),year:String(d.year||'').slice(0,10),url:String(d.url||'').slice(0,800),accessed:today()};if(d.doi)src.url='https://doi.org/'+String(d.doi).slice(0,200);
   const L=S.papers.slice().sort((a,b)=>b.updated-a.updated).slice(0,30);CLIP={src,quote:String(d.quote||'').slice(0,3000)};
   dModal('Save this source',`<div class="clipprev"><b>${esc(src.title)}</b><span class="mute">${esc([pa(src.authors).map(FL).join(', '),src.container,src.year].filter(Boolean).join(' · '))}</span>${CLIP.quote?`<q>${esc(CLIP.quote.slice(0,240))}</q>`:''}</div><label for="clipto">Add it to</label><select id="clipto"><option value="__new">A new paper</option>${L.map(p=>`<option value="${p.id}" ${p.id===S.lastPaper?'selected':''}>${esc(pname(p))}</option>`).join('')}</select><div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="ghost" data-act="closem">Cancel</button><button class="btn" data-act="clipsave">Save to shelf</button></div>`);history.replaceState(null,'','#home')}
 let CLIP=null;
 
+
 /* ---- offline: install as an app ---- */
+// install as an app / works offline
+
 if('serviceWorker' in navigator&&location.protocol=='https:')addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 
 Object.assign(ACT,{
@@ -7102,7 +7288,10 @@ const tnorm=t=>String(t||'').toLowerCase().replace(/<[^>]+>/g,'').replace(/[^a-z
 function tsim(a,b){a=new Set(tnorm(a).split(' ').filter(w=>w.length>2));b=new Set(tnorm(b).split(' ').filter(w=>w.length>2));if(!a.size||!b.size)return 0;let n=0;a.forEach(w=>{if(b.has(w))n++});return n/Math.max(a.size,b.size)}
 async function poolMap(arr,n,fn){const out=new Array(arr.length);let i=0;await Promise.all(Array.from({length:Math.min(n,arr.length)},async()=>{while(i<arr.length){const k=i++;try{out[k]=await fn(arr[k],k)}catch(e){out[k]={err:e}}}}));return out}
 
+
 /* ---- 1. source check ---- */
+// tells u if a source is sketchy before u cite it
+
 let SCK=null;
 const UPD={retraction:['bad','Retracted'],withdrawal:['bad','Withdrawn'],removal:['bad','Removed'],expression_of_concern:['warn','Expression of concern'],correction:['warn','Corrected'],erratum:['warn','Corrected'],corrigendum:['warn','Corrected'],addendum:['info','Has an addendum'],clarification:['info','Has a clarification']};
 async function checkOne(s){const R={id:s.id,lv:'ok',msgs:[]};const add=(lv,t,link,act)=>{R.msgs.push({lv,t,link,act});const o={ok:0,info:1,warn:2,bad:3};if(o[lv]>o[R.lv])R.lv=lv};
@@ -7137,7 +7326,10 @@ Object.assign(ACT,{
   sckdoi:b=>{const s=P.sources.find(x=>x.id===b.dataset.id);if(!s)return;const d='https://doi.org/'+b.dataset.doi;if(!s.url)s.url=d;else s.note=((s.note||'')+' doi:'+b.dataset.doi).trim();touch();b.replaceWith(Object.assign(document.createElement('span'),{textContent:'Added ✓',className:'mute'}))}
 });
 
+
 /* ---- 2. citation map ---- */
+// shows which paragraphs use which sources
+
 let MAP=null;
 const oaKey=id=>String(id||'').replace('https://openalex.org/','');
 const oaSel='id,doi,title,publication_year,cited_by_count,referenced_works,authorships,primary_location,biblio,open_access';
@@ -7188,7 +7380,10 @@ Object.assign(ACT,{
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest&&e.target.closest('.mapn')){e.preventDefault();e.target.closest('.mapn').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 {const _rsh2=renderShelf;renderShelf=function(){_rsh2.apply(this,arguments);const r=$('.bibrow');if(r&&P.sources.length)r.insertAdjacentHTML('afterbegin',`<button class="ghost sm" data-act="srccheck" title="Look for retracted papers, corrections and dead links">✓ Check my sources${P.srcBad?` <span class="sck-pill">${P.srcBad}</span>`:''}</button><button class="ghost sm" data-act="srcmap" title="See how your sources cite each other and what you might be missing">Map my sources</button>`)}}
 
+
 /* ---- 3. PDF highlight → a box ---- */
+// highlight in a pdf -> it becomes a box w the citation attached
+
 {const _rr=renderReader;renderReader=function(){_rr.apply(this,arguments);const b=$('#pdfsave');if(b&&P.mode=='boxes'&&(P.boxes||[]).length)b.insertAdjacentHTML('afterend','<button class="btn sm pdfsave pdfbox" id="pdfbox" hidden data-act="pdfboxmenu" aria-haspopup="true">Add to a box ▾</button>')}}
 {const _ps=pdfSel;pdfSel=function(){_ps.apply(this,arguments);const a=$('#pdfsave'),b=$('#pdfbox');if(!b)return;const m=$('#pdfbmenu');if(a.hidden){b.hidden=true;if(m&&!m.contains(document.activeElement))m.remove();return}b.hidden=false;b.style.top=a.style.top;b.style.left=(parseFloat(a.style.left)+a.offsetWidth+6)+'px';b.dataset.p=a.dataset.p;b.dataset.text=a.dataset.text}}
 Object.assign(ACT,{
@@ -7690,7 +7885,10 @@ Object.assign(ACT,{
     if(!m)return;if(citeAfter(m.s,n)){touch();b.textContent='Cited ✓';b.disabled=true;b.className='ghost sm';toast(b.dataset.k=='o'?'Added the source and the citation':'Citation added')}else toast('Couldn’t find that sentence. It may have changed.')}
 });
 
+
 /* ---- AI rules per assignment ---- */
+// teachers pick what AI stuff is allowed. dont touch w/o testing test mode too
+
 const AIRULES={off:['No AI','Don’t use AI tools for any part of this assignment.'],brainstorm:['AI for ideas only','You can use AI to brainstorm or research ideas, but every sentence you turn in has to be your own writing.'],feedback:['AI for feedback only','You can ask AI for feedback on your draft, but it can’t write or rewrite any of it for you.'],allowed:['AI allowed, if you say how','You can use AI tools. When you turn it in, you’ll say what you used and how.']};
 {const _am3=asgModal;asgModal=function(cid,a){_am3.apply(this,arguments);const s=(a&&a.settings)||{};const t=$('#am-tlim');const anchor=t?t.closest('label'):($('#am-testfs')||{}).closest&&$('#am-testfs').closest('label');if(!anchor||$('#am-ai'))return;
   anchor.insertAdjacentHTML('afterend',`<label class="amtest amai" style="margin-top:10px;display:block"><b style="font-size:13.5px">AI rules</b><select id="am-ai" style="width:100%;margin-top:6px"><option value="">Don’t say anything about AI</option>${Object.entries(AIRULES).map(([k,[l]])=>`<option value="${k}" ${s.ai==k?'selected':''}>${l}</option>`).join('')}</select><small style="color:var(--mute);display:block;margin-top:4px">Students see the rule while they write, and tell you how they used AI when they turn it in.</small></label>`)}}
@@ -7877,7 +8075,10 @@ if(FINE&&!RM)document.addEventListener('pointermove',function(e){var c=e.target.
 })();
 /* end motion layer */
 
+
 /* ---- find your school in the official directory (no made-up schools) ---- */
+// real schools only bc ppl were gonna make fake ones lol
+
 let SCHF={kind:'',zip:'',q:'',res:null,busy:false,err:''};
 function schFindPaint(){const b=$('#schbox');if(!b)return;const F=SCHF;
   const card=(k,t,d,ic)=>`<button class="schkind${F.kind==k?' on':''}" data-act="schkind" data-k="${k}" aria-pressed="${F.kind==k}"><span class="schki" aria-hidden="true">${ic}</span><b>${t}</b><span>${d}</span></button>`;
@@ -7903,7 +8104,10 @@ Object.assign(ACT,{schkind:b=>{SCHF.kind=b.dataset.k;SCHF.res=null;SCHF.err='';s
     try{const x=await sb.rpc('cn_school_create2',{dir_id:r.id,nm:r.name,knd:r.kind,cty:r.city||'',st:r.state||''});if(x.error)throw x.error;SCHSEL=x.data;SCHF={kind:'',zip:'',q:'',res:null,busy:false,err:''};renderSchool()}
     catch(e){b.disabled=false;b.textContent='Set up';const m=e.message||'';toast(/cn_school_create2|function|schema cache/i.test(m)?(isCreator()?'Run run-this-step24-schools.sql in Supabase first':'School setup isn’t turned on yet'):m||'Couldn’t set it up')}}});
 
+
 /* ---- join your school (directory) + admin requests ---- */
+// joining a school. teachers need approval, students dont
+
 let MYSCH=null;
 async function schJoinedPaint(){const b=$('#schbox');if(!b)return;const m=MYSCH;
   let queue='';if(isCreator()){try{const r=await sb.rpc('cn_school_admin_queue');if(!r.error&&r.data&&r.data.length)queue=`<section class="cbsec schq2"><h2 class="cbh">Admin requests (${r.data.length})</h2>${r.data.map(q=>`<div class="schr"><div><b>${esc(q.name||q.email)} · ${esc(q.school)}</b><span class="mute">${esc(q.email)}${q.note?' · “'+esc(q.note)+'”':''}</span></div><div class="row" style="gap:6px"><button class="ghost sm" data-act="schdecide" data-id="${q.id}" data-ok="0">Decline</button><button class="btn sm" data-act="schdecide" data-id="${q.id}" data-ok="1">Approve</button></div></div>`).join('')}</section>`}catch(_){}}
@@ -7934,7 +8138,10 @@ Object.assign(ACT,{
 
 
 
+
 /* ---- student vs teacher ---- */
+// figuring out if ur a student or teacher
+
 let SCHPICK=null;
 const TT=k=>k=='college'?'professor':'teacher';
 Object.assign(ACT,{
@@ -7957,7 +8164,10 @@ async function schTeacherQueue(){try{const r=await sb.rpc('cn_teacher_queue');if
 const tvTag=pr=>pr&&pr.teacher_at?`<span class="tvbadge" title="Verified at ${esc(pr.teacher_at)}">✓ Teacher</span>`:'';
 /* end student vs teacher */
 
+
 /* ---- roles that match the account type ---- */
+// hs students = student only. college = student or TA
+
 const isTeachLv=l=>l=='teacher'||l=='professor';
 function schAllowed(){const l=MYPROF&&MYPROF.level;if(l=='ms'||l=='hs')return{kinds:['hs'],roles:['student'],lv:l};if(l=='college'||l=='grad')return{kinds:['college'],roles:['student','ta'],lv:l};return{kinds:['hs','college'],roles:['student','teacher','ta'],lv:l||''}}
 {const _fp=_schFindPaint0;_schFindPaint0=function(){const A=schAllowed();if(A.kinds.length==1&&!SCHF.kind)SCHF.kind=A.kinds[0];_fp.apply(this,arguments);
@@ -7974,7 +8184,10 @@ ACT.schrole=b=>{if(b.dataset.r=='student')return ACT.schjoin(b);$$('[data-act=sc
 
 
 
+
 /* ---- template preview ---- */
+// preview before u pick a template
+
 let TPV=null;
 function tplPageHTML(t){const S0=(typeof TSAMPLE!='undefined'&&TSAMPLE[t.id])||[];const md=x=>esc(String(x)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');
   const tbl=b=>{const rows=b.split(/\n/).filter(l=>/^\s*\|/.test(l)&&!/^\s*\|[\s:|-]+\|\s*$/.test(l)).map(l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));return`<table>${rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${md(c)}</td>`:`<th>${md(c)}</th>`).join('')}</tr>`).join('')}</table>`};
@@ -7995,7 +8208,10 @@ document.addEventListener('focusin',e=>{const c=e.target.closest&&e.target.close
 
 
 
+
 /* ---- typing check ---- */
+// catches outside tools typing for students. its a flag not proof
+
 const TCK={lastKey:0,lastAct:0,lastBI:0,app:0,lastKD:0,comp:false,ed:null,len:0,warnAt:0,burst:0,burstT:0};
 {const _ec=document.execCommand;document.execCommand=function(){TCK.app=Date.now();return _ec.apply(document,arguments)}}
 function tcOn(){return typeof P!='undefined'&&P&&P.cls&&/^#p\//.test(location.hash)&&!(typeof LIVE!='undefined'&&LIVE&&LIVE.pid===P.id)}
