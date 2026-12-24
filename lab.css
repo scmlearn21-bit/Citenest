@@ -1,5 +1,5 @@
 /* Citenest Code lab, standalone page */
-.labpage{--panel:#fff;--panel2:#f1f5f8;--line:#cdd8df;--ink:#13212b;--mute:#4c5d69;--mus:#0e7490;--bad:#b4372b;--ok:#1f7a4d;--bg:#e9eef2;--fm:'IBM Plex Mono',ui-monospace,monospace;--fb:'Inter',system-ui,sans-serif;--codebg:#fff;--gutbg:#f3f6f8;max-width:1320px;margin:0 auto 40px;padding:0 24px;color:var(--ink);font-family:var(--fb)}
+.labpage{--panel:#fff;--panel2:#f1f5f8;--line:#cdd8df;--ink:#13212b;--mute:#4c5d69;--mus:#0b5c72;--bad:#b4372b;--ok:#1f7a4d;--bg:#e9eef2;--fm:'IBM Plex Mono',ui-monospace,monospace;--fb:'Inter',system-ui,sans-serif;--codebg:#fff;--gutbg:#f3f6f8;max-width:1320px;margin:0 auto 40px;padding:0 24px;color:var(--ink);font-family:var(--fb)}
 .labpage .lab{margin-top:0;min-height:640px}
 .labpage button{font-family:inherit}
 .labpage .btn{background:var(--ink);color:#f3f7f9;border:1px solid var(--ink);border-radius:6px;padding:8px 16px;font-weight:600;font-size:14px;cursor:pointer}
@@ -40,7 +40,7 @@
 .labed .CodeMirror{flex:1;height:auto;min-height:320px;font:13.5px/1.55 var(--fm,ui-monospace),monospace;background:transparent;color:var(--ink)}
 .labed textarea.labplain{flex:1;border:0;padding:12px;font:13.5px/1.55 var(--fm,ui-monospace),monospace;background:transparent;color:var(--ink);resize:none;tab-size:4}
 .labed .CodeMirror-gutters{background:var(--gutbg,var(--panel2));border-right:1px solid var(--line)}
-.labed .CodeMirror-linenumber{color:var(--mute);opacity:.75}
+.labed .CodeMirror-linenumber{color:var(--mute)}
 .labed .CodeMirror-cursor{border-left-color:var(--ink)}
 .labed .CodeMirror-activeline-background{background:color-mix(in srgb,var(--mus) 7%,transparent)}
 .labed .CodeMirror-selected,.labed .CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--mus) 22%,transparent)}
@@ -786,3 +786,5 @@ html:not([data-noglow]) .home.nh .nh-grid,html:not([data-noglow]) .home.nh{backg
 @media(max-width:700px){.top .in{flex-wrap:wrap!important;height:auto!important;row-gap:4px}.top nav.mnav{order:3!important;width:100%!important;flex:none!important;overflow-x:auto;scrollbar-width:none}.top .hsearch{margin-left:auto}.top .cta{margin-left:0}}
 @media print{.rv{opacity:1!important;animation:none!important}.rising .wr{opacity:1!important;animation:none!important}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1!important;animation:none!important}.mn-line,.mn-pill{transition:none}.rising .wr{opacity:1;animation:none}}
+:root[data-theme=dark] .labpage .labed .CodeMirror-gutters{background:#161a27!important}
+:root:not([data-theme=dark]) .labed .cm-s-default .cm-comment,:root:not([data-theme=dark]) .labed .cm-comment{color:#8a4400!important}

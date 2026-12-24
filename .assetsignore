@@ -6,3 +6,6 @@ wrangler.jsonc
 .assetsignore
 worker.js
 backups
+setup.sql
+README.md
+extension

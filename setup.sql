@@ -1258,3 +1258,24 @@ begin
 end $$;
 grant execute on function public.cn_teacher_decide(uuid, uuid, boolean) to authenticated;
 update public.profiles set updated_at = updated_at where id in (select user_id from school_members where role in ('teacher','ta') and status = 'ok');
+
+-- 28. Keep the promises on /privacy/: visit counts go after 13 months, feedback and school form messages after 2 years.
+--     Runs every night. Safe to run again. If you see a notice that pg_cron is off, turn it on in
+--     Supabase → Database → Extensions → pg_cron, then run this step again.
+create or replace function public.cn_purge_old() returns void language sql security definer set search_path = public as $$
+  delete from site_events where at < now() - interval '13 months';
+  delete from feedback where created_at < now() - interval '2 years';
+  delete from school_leads where created_at < now() - interval '2 years';
+$$;
+revoke all on function public.cn_purge_old() from public, anon, authenticated;
+do $$ begin
+  create extension if not exists pg_cron;
+  perform cron.schedule('citenest-purge', '17 4 * * *', 'select public.cn_purge_old()');
+exception when others then raise notice 'Nightly cleanup is NOT scheduled: %', sqlerrm;
+end $$;
+
+-- 29. OPTIONAL, AND IT CAN'T BE UNDONE. Before December 24, 2026 visit counts had more kinds of events and more columns
+--     (buttons, errors, words written, browser, screen, language, time zone, role). Nothing uses them now.
+--     To erase it, take the two dashes off the lines below and run just those lines.
+-- delete from public.site_events where kind not in ('view','signup','paper','export','share');
+-- update public.site_events set country = null, session = null, dur = null, meta = null, browser = null, os = null, screen = null, lang = null, src = null, role = null, theme = null;
