@@ -1594,3 +1594,12 @@ create policy "suggestions: take back or clear" on public.paper_suggestions for 
 revoke execute on function public.cn_teacher_checked(uuid), public.cn_side(uuid), public.cn_guard_suggestion() from public, anon, authenticated;
 revoke execute on function public.cn_teacher_ok(), public.cn_my_side(), public.cn_can_suggest(uuid), public.cn_can_edit(uuid), public.cn_teacher_ask(text,text,text,text) from public, anon;
 grant execute on function public.cn_teacher_ok(), public.cn_my_side(), public.cn_can_suggest(uuid), public.cn_can_edit(uuid), public.cn_teacher_ask(text,text,text,text) to authenticated;
+
+-- 32. All the Era sites share these logins. A password set before the email was confirmed might belong to someone who can't open that inbox,
+-- so it's erased when the email is confirmed. The person who opened the email then picks their own. Publish the sites' email-first sign-up before running this. Safe to run again.
+create or replace function public.cn_clear_unproven_password() returns trigger language plpgsql security definer set search_path = '' as $$
+begin new.encrypted_password := null; return new; end $$;
+revoke execute on function public.cn_clear_unproven_password() from public, anon, authenticated;
+drop trigger if exists cn_clear_unproven_password on auth.users;
+create trigger cn_clear_unproven_password before update of email_confirmed_at on auth.users for each row
+  when (old.email_confirmed_at is null and new.email_confirmed_at is not null) execute function public.cn_clear_unproven_password();
