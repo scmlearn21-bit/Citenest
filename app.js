@@ -5768,7 +5768,31 @@ function oauthReturn(){try{const q=new URLSearchParams(location.search);if(q.has
 // first time setup questions
 
 let OBOPEN=false;
-async function onboardCheck(){if(OBOPEN||!sb||!USER||!USER.id||UI()['ob_'+USER.id])return;const pending=(()=>{try{return localStorage.getItem('cn.joincode')}catch(_){return null}})();
+/* Google sign-ups, older accounts and accounts made on the other Era sites never ticked the box on our sign-up form, so ask once, here, before anything else.
+   The answer is kept on the account, like it is for email sign-ups. */
+let AGREEING=null;
+async function agreeCheck(){if(!sb||!USER||!USER.id)return false;const id=USER.id;if(AGREEING&&AGREEING.id===id)return AGREEING.p;
+  const has=u=>!!(u&&u.user_metadata&&u.user_metadata.agreed_terms);const go=async()=>{
+    const {data:l}=await sb.auth.getSession();if(has(l&&l.session&&l.session.user))return true;
+    const {data,error}=await sb.auth.getUser();if(error||!data||!data.user)return true; // can't reach the server: don't lock anyone out of their work, ask next time
+    if(has(data.user))return true;
+    while(AUTH&&AUTH.step==='password'&&!$('#modal').hidden)await new Promise(r=>setTimeout(r,500));
+    return USER&&USER.id===id?agreeAsk(id):false};
+  const me=AGREEING={id};me.p=go().catch(()=>true).finally(()=>{if(AGREEING===me)AGREEING=null});return me.p}
+function agreeAsk(id){return new Promise(done=>{const d=document.createElement('dialog');d.className='agreebox';d.setAttribute('aria-labelledby','agh');let ok=false;
+  d.innerHTML=`<form class="mbox" novalidate><h2 id="agh" tabindex="-1">One quick thing before you start</h2><p class="mute">Your account doesn’t have a saved agreement to our rules yet. We only ask this once.</p>
+<label class="row" style="gap:10px;margin:14px 0;font-weight:500;color:var(--ink);flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="ag-ok" aria-describedby="agerr" style="width:20px;height:20px;padding:0;flex:none;margin-top:1px"><span>I’m 13 or older and I agree to the <a href="/terms/" target="_blank" rel="noopener">Terms</a> and <a href="/privacy/" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+<p class="err" id="agerr" role="alert"></p><div class="row" style="justify-content:space-between;margin-top:12px"><button type="button" class="ghost" data-x="out">Log out</button><button class="btn">Continue</button></div>
+<p class="mute" style="font-size:12.5px;margin:14px 0 0">Under 13, or don’t agree? Log out, and email <a href="mailto:support@citenest.org">support@citenest.org</a> if you want your account closed.</p></form>`;
+  const err=m=>{d.querySelector('#agerr').textContent=m||''},go=d.querySelector('.btn');
+  d.addEventListener('cancel',e=>e.preventDefault());new MutationObserver(()=>{if(!ok&&d.isConnected&&!d.open)d.showModal()}).observe(d,{attributes:true,attributeFilter:['open']}); // Escape can't skip it
+  d.addEventListener('keydown',e=>e.stopPropagation());
+  d.querySelector('[data-x=out]').onclick=e=>ACT.logout(e.currentTarget);
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();err('');if(!d.querySelector('#ag-ok').checked){err('Tick the box to continue, or log out.');d.querySelector('#ag-ok').focus();return}
+    go.disabled=true;go.textContent='Saving…';let bad=true;try{if(USER&&USER.id===id){const {error}=await sb.auth.updateUser({data:{agreed_terms:TERMSV,agreed_at:new Date().toISOString(),says_13_plus:true}});bad=!!error}}catch(_){}
+    if(bad){go.disabled=false;go.textContent='Continue';err('That didn’t save. Check your internet and try again.');return}ok=true;d.close();d.remove();done(true)};
+  document.body.append(d);d.showModal();d.querySelector('#agh').focus()})}
+async function onboardCheck(){if(!await agreeCheck())return;if(OBOPEN||!sb||!USER||!USER.id||UI()['ob_'+USER.id])return;const pending=(()=>{try{return localStorage.getItem('cn.joincode')}catch(_){return null}})();
   if(pending){try{localStorage.removeItem('cn.joincode');await sbq(sb.rpc('cn_join_class',{join_code:pending}));UI()['ob_'+USER.id]=1;save();toast('You joined the class');location.hash='classes';return}catch(e){toast(joinErr(e))}}
   const pr=await myProfile(true);if(pr&&pr.name){UI()['ob_'+USER.id]=1;save();return}OBOPEN=true;OB={role:'me'};obPaint()}
 let OB=null;

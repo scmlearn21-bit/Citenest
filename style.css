@@ -3059,3 +3059,4 @@ html:not([data-noglow]) .home.nh .nh-grid,html:not([data-noglow]) .home.nh{backg
 .rvmine{margin:0 0 16px}.rvmine summary{cursor:pointer;font-weight:600;margin-bottom:8px}
 .sgcard{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 10px;overflow-wrap:anywhere}
 .sgcard .sgq{margin:6px 0}.sgcard del{color:var(--bad)}.sgcard ins{color:var(--ok);text-decoration:none;font-weight:600}
+.agreebox{border:0;padding:0;margin:auto;background:transparent;width:calc(100% - 32px);max-width:460px;max-height:calc(100% - 32px);overflow:auto;color:var(--ink)}.agreebox::backdrop{background:rgba(15,25,32,.55)}.agreebox .mbox{width:auto;max-width:none;margin:0;background:var(--panel)!important}.agreebox h2{font-size:22px;margin:0 0 8px;outline:0}
