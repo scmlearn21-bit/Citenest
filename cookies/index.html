@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/pages.css?v=44">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Cookie Policy", "url": "https://citenest.org/cookies/", "description": "What Citenest saves in your browser, why, and how to turn visit counts on or off.", "dateModified": "2026-12-24", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Cookie policy", "item": "https://citenest.org/cookies/"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "name": "Cookie Policy", "url": "https://citenest.org/cookies/", "description": "What Citenest saves in your browser, why, and how to turn visit counts on or off.", "dateModified": "2026-12-25", "publisher": {"@type": "Organization", "name": "Citenest", "url": "https://citenest.org"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Citenest", "item": "https://citenest.org/"}, {"@type": "ListItem", "position": 2, "name": "Cookie policy", "item": "https://citenest.org/cookies/"}]}]}</script>
 <script defer src="/tools.js?v=5"></script>
 </head>
 <body>
@@ -37,6 +37,9 @@
 <tr><th scope="row"><code>knowtle.v2</code></th><td>Your papers, sources and settings</td><td>Until you delete them</td><td>Needed</td></tr>
 <tr><th scope="row"><code>cn.del</code></th><td>Which papers you deleted, so they don’t come back</td><td>Until you clear it</td><td>Needed</td></tr>
 <tr><th scope="row"><code>sb-…-auth-token</code></th><td>Keeps you signed in (Supabase)</td><td>Until you sign out</td><td>Needed</td></tr>
+<tr><th scope="row"><code>cn.owner</code>, <code>cn.base</code>, <code>cn.stash.…</code></th><td>Which account the papers in this browser belong to, which versions are already saved to it, and unsaved work put aside when someone else signs in</td><td>Until you sign out. Work put aside stays until that person signs in again</td><td>Needed</td></tr>
+<tr><th scope="row"><code>cn.me</code>, <code>cn.fit</code></th><td>Your account ID, icon and role, and how many menu items fit, so pages open without jumping around</td><td>Until you sign out or clear it</td><td>Needed</td></tr>
+<tr><th scope="row"><code>cn.gone</code></th><td>Shows a message after you delete your account</td><td>Until it’s shown</td><td>Needed</td></tr>
 <tr><th scope="row"><code>cn.signedin</code>, <code>cn.creator</code>, <code>cn.notrack</code></th><td>Shows the right buttons, and leaves the people who run Citenest out of visit counts</td><td>Until you clear it</td><td>Needed</td></tr>
 <tr><th scope="row"><code>cn.pending</code>, <code>cn.oauth</code>, <code>cn.after</code>, <code>cn.joincode</code>, <code>cn.wanttour</code></th><td>Finishes a sign-in, class link or tour you started</td><td>Until it’s finished</td><td>Needed</td></tr>
 <tr><th scope="row"><code>cn.look</code>, <code>cn.fluid</code>, <code>cn.a11y</code></th><td>Your theme, background motion and accessibility settings</td><td>Until you change them</td><td>You chose it</td></tr>
@@ -56,7 +59,7 @@
 <h2 id="clear">Clearing it</h2>
 <p>You can clear everything in your browser’s settings under “site data”. <b>If you don’t have an account, that deletes your papers too</b>, so download them first from <a href="/#privacy">My data</a>.</p>
 <p>See also the <a href="/privacy/">privacy policy</a>. Questions? Email <a href="mailto:support@citenest.org">support@citenest.org</a>.</p>
-<p class="mute" style="margin-top:22px">Last updated December 24, 2026.</p>
+<p class="mute" style="margin-top:22px">Last updated December 25, 2026.</p>
 <script>(function(){var g=function(){try{return localStorage.getItem('cn.consent')}catch(e){return 'no'}},s=document.getElementById('cst'),b=document.getElementById('cbtn'),dnt=navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
 function paint(){if(dnt){s.innerHTML='<b>Visit counts are off.</b> Your browser is asking sites not to track you, so we don’t.';b.hidden=true;return}var on=g()=='yes';s.innerHTML='<b>Visit counts are '+(on?'on':'off')+'.</b>';b.textContent=on?'Turn off visit counts':'Allow visit counts'}
 b.addEventListener('click',function(){var v=g()=='yes'?'no':'yes';try{localStorage.setItem('cn.consent',v);if(v=='no'){['cn.vid','cn.first','cn.nses','cn.role'].forEach(function(k){localStorage.removeItem(k)});sessionStorage.removeItem('cn.ref')}}catch(e){}paint()});paint()})();</script>

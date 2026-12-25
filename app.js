@@ -2263,7 +2263,7 @@ const TERMSV='2026-12-25'; // the "last updated" date on /terms/ and /privacy/. 
 function dataPageHTML(){const c=cnConsent(),bn=browserSaysNo();return`<p>The full details are in the <a href="/privacy/">privacy policy</a>, <a href="/cookies/">cookie policy</a> and <a href="/terms/">terms</a>. This page is where you control your own data.</p>
 <h2>Visit counts</h2><p id="constat">${bn?'Off. Your browser is sending a “do not track” signal, so we don’t count your visits.':c=='yes'?'On. You said we can count your visits.':'Off. We aren’t counting your visits.'}</p>${bn?'':`<p><button class="ghost sm" data-act="consent" data-v="${c=='yes'?'no':'yes'}" data-re="1">${c=='yes'?'Turn off visit counts':'Allow visit counts'}</button></p>`}
 <h2>Download your data</h2><p>All your papers, sources and quotes as one file.</p><p><button class="ghost sm" data-act="dldata">Download my data</button></p>
-<h2>Delete your data</h2><p>This deletes your papers, trash, folders, shared links, profile, project board posts, collab requests and reminders, from this browser${USER?' and from your account':''}. It can’t be undone.</p><p>Papers you already turned in to a class stay with that class. Ask your teacher or school, or email us. Your other devices remove their copies the next time you open Citenest there while logged in. We keep the random IDs of the deleted papers so they don’t come back.</p><p><button class="ghost sm" data-act="wipeme" style="color:var(--bad)">Delete all my saved data</button></p>
+<h2>Delete your data</h2><p>This deletes your papers, trash, folders, shared links, profile, project board posts and collab requests, from this browser${USER?' and from your account':''}. It can’t be undone.</p><p>Papers you already turned in to a class stay with that class. Ask your teacher or school, or email us. Your school membership and any suggestions you left on other people’s papers stay until you delete your account. Your other devices remove their copies the next time you open Citenest there while logged in. We keep the random IDs of the deleted papers so they don’t come back.</p><p><button class="ghost sm" data-act="wipeme" style="color:var(--bad)">Delete all my saved data</button></p>
 <h2>Delete your account</h2>${USER&&sb?`<p>This closes your account for good and deletes everything in it. Your login also works on Focusnest, Tasknest and Slatenest, so your account and saved work there go too.</p><p>If you have classes or turned-in work, that has to be sorted out first. We’ll tell you when you press the button.</p><p><button class="ghost sm" data-act="delacct" style="color:var(--bad)">Delete my account</button></p>`:`<p><a href="#" data-act="auth" data-m="login">Log in</a> first, then come back here to delete your account. Can’t log in? Email ${CONTACT} from the address you signed up with.</p>`}`}
 function leaveAccount(){try{lvStop()}catch(_){}P=null;USER=null;HINT=null;try{localStorage.removeItem('cn.me')}catch(_){}if(cloudT){clearTimeout(cloudT);cloudT=null}if(saveT){clearTimeout(saveT);saveT=null}localReset(Object.keys(localStorage).filter(k=>k.startsWith('cn.stash.')));lsPut();history.replaceState(null,'',location.pathname);location.reload()}
 /* Slatenest keeps pictures in file storage, which the database can't empty by itself, so they go first */
@@ -2469,7 +2469,7 @@ const CHANGELOG=[
   ['new','Writing tips without AI: long sentences, passive voice, weak words and words you repeat a lot.'],
   ['new','Harvard, IEEE, AMA and ACS citations. Annotated bibliography mode too.'],
   ['new','Import and export Overleaf projects (.zip with your .tex and .bib).'],
-  ['new','Teachers can add assignments with due dates, and students see “Due soon” on their home page. Reminder emails the day before, if you turn them on.'],
+  ['new','Teachers can add assignments with due dates, and students see “Due soon” on their home page.'],
   ['new','Bedtime reminder after 10 pm. Go to sleep 🌙'],
   ['new','New logo! And a little personality: pick Friendly or Goofy in Settings.'],
   ['new','Press ? to see every keyboard shortcut.'],
@@ -3093,7 +3093,6 @@ ${ssel('deffmt','Default citation format','',Object.entries(FMTN),u.deffmt||'non
 ${ssel('deffont','Default paper font','',FLIST.map(f=>[f[0],f[1]]),u.deffont||'tnr')}
 ${sw('spell',u.spell!==false,'Spell check underlines','Red squiggles from your browser while you type.')}
 ${sw('livesugg',u.livesugg!==false,'Live suggestions','Review updates as you type.')}
-${sb?sw('remind',!!u.remind,'Email me before things are due','The day before a paper or class assignment is due. Needs an account.'):''}
 ${sw('bedtime',u.bedtime!==false,'Bedtime reminder','After 10 pm, a small note reminds you that your work is saved and you can go to sleep.')}</section>
 <section class="scard" id="s-latex"><h2>LaTeX editor</h2>
 ${sw('lnum',u.lnum!==false,'Line numbers','')}
@@ -4498,12 +4497,12 @@ preportsend:async b=>{try{await sbq(sb.from('reports').insert({target_user:b.dat
 postnew:async()=>{const t=$('#np-t').value.trim();if(t.length<3){toast('Give it a title');return}try{await sbq(sb.from('posts').insert({title:t.slice(0,120),body:$('#np-b').value.trim().slice(0,1000),subjects:$('#np-s').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,8)}));toast('Posted');renderPeople('board')}catch(e){toast('Couldn’t post: '+(e.message||''))}},
 postclose:async b=>{try{await sbq(sb.from('posts').update({open:false}).eq('id',+b.dataset.id));toast('Post closed');renderPeople('board')}catch(e){toast('Couldn’t close')}},
 asgnew:async b=>{const t=$('#asgt').value.trim();if(!t){toast('Name the assignment');return}try{await sbq(sb.from('assignments').insert({class_id:b.dataset.c,title:t.slice(0,120),due:$('#asgd').value||null}));location.hash='classes';setTimeout(()=>location.hash='class/'+b.dataset.c,30)}catch(e){toast(/relation|schema cache/i.test(e.message||'')?'Run the newest setup.sql in Supabase first':'Couldn’t add it')}},
-asgdel:async b=>{try{await sbq(sb.from('assignments').delete().eq('id',+b.dataset.id));location.hash='classes';setTimeout(()=>location.hash='class/'+b.dataset.c,30)}catch(e){toast('Couldn’t delete')}},
+asgdel:async b=>{try{await deleteAsg(+b.dataset.id);location.hash='classes';setTimeout(()=>location.hash='class/'+b.dataset.c,30)}catch(e){toast('Couldn’t delete')}},
 clsnew:async()=>{const n=$('#ncls').value.trim();if(!n)return;try{const c=await sbq(sb.from('classes').insert({name:n.slice(0,80)}).select().single());location.hash='class/'+c.id}catch(e){toast('Couldn’t make the class: '+(e.message||''))}},
 clsjoin:async()=>{const code=$('#jcls').value.trim();if(!code)return;try{await sbq(sb.rpc('cn_join_class',{join_code:code}));toast('Joined');renderClasses()}catch(e){toast(joinErr(e))}},
 clsleave:async b=>{try{await sbq(sb.from('class_members').delete().eq('class_id',b.dataset.id).eq('user_id',USER.id));renderClasses()}catch(e){toast('Couldn’t leave')}},
 clskick:async b=>{try{await sbq(sb.from('class_members').delete().eq('class_id',b.dataset.c).eq('user_id',b.dataset.u));renderClass(b.dataset.c)}catch(e){toast('Couldn’t remove')}},
-clsdel:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete';return}try{await sbq(sb.from('classes').delete().eq('id',b.dataset.id));location.hash='classes'}catch(e){toast('Couldn’t delete')}},
+clsdel:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete';return}b.disabled=true;try{await deleteClass(b.dataset.id);location.hash='classes'}catch(e){b.disabled=false;clsDelErr(e)}},
 copycode:b=>{try{navigator.clipboard.writeText(b.dataset.c);toast('Copied')}catch(_){}},
 subopen:async b=>{try{const s=await sbq(sb.from('submissions').select('*').eq('id',+b.dataset.id).single());const p={...s.paper,id:uid(),name:(s.student_name||'Student')+' · '+(s.title||'paper'),updated:Date.now(),collab:null,shareId:null,pinned:false,folder:null};S.papers.unshift(p);save();location.hash=`p/${p.id}/history`;toast('Opened a copy with its full history')}catch(e){toast('Couldn’t open it')}},
 addsrc:()=>{SFORM={id:null,d:blankSrc()};renderShelf();$('#srcform').scrollIntoView({behavior:'smooth',block:'start'});$('#f-a')?.focus()},
@@ -5820,7 +5819,15 @@ function agreeAsk(id){return new Promise(done=>{const d=document.createElement('
     go.disabled=true;go.textContent='Saving…';let bad=true;try{if(USER&&USER.id===id){const {error}=await sb.auth.updateUser({data:{agreed_terms:TERMSV,agreed_at:new Date().toISOString(),says_13_plus:true}});bad=!!error}}catch(_){}
     if(bad){go.disabled=false;go.textContent='Continue';err('That didn’t save. Check your internet and try again.');return}ok=true;d.close();d.remove();done(true)};
   document.body.append(d);d.showModal();d.querySelector('#agh').focus()})}
-async function onboardCheck(){if(!await agreeCheck())return;if(OBOPEN||!sb||!USER||!USER.id||UI()['ob_'+USER.id])return;const pending=(()=>{try{return localStorage.getItem('cn.joincode')}catch(_){return null}})();
+/* We promise to tell people with accounts when a policy changes. For a new change: update TERMSV, the date on the pages and the text here. If it's an important change, publish this first and set 'from' to the later day it starts. */
+const POLICYNEWS={v:TERMSV,from:'',text:'You can now delete your account yourself from My data. We also say more clearly what we save, which services we use, and how long backups last.'};
+let POLSEEN='';
+async function policyNews(){if(!sb||!USER||!USER.id||$('#cnpolicy'))return;const id=USER.id;try{const {data}=await sb.auth.getUser();const u=data&&data.user;if(!u||u.id!==id)return;const m=u.user_metadata||{};
+    if(POLSEEN===id+POLICYNEWS.v||!m.agreed_terms||m.agreed_terms>=POLICYNEWS.v||(m.policy_seen||'')>=POLICYNEWS.v)return;
+    while($('#cnconsent'))await new Promise(r=>setTimeout(r,800));if(!USER||USER.id!==id||$('#cnpolicy'))return;
+    const d=document.createElement('section');d.id='cnpolicy';d.className='consent';d.setAttribute('aria-label','Policy update');
+    d.innerHTML=`<p><b>We updated our policies.</b> ${esc(POLICYNEWS.text)}${POLICYNEWS.from?` This starts on ${esc(POLICYNEWS.from)}.`:''} <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p><div class="row"><button class="btn sm" data-act="polok">Got it</button></div>`;document.body.prepend(d)}catch(_){}}
+async function onboardCheck(){if(!await agreeCheck())return;policyNews();if(OBOPEN||!sb||!USER||!USER.id||UI()['ob_'+USER.id])return;const pending=(()=>{try{return localStorage.getItem('cn.joincode')}catch(_){return null}})();
   if(pending){try{localStorage.removeItem('cn.joincode');await sbq(sb.rpc('cn_join_class',{join_code:pending}));UI()['ob_'+USER.id]=1;save();toast('You joined the class');location.hash='classes';return}catch(e){toast(joinErr(e))}}
   const pr=await myProfile(true);if(pr&&pr.name){UI()['ob_'+USER.id]=1;save();return}OBOPEN=true;OB={role:'me'};obPaint()}
 let OB=null;
@@ -5833,6 +5840,7 @@ ${OB.role=='t'?'<label for="obname">What students call you</label><input id="obn
 Object.assign(ACT,{
   google:()=>{if(ageOK())googleSignIn()},
   consent:b=>{const v=b.dataset.v;setConsent(v);toast(v=='yes'?'Thanks! Visit counts are on.':'Okay, visit counts are off.');if(b.dataset.re){renderLegal('privacy');const n=$('[data-act=consent]');if(n)n.focus()}else{const m=$('#root h1');if(m){m.tabIndex=-1;m.focus({preventScroll:true})}}},
+  polok:async()=>{const d=$('#cnpolicy');if(d)d.remove();if(!USER)return;POLSEEN=USER.id+POLICYNEWS.v;try{await sb.auth.updateUser({data:{policy_seen:POLICYNEWS.v}})}catch(_){}},
   obpick:b=>{OB.role=b.dataset.k;OB.err='';obPaint()},
   obgo:async b=>{const done=()=>{UI()['ob_'+USER.id]=1;save();OBOPEN=false;$('#modal').hidden=true};b.disabled=true;
     try{if(OB.role=='t'){const n=($('#obname')||{}).value||'';if(!n.trim()){OB.err='Add the name your students know you by';b.disabled=false;return obPaint()}
@@ -6292,7 +6300,7 @@ Object.assign(ACT,{
     const id=b.dataset.id;try{let row;const full={name:name.slice(0,80),section:sec.slice(0,80),theme:th};
       try{row=id?await sbq(sb.from('classes').update(full).eq('id',id).select().single()):await sbq(sb.from('classes').insert(full).select().single())}catch(e){if(/column|schema/i.test(e.message||'')){row=id?await sbq(sb.from('classes').update({name:full.name}).eq('id',id).select().single()):await sbq(sb.from('classes').insert({name:full.name}).select().single());toast('Saved. Run step 13 of setup.sql for sections and colors.')}else throw e}
       $('#modal').hidden=true;if(id)renderClassPage(id,(location.hash.split('/')[2])||'');else location.hash='class/'+row.id}catch(e){b.disabled=false;toast('Couldn’t save: '+(e.message||''))}},
-  clsdel2:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete everything';return}try{await sbq(sb.from('classes').delete().eq('id',b.dataset.id));$('#modal').hidden=true;location.hash='classes'}catch(e){toast('Couldn’t delete')}},
+  clsdel2:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete everything';return}b.disabled=true;try{await deleteClass(b.dataset.id);$('#modal').hidden=true;location.hash='classes'}catch(e){b.disabled=false;clsDelErr(e)}},
   clsleave:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to leave';return}try{await sbq(sb.from('class_members').delete().eq('class_id',b.dataset.id).eq('user_id',USER.id));location.hash='classes'}catch(e){toast('Couldn’t leave')}},
   clskick:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Remove?';b.style.width='auto';return}try{await sbq(sb.from('class_members').delete().eq('class_id',b.dataset.c).eq('user_id',b.dataset.u));renderClassPage(b.dataset.c,'people')}catch(e){toast('Couldn’t remove')}},
   postnew:async b=>{const t=$('#postin');const txt=t&&t.value.trim();if(!txt||!CLD)return;b.disabled=true;const posts=[{t:Date.now(),txt:txt.slice(0,4000)},...(Array.isArray(CLD.c.posts)?CLD.c.posts:[])].slice(0,300);
@@ -6307,8 +6315,8 @@ Object.assign(ACT,{
     const row={title:title.slice(0,120),instructions:$('#am-i').value.slice(0,8000),points:pts===''?null:Math.max(0,Math.round(+pts)),due,due_time:due?dtm:null,word_min:+$('#am-wmin').value||null,word_max:+$('#am-wmax').value||null,attachments:AM.att,rubric:AM.rub.filter(r=>r.c.trim()).map(r=>({c:r.c.trim().slice(0,140),p:+r.p||0,...(r.std?{std:r.std}:{})})),settings:st};
     b.disabled=true;try{if(AM.id)await sbq(sb.from('assignments').update(row).eq('id',AM.id));else await sbq(sb.from('assignments').insert({...row,class_id:AM.cid}))}
     catch(e){if(/column|schema/i.test(e.message||'')){try{const lite={title:row.title,due:row.due};if(AM.id)await sbq(sb.from('assignments').update(lite).eq('id',AM.id));else await sbq(sb.from('assignments').insert({...lite,class_id:AM.cid}));toast('Saved the title and date. Run step 13 of setup.sql for times, points and rubrics.')}catch(e2){b.disabled=false;toast('Couldn’t save: '+(e2.message||''));return}}else{b.disabled=false;toast('Couldn’t save: '+(e.message||''));return}}
-    $('#modal').hidden=true;const id=AM.id,cid=AM.cid;AM=null;if(id&&location.hash.startsWith('#asg/'))renderAsg(id);else renderClassPage(cid,'work')},
-  asgdel2:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete';return}const cid=CLD&&CLD.c.id;try{await sbq(sb.from('assignments').delete().eq('id',+b.dataset.id));location.hash='class/'+cid+'/work'}catch(e){toast('Couldn’t delete')}},
+    if(AM.id&&AM.a&&Array.isArray(AM.a.attachments))dropAttachments(AM.cid,AM.a.attachments);$('#modal').hidden=true;const id=AM.id,cid=AM.cid;AM=null;if(id&&location.hash.startsWith('#asg/'))renderAsg(id);else renderClassPage(cid,'work')},
+  asgdel2:async b=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete';return}const cid=CLD&&CLD.c.id;try{await deleteAsg(+b.dataset.id);location.hash='class/'+cid+'/work'}catch(e){toast('Couldn’t delete')}},
   asgreturn:async b=>{const aid=+b.dataset.id;const ids=studLatest(CLD.subs,aid).filter(s=>s.grade!=null&&!s.returned_at).map(s=>s.id);if(!ids.length)return;b.disabled=true;try{await sbq(sb.from('submissions').update({returned_at:new Date().toISOString()}).in('id',ids));toast(`Returned ${ids.length}`);renderAsg(aid)}catch(e){b.disabled=false;toast('Couldn’t return: '+(e.message||''))}},
   asgstart:async b=>{const cid=b.dataset.c,aid=+b.dataset.id;const ex=S.papers.find(p=>p.cls&&p.cls.a===aid);if(ex){location.hash=`p/${ex.id}/write`;return}
     b.disabled=true;try{const [c,a]=await Promise.all([sbq(sb.from('classes').select('*').eq('id',cid).maybeSingle()),sbq(sb.from('assignments').select('*').eq('id',aid).maybeSingle())]);const R=mergeRules(c&&c.settings,a&&a.settings);
@@ -6501,6 +6509,16 @@ const GDN={document:'Google Doc',presentation:'Google Slides',spreadsheets:'Goog
 const fsz=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 const ATI={link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',yt:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',gdoc:ICT.gdoc,file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',pdf:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 15h1.5a1.5 1.5 0 0 0 0-3H9v5M14 12v5h1a2 2 0 0 0 0-5z"/>',starter:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>'};
 const atIcon=k=>`<span class="ati ati-${k}" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ATI[k]||ATI.link}</svg></span>`;
+/* deleting a class deletes its rows, but uploads and voice comments sit in file storage and have to be removed too, while we still have permission to */
+async function dropClassFiles(dir){const box=sb.storage.from('class-files');for(let i=0;i<200;i++){const {data,error}=await box.list(dir,{limit:100});if(error)throw error;if(!data||!data.length)return;
+    for(const f of data.filter(f=>!f.id))await dropClassFiles(dir+'/'+f.name);const files=data.filter(f=>f.id);if(!files.length)return;
+    const {data:gone,error:e2}=await box.remove(files.map(f=>dir+'/'+f.name));if(e2)throw e2;if(!gone||!gone.length)throw new Error('files')}throw new Error('files')}
+async function deleteClass(id){const c=await sbq(sb.from('classes').select('teacher_id').eq('id',id).maybeSingle());if(!c||c.teacher_id!==USER.id)throw new Error('lead');await dropClassFiles(id);await sbq(sb.from('classes').delete().eq('id',id))}
+const clsDelErr=e=>toast(e&&e.message==='lead'?'Only the teacher who made this class can delete it':'Couldn’t delete the class. Check your internet and try again.');
+/* files taken off an assignment, unless another assignment in the class still uses them. If this fails, they go when the class is deleted. */
+async function dropAttachments(cid,list){try{const paths=(list||[]).filter(x=>x&&x.k=='file'&&String(x.path||'').startsWith(cid+'/')).map(x=>x.path);if(!paths.length)return;
+    const used=JSON.stringify(await sbq(sb.from('assignments').select('attachments').eq('class_id',cid)));const free=paths.filter(p=>!used.includes(JSON.stringify(p)));if(free.length)await sb.storage.from('class-files').remove(free)}catch(_){}}
+async function deleteAsg(id){const a=await sbq(sb.from('assignments').select('class_id,attachments').eq('id',id).maybeSingle());await sbq(sb.from('assignments').delete().eq('id',id));if(a)dropAttachments(a.class_id,a.attachments)}
 function atKind(x){return x.k=='file'&&/pdf/i.test(x.mime||x.name||'')?'pdf':x.k}
 function atSub(x){return x.k=='yt'?'YouTube video':x.k=='gdoc'?(GDN[x.kind]||'Google file')+(x.copy?' · each student gets a copy':''):x.k=='file'?((x.name||'').split('.').pop().toUpperCase()+' · '+fsz(x.size||0)):x.k=='starter'?'Starter doc · each student gets their own copy':(()=>{try{return new URL(x.url).hostname.replace(/^www\./,'')}catch(_){return'Link'}})()}
 /* ---- in the assignment modal ---- */

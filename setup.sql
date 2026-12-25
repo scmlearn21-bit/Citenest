@@ -1260,13 +1260,21 @@ end $$;
 grant execute on function public.cn_teacher_decide(uuid, uuid, boolean) to authenticated;
 update public.profiles set updated_at = updated_at where id in (select user_id from school_members where role in ('teacher','ta') and status = 'ok');
 
--- 28. Keep the promises on /privacy/: visit counts go after 13 months, feedback and school form messages after 2 years.
+-- 28. Keep the promises on /privacy/: visit counts go after 13 months, feedback and school form messages after 2 years, trash after 30 days.
 --     Runs every night. Safe to run again. If you see a notice that pg_cron is off, turn it on in
 --     Supabase → Database → Extensions → pg_cron, then run this step again.
+create or replace function public.cn_old_trash(t jsonb) returns boolean language sql stable set search_path = '' as $$
+  select case when jsonb_typeof(t -> 'deletedAt') = 'number' then (t ->> 'deletedAt')::numeric < extract(epoch from now() - interval '30 days') * 1000 else false end $$;
+revoke all on function public.cn_old_trash(jsonb) from public, anon, authenticated;
 create or replace function public.cn_purge_old() returns void language sql security definer set search_path = public as $$
   delete from site_events where at < now() - interval '13 months';
   delete from feedback where created_at < now() - interval '2 years';
   delete from school_leads where created_at < now() - interval '2 years';
+  -- papers in the trash for over 30 days, for people who haven't opened Citenest since
+  update user_data u set data = jsonb_set(u.data, '{trash}', coalesce((
+      select jsonb_agg(t order by i) from jsonb_array_elements(case when jsonb_typeof(u.data -> 'trash') = 'array' then u.data -> 'trash' else '[]'::jsonb end) with ordinality e(t, i)
+      where not cn_old_trash(t)), '[]'::jsonb))
+    where exists (select 1 from jsonb_array_elements(case when jsonb_typeof(u.data -> 'trash') = 'array' then u.data -> 'trash' else '[]'::jsonb end) t where cn_old_trash(t));
 $$;
 revoke all on function public.cn_purge_old() from public, anon, authenticated;
 do $$ begin
@@ -1434,7 +1442,7 @@ do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, p.proname as n, p.prorettype = 'trigger'::regtype as trg from pg_proc p join pg_namespace s on s.oid = p.pronamespace
            where s.nspname = 'public' and p.proname like 'cn\_%' loop
     execute format('revoke execute on function %s from public, anon', f.sig);
-    if f.trg or f.n in ('cn_purge_old','cn_school_create','cn_school_create2') then execute format('revoke execute on function %s from authenticated', f.sig);
+    if f.trg or f.n in ('cn_purge_old','cn_old_trash','cn_school_create','cn_school_create2') then execute format('revoke execute on function %s from authenticated', f.sig);
     else execute format('grant execute on function %s to authenticated', f.sig); end if;
   end loop;
 end $$;
