@@ -647,7 +647,7 @@ body.dropping::after{content:"Drop it to open it in Citenest";position:fixed;ins
 .sharedby{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:7px;padding:6px 10px}
 .pcard h3{overflow-wrap:anywhere;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.2;padding-right:28px}
 .pcard{min-width:0;overflow:hidden}
-.pin{position:absolute;top:14px;right:44px;color:var(--mus)}
+:not(input).pin{position:absolute;top:14px;right:44px;color:var(--mus)}
 .morebar{display:flex;justify-content:center;margin-top:14px}
 .ptrash{opacity:.85}.ptrash .pclink{cursor:default}.ptrash .spine{filter:grayscale(.6)}
 .canvas{cursor:text}.canvas .page{cursor:text}

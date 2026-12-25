@@ -1603,3 +1603,44 @@ revoke execute on function public.cn_clear_unproven_password() from public, anon
 drop trigger if exists cn_clear_unproven_password on auth.users;
 create trigger cn_clear_unproven_password before update of email_confirmed_at on auth.users for each row
   when (old.email_confirmed_at is null and new.email_confirmed_at is not null) execute function public.cn_clear_unproven_password();
+
+-- 33. People can delete their own account. One login covers every Era site, so this clears all of them. Safe to run again.
+-- Classes and turned-in work belong to the class, so an account that still holds any can't be deleted here.
+create or replace function public.cn_account_holds(uid uuid) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object(
+    'team', exists (select 1 from auth.users u where u.id = uid and (exists (select 1 from public.site_admins a where lower(a.email) = lower(u.email)) or exists (select 1 from public.site_analysts a where lower(a.email) = lower(u.email)))),
+    'classes', (select count(*) from public.classes where teacher_id = uid),
+    'work', exists (select 1 from public.submissions where student_id = uid or uid = any(group_members))
+         or exists (select 1 from public.peer_reviews where author = uid or reviewer = uid)
+         or exists (select 1 from public.class_events where student_id = uid)
+         or exists (select 1 from public.class_questions where student_id = uid)
+         or exists (select 1 from public.student_notes where student_id = uid)
+         or exists (select 1 from public.student_accom where student_id = uid)) $$;
+create or replace function public.cn_delete_check() returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then null else public.cn_account_holds(auth.uid()) end $$;
+-- Needs a code from their email in the last 10 minutes, so someone on a borrowed computer can't do it.
+create or replace function public.cn_delete_my_account() returns boolean language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); mail text; h jsonb; proof numeric;
+begin
+  if me is null then raise exception 'Log in first'; end if;
+  select max((x ->> 'timestamp')::numeric) into proof from jsonb_array_elements(case when jsonb_typeof(auth.jwt() -> 'amr') = 'array' then auth.jwt() -> 'amr' else '[]'::jsonb end) x
+    where jsonb_typeof(x) = 'object' and x ->> 'method' = 'otp';
+  if proof is null or proof < extract(epoch from now()) - 600 then raise exception 'Enter a new code from your email first'; end if;
+  select lower(email) into mail from auth.users where id = me for update;
+  if not found then return true; end if;
+  h := public.cn_account_holds(me);
+  if (h ->> 'team')::boolean or (h ->> 'classes')::int > 0 or (h ->> 'work')::boolean then raise exception 'This account still holds class or team records'; end if;
+  delete from public.paper_invites where lower(to_email) = mail;
+  delete from public.class_staff where lower(email) = mail;
+  update public.feedback set user_id = null, email = null where user_id = me;
+  delete from auth.users where id = me;
+  return true;
+end $$;
+revoke execute on function public.cn_account_holds(uuid) from public, anon, authenticated;
+revoke execute on function public.cn_delete_check(), public.cn_delete_my_account() from public, anon;
+grant execute on function public.cn_delete_check(), public.cn_delete_my_account() to authenticated;
+-- Slatenest pictures: people could add their own but not remove them.
+drop policy if exists "slatenest assets see own" on storage.objects;
+create policy "slatenest assets see own" on storage.objects for select to authenticated using (bucket_id = 'slatenest-assets' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "slatenest assets delete own" on storage.objects;
+create policy "slatenest assets delete own" on storage.objects for delete to authenticated using (bucket_id = 'slatenest-assets' and (storage.foldername(name))[1] = auth.uid()::text);
