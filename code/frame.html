@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Program preview</title><meta name="robots" content="noindex"></head>
+<body><script>
+/* Runs people's programs. The page is sandboxed (see _headers), so it can't touch their account or saved work. */
+addEventListener('message',function f(e){if(e.source!==parent||parent===window||!e.data||typeof e.data.cnrun!=='string')return;removeEventListener('message',f);document.open();document.write(e.data.cnrun);document.close()});
+</script></body></html>

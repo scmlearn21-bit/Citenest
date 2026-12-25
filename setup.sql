@@ -1158,6 +1158,7 @@ create or replace function public.cn_my_school() returns jsonb language sql stab
 grant execute on function public.cn_my_school() to authenticated;
 
 -- teachers waiting: only that school's admins approve them (the Citenest team approves the admins)
+drop function if exists public.cn_teacher_queue();
 create or replace function public.cn_teacher_queue() returns table(school_id uuid, user_id uuid, school text, name text, email text, note text, joined_at timestamptz) language sql stable security definer set search_path = public as $$
   select m.school_id, m.user_id, s.name, coalesce(p.name,''), u.email::text, m.note, m.joined_at
   from school_members m join schools s on s.id = m.school_id join auth.users u on u.id = m.user_id left join profiles p on p.id = m.user_id
@@ -1279,3 +1280,162 @@ end $$;
 --     To erase it, take the two dashes off the lines below and run just those lines.
 -- delete from public.site_events where kind not in ('view','signup','paper','export','share');
 -- update public.site_events set country = null, session = null, dur = null, meta = null, browser = null, os = null, screen = null, lang = null, src = null, role = null, theme = null;
+
+-- 30. Security fixes (December 24, 2026). Safe to run again.
+--     Triggers below only limit people using the website; the SQL editor and Citenest's own functions still work normally.
+
+-- 30a. Shared papers: nobody can list them. A public link only opens the one paper whose exact id you have.
+alter table public.shared_papers alter column link_public set default false;
+update public.shared_papers set link_public = false where class_id is not null and link_public;
+drop policy if exists "anyone can read shared papers" on public.shared_papers;
+drop policy if exists "read shared papers" on public.shared_papers;
+create policy "read shared papers" on public.shared_papers for select to authenticated
+  using (auth.uid() = owner or auth.uid() = any(group_members) or public.cn_invited(id) or (class_id is not null and public.cn_class_teacher(class_id)));
+create or replace function public.cn_shared_paper(pid uuid) returns table(title text, html text, data jsonb, updated_at timestamptz, owner_email text)
+language sql stable security definer set search_path = public as $$
+  select s.title, s.html, s.data, s.updated_at, s.owner_email from shared_papers s
+  where s.id = pid and (s.link_public or s.owner = auth.uid() or auth.uid() = any(s.group_members) or public.cn_invited(s.id)
+    or (s.class_id is not null and public.cn_class_teacher(s.class_id))) $$;
+-- the "shared by" email is always the real one
+create or replace function public.cn_guard_shared() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  new.owner_email := lower(coalesce(auth.jwt() ->> 'email', ''));
+  if tg_table_name = 'shared_papers' then
+    if tg_op = 'UPDATE' then new.owner := old.owner; end if;
+    if new.class_id is not null and not public.cn_class_teacher(new.class_id) then new.class_id := null; end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists cn_guard_shared on public.shared_papers;
+create trigger cn_guard_shared before insert or update on public.shared_papers for each row execute function public.cn_guard_shared();
+drop trigger if exists cn_guard_invites on public.paper_invites;
+create trigger cn_guard_invites before insert or update on public.paper_invites for each row execute function public.cn_guard_shared();
+
+-- 30b. Live editing rooms: only people who can edit that paper can join.
+drop policy if exists "paper rooms: listen" on realtime.messages;
+create policy "paper rooms: listen" on realtime.messages for select to authenticated using (
+  case when realtime.topic() ~ '^cn-paper-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then public.cn_can_edit(substr(realtime.topic(), 10)::uuid) else false end);
+drop policy if exists "paper rooms: send" on realtime.messages;
+create policy "paper rooms: send" on realtime.messages for insert to authenticated with check (
+  case when realtime.topic() ~ '^cn-paper-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then public.cn_can_edit(substr(realtime.topic(), 10)::uuid) else false end);
+
+-- 30c. Turned-in papers: students can't set their own grade, comments or turn-in time, or invent a group.
+create or replace function public.cn_guard_submission() returns trigger language plpgsql set search_path = public as $$
+declare g uuid[];
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  if tg_op = 'UPDATE' then
+    new.student_id := old.student_id; new.class_id := old.class_id; new.paper := old.paper; new.submitted_at := old.submitted_at;
+    new.group_id := old.group_id; new.group_members := old.group_members; return new;
+  end if;
+  new.submitted_at := now(); new.grade := null; new.feedback := ''; new.marks := '{}'::jsonb; new.returned_at := null;
+  if new.assignment_id is not null and not exists (select 1 from assignments a where a.id = new.assignment_id and a.class_id = new.class_id) then
+    raise exception 'That assignment isn''t in this class'; end if;
+  if new.group_id is not null then
+    select array_agg((m->>'u')::uuid) into g from assignments a, jsonb_array_elements(a.groups) x, jsonb_array_elements(x->'members') m
+      where a.id = new.assignment_id and x->>'id' = new.group_id;
+  end if;
+  if g is not null and auth.uid() = any(g) then new.group_members := g; else new.group_id := null; new.group_members := '{}'; end if;
+  return new;
+end $$;
+drop trigger if exists cn_guard_submission on public.submissions;
+create trigger cn_guard_submission before insert or update on public.submissions for each row execute function public.cn_guard_submission();
+
+-- 30d. Peer review: only papers from that class, only students in that class, and reviewers can't switch papers.
+create or replace function public.cn_guard_peer() returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return new; end if;
+  if tg_op = 'UPDATE' then
+    new.class_id := old.class_id; new.assignment_id := old.assignment_id; new.sub_id := old.sub_id; new.author := old.author; new.reviewer := old.reviewer; new.anon := old.anon; return new;
+  end if;
+  select s.student_id into new.author from submissions s where s.id = new.sub_id and s.class_id = new.class_id and s.assignment_id = new.assignment_id;
+  if new.author is null then raise exception 'That paper isn''t in this class'; end if;
+  if not exists (select 1 from class_members m where m.class_id = new.class_id and m.user_id = new.reviewer) then raise exception 'The reviewer isn''t in this class'; end if;
+  return new;
+end $$;
+drop trigger if exists cn_guard_peer on public.peer_reviews;
+create trigger cn_guard_peer before insert or update on public.peer_reviews for each row execute function public.cn_guard_peer();
+
+-- 30e. Collab requests: answering one can only change yes or no, never who it was from.
+create or replace function public.cn_guard_request() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  new.from_id := old.from_id; new.to_id := old.to_id; new.message := old.message; new.created_at := old.created_at; return new;
+end $$;
+drop trigger if exists cn_guard_request on public.collab_requests;
+create trigger cn_guard_request before update on public.collab_requests for each row execute function public.cn_guard_request();
+
+-- 30f. Classes: the owner can't be swapped, staff are added by email only, and join codes are harder to guess (old codes still work).
+create or replace function public.cn_guard_class() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user in ('authenticated','anon') then new.teacher_id := old.teacher_id; new.created_at := old.created_at; end if; return new;
+end $$;
+drop trigger if exists cn_guard_class on public.classes;
+create trigger cn_guard_class before update on public.classes for each row execute function public.cn_guard_class();
+create or replace function public.cn_guard_staff() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  if tg_op = 'INSERT' then new.user_id := null; else new.user_id := old.user_id; new.email := old.email; new.class_id := old.class_id; end if; return new;
+end $$;
+drop trigger if exists cn_guard_staff on public.class_staff;
+create trigger cn_guard_staff before insert or update on public.class_staff for each row execute function public.cn_guard_staff();
+alter table public.classes alter column code set default upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+
+-- 30g. Class activity: students can't approve their own requests or pretend to be the teacher.
+create or replace function public.cn_guard_event() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  new.created_at := now();
+  if public.cn_class_teacher(new.class_id) then return new; end if;
+  if tg_table_name = 'class_questions' then new.answer := null; new.answered_at := null; return new; end if;
+  if new.kind in ('msg','lcom','nudge') then raise exception 'Only teachers can send that'; end if;
+  new.status := case when new.kind = 't_ask' then 'pending' end;
+  return new;
+end $$;
+drop trigger if exists cn_guard_event on public.class_events;
+create trigger cn_guard_event before insert on public.class_events for each row execute function public.cn_guard_event();
+drop trigger if exists cn_guard_question on public.class_questions;
+create trigger cn_guard_question before insert on public.class_questions for each row execute function public.cn_guard_event();
+
+-- 30h. Schools: only the Citenest team changes a school's record (its email domain decides whose names show on the dashboard).
+drop policy if exists "schools: admins edit" on public.schools;
+create policy "schools: admins edit" on public.schools for update to authenticated using (public.cn_is_admin()) with check (public.cn_is_admin());
+
+-- 30i. Helper checks only answer questions about yourself.
+create or replace function public.cn_k12(uid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select case when auth.uid() is null or uid = auth.uid() then coalesce((select level in ('ms','hs') from profiles where id = uid), true) end $$;
+create or replace function public.cn_over13(uid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select case when auth.uid() is null or uid = auth.uid() then coalesce((select over13 from profiles where id = uid), false) end $$;
+create or replace function public.cn_blocked(a uuid, b uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select case when auth.uid() in (a, b) then exists(select 1 from blocks where (blocker = a and blocked = b) or (blocker = b and blocked = a)) end $$;
+create or replace function public.cn_connected(a uuid, b uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select case when auth.uid() in (a, b) then exists(select 1 from collab_requests r where r.status = 'accepted' and ((r.from_id = a and r.to_id = b) or (r.from_id = b and r.to_id = a))) end $$;
+create or replace function public.cn_can_see(viewer uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select viewer = auth.uid() and (viewer = target
+    or public.cn_teaches(viewer, target) or public.cn_teaches(target, viewer)
+    or public.cn_connected(viewer, target)
+    or (not public.cn_blocked(viewer, target)
+        and exists(select 1 from profiles v join profiles t on t.id = target
+          where v.id = viewer and v.over13 and t.over13 and (v.level in ('ms','hs')) = (t.level in ('ms','hs'))
+            and (t.discoverable or exists(select 1 from posts where author_id = target and open))))) $$;
+
+-- 30j. Feedback: limit the size of every field and record the real sender.
+create or replace function public.cn_guard_feedback() returns trigger language plpgsql set search_path = public as $$
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  new.email := left(new.email, 200); new.page := left(new.page, 200); new.user_id := auth.uid(); new.created_at := now(); return new;
+end $$;
+drop trigger if exists cn_guard_feedback on public.feedback;
+create trigger cn_guard_feedback before insert on public.feedback for each row execute function public.cn_guard_feedback();
+
+-- 30k. Logged-out visitors can only call the functions they need.
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as sig, p.proname as n, p.prorettype = 'trigger'::regtype as trg from pg_proc p join pg_namespace s on s.oid = p.pronamespace
+           where s.nspname = 'public' and p.proname like 'cn\_%' loop
+    execute format('revoke execute on function %s from public, anon', f.sig);
+    if f.trg or f.n in ('cn_purge_old','cn_school_create','cn_school_create2') then execute format('revoke execute on function %s from authenticated', f.sig);
+    else execute format('grant execute on function %s to authenticated', f.sig); end if;
+  end loop;
+end $$;
+grant execute on function public.cn_shared_paper(uuid), public.cn_is_admin(), public.cn_can_analytics() to anon;

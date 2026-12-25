@@ -78,3 +78,9 @@ Plain JavaScript, plus [KaTeX](https://katex.org) for math, [Yjs](https://yjs.de
 Use the **Send feedback** button at the bottom of the sidebar, or open an issue here. I read them.
 
 Made by Smera.
+
+## Security rules (`_headers`)
+
+The site tells browsers to run only the scripts we approved. If you change any inline `<script>` in an `.html` file, or the slides script in `app.js`, run `node update-headers.mjs` before you push. If you forget, that script stops working on the live site.
+
+After changing database rules, add a new step to the end of `setup.sql` and run that step in Supabase.

@@ -1,0 +1,14 @@
+# Security rules for every page. Made by update-headers.mjs, don't edit by hand.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-MGyFq4LI28+9pdxyhvEgJgJ4TuBY8y8kdUf0WfXF2FU=' 'sha256-MgxAMdUPjMC6s4r+Ob8iCWOfewi+fiBJRG7PkrxkJzs=' 'sha256-qX7Ysj/huA+vtLOztUl+da0EGXVvErs+sX0kJqx3oTw=' 'sha256-NgBSyFwy//yWTXcCyxrx2QNIp/+Zd4CrIqJO+k0Jj4s=' 'sha256-EehmsaR9DkG/t0wom1P6lUHv8s9OOpV9gGiju4kbTB4=' 'sha256-iarsCfJALBGhnk9WgaTZc39nQzYOVCjIKqkcCe2z4lM=' 'sha256-8+5LLe4K9ig/+FBPEAGIs8fJhMRCwe6CKN5wtxqPf04=' https://cdn.jsdelivr.net/npm/ https://cdn.jsdelivr.net/pyodide/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' data: https:; media-src 'self' data: blob: https:; connect-src 'self' data: blob: https: wss:; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+
+# where people's own programs run: cut off from the rest of the site
+/code/frame
+  ! Content-Security-Policy
+  Content-Security-Policy: sandbox allow-scripts allow-modals; frame-ancestors 'self'

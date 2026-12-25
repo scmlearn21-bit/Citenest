@@ -9,3 +9,4 @@ backups
 setup.sql
 README.md
 extension
+update-headers.mjs

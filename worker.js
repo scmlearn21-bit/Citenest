@@ -5,7 +5,7 @@
    (title, authors, date, site, DOI…) so the citation generator can fill in the boxes. */
 const NEWS = /(^|\.)(nytimes|washingtonpost|wsj|cnn|bbc|npr|theguardian|reuters|apnews|nbcnews|cbsnews|abcnews|usatoday|latimes|bloomberg|politico|axios|time|theatlantic|newyorker|nj|northjersey|vox|forbes|economist|aljazeera|foxnews|msnbc)\.(com|org|co\.uk|net)$/i;
 const BLOCK = /^(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[?::1\]?|.*\.local$|.*\.internal$)/i;
-const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': s == 200 ? 'public, max-age=86400' : 'no-store', 'access-control-allow-origin': '*' } });
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': s == 200 ? 'public, max-age=86400' : 'no-store', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' } });
 
 async function meta(raw) {
   let u;
@@ -193,7 +193,12 @@ export default {
     if (u.pathname === '/api/schools') return schools(u);
     if (u.pathname === '/api/langs') return langs();
     if (u.pathname === '/api/template') return template(u.searchParams.get('name'));
-    if (u.pathname === '/api/run' && req.method === 'POST') return run(req);
+    if (u.pathname === '/api/run' && req.method === 'POST') {
+      /* only our own pages may use the code runner */
+      const o = req.headers.get('origin');
+      if (o && o !== u.origin) return J({ error: 'not allowed' }, 403);
+      return run(req);
+    }
     if (u.pathname === '/api/meta') {
       if (req.method === 'OPTIONS') return new Response(null, { headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET' } });
       return meta(u.searchParams.get('url') || '');
