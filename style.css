@@ -2513,7 +2513,7 @@ input,select,textarea{border-radius:10px}
 .mn-panel a:hover,.mn-panel a:focus-visible{background:color-mix(in srgb,var(--mus,var(--acc)) 10%,transparent)}
 .mn[data-mn=learn] .mn-panel,.mn[data-mn=tools] .mn-panel{grid-template-columns:1fr 1fr;min-width:520px}
 :root:not([data-theme=light]) .mn-panel{background:color-mix(in srgb,var(--panel) 88%,transparent);border-color:rgba(255,255,255,.08);box-shadow:0 24px 60px -18px rgba(0,0,0,.7)}
-@media(max-width:860px){.mnav{overflow-x:auto!important;scrollbar-width:none}.mn{position:static!important}.mn-panel{position:fixed;left:12px!important;right:12px;top:100%;min-width:0!important;grid-template-columns:1fr!important;max-height:70vh;overflow:auto}.mnav .mn-top[aria-current]::after{bottom:-6px}}
+@media(max-width:860px){.mnav{overflow-x:auto!important;scrollbar-width:none}.mn{position:static!important}.mn-panel{position:fixed;left:12px!important;right:12px;top:var(--mnb,100%);min-width:0!important;grid-template-columns:1fr!important;max-height:70vh;overflow:auto}.mnav .mn-top[aria-current]::after{bottom:-6px}}
 .mnav>*{flex:none}
 /* less gloss: calmer surfaces, easier reading */
 :root[data-look=ocean]{--glass:rgba(255,255,255,.8);--glass-2:rgba(255,255,255,.92)}
@@ -3045,3 +3045,13 @@ html:not([data-noglow]) .home.nh .nh-grid,html:not([data-noglow]) .home.nh{backg
 :root:root:not([data-look=ocean]) .mbox{background:var(--panel)!important}
 :root:root[data-theme=dark] .nh-free{color:#15102a!important}
 :root[data-theme=light] .labed .cm-comment{color:#8a4400!important}
+/* top bar never overlaps: the menu keeps its full width and fitHead() in app.js adds fit1-fit4 when space runs out */
+@media(min-width:701px){.home>header :is(.logo,.mnav){flex:none}
+.home>header:is(.fit1,.fit2,.fit3,.fit4) .hsearch{min-width:0!important;padding:0 10px!important}
+.home>header:is(.fit1,.fit2,.fit3,.fit4) .hsearch :is(span,kbd){display:none!important}
+.home>header:is(.fit2,.fit3,.fit4) .acct .credits{display:none!important}
+.home>header:is(.fit3,.fit4) .mnav{margin-left:10px;margin-right:6px;gap:0}
+.home>header:is(.fit3,.fit4) .mnav .mn-top{padding:8px 6px!important}
+.home>header.fit4 .mnav{flex:0 1 auto;min-width:0;overflow-x:auto!important;scrollbar-width:none}
+.home>header.fit4 .mn{position:static!important}
+.home>header.fit4 .mn-panel{position:fixed;left:12px!important;right:12px;top:var(--mnb,100%);min-width:0!important;max-height:70vh;overflow:auto}}
