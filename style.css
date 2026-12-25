@@ -3055,3 +3055,7 @@ html:not([data-noglow]) .home.nh .nh-grid,html:not([data-noglow]) .home.nh{backg
 .home>header.fit4 .mnav{flex:0 1 auto;min-width:0;overflow-x:auto!important;scrollbar-width:none}
 .home>header.fit4 .mn{position:static!important}
 .home>header.fit4 .mn-panel{position:fixed;left:12px!important;right:12px;top:var(--mnb,100%);min-width:0!important;max-height:70vh;overflow:auto}}
+.rvbar{position:sticky;top:8px;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 14px;font-size:14px}
+.rvmine{margin:0 0 16px}.rvmine summary{cursor:pointer;font-weight:600;margin-bottom:8px}
+.sgcard{border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 10px;overflow-wrap:anywhere}
+.sgcard .sgq{margin:6px 0}.sgcard del{color:var(--bad)}.sgcard ins{color:var(--ok);text-decoration:none;font-weight:600}

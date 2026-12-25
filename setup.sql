@@ -1439,3 +1439,158 @@ do $$ declare f record; begin
   end loop;
 end $$;
 grant execute on function public.cn_shared_paper(uuid), public.cn_is_admin(), public.cn_can_analytics() to anon;
+
+-- 31. Checked teachers, safer age groups, and suggestions that can't touch the paper. Safe to run again.
+
+-- 31a. A checked teacher is one a school admin or the Citenest team approved. Picking "Teacher" on your profile doesn't count.
+create or replace function public.cn_teacher_checked(uid uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select exists(select 1 from school_members where user_id = uid and role = 'teacher' and status = 'ok')
+      or exists(select 1 from auth.users u join site_admins a on a.email = lower(u.email) where u.id = uid) $$;
+create or replace function public.cn_teacher_ok() returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and public.cn_teacher_checked(auth.uid()) $$;
+
+-- only checked teachers make classes
+drop policy if exists "teachers make classes" on public.classes;
+create policy "teachers make classes" on public.classes for insert to authenticated with check (teacher_id = auth.uid() and public.cn_teacher_ok());
+
+-- and only their classes take new students (people already in a class stay in it)
+create or replace function public.cn_join_class(join_code text) returns uuid language plpgsql security definer set search_path = public as $$
+declare cid uuid; tid uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  select id, teacher_id into cid, tid from classes where code = upper(trim(join_code));
+  if cid is null then raise exception 'No class with that code'; end if;
+  if exists(select 1 from class_members where class_id = cid and user_id = auth.uid()) then return cid; end if;
+  if not public.cn_teacher_checked(tid) then raise exception 'Citenest hasn’t checked this teacher yet, so new students can’t join. Ask them to finish the check on their School page.'; end if;
+  insert into class_members(class_id, user_id) values (cid, auth.uid()) on conflict do nothing;
+  return cid;
+end $$;
+create or replace function public.cn_claim_invites() returns int language plpgsql security definer set search_path = public as $$
+declare em text := lower(coalesce(auth.jwt() ->> 'email','')); n int := 0;
+begin
+  if em = '' or auth.uid() is null then return 0; end if;
+  insert into class_members(class_id, user_id) select i.class_id, auth.uid() from class_invites i join classes c on c.id = i.class_id
+    where lower(i.email) = em and public.cn_teacher_checked(c.teacher_id) on conflict do nothing;
+  get diagnostics n = row_count;
+  delete from class_invites i using classes c where c.id = i.class_id and lower(i.email) = em and public.cn_teacher_checked(c.teacher_id);
+  update class_staff set user_id = auth.uid() where lower(email) = em and user_id is null;
+  return n;
+end $$;
+
+-- the Citenest team can check teachers too, so a school with no admin yet isn't stuck
+create or replace function public.cn_teacher_queue() returns table(school_id uuid, user_id uuid, school text, name text, email text, note text, joined_at timestamptz, role text) language sql stable security definer set search_path = public as $$
+  select m.school_id, m.user_id, s.name || coalesce(' (' || nullif(concat_ws(', ', nullif(s.city,''), nullif(s.state,'')), '') || ')', '') || case when s.dir_id like 'other:%' then ' · typed in, not from the school list' else '' end,
+    coalesce(p.name,''), u.email::text, m.note, m.joined_at, m.role
+  from school_members m join schools s on s.id = m.school_id join auth.users u on u.id = m.user_id left join profiles p on p.id = m.user_id
+  where m.role in ('teacher','ta') and m.status = 'pending' and public.cn_school_admin(m.school_id)
+  order by m.joined_at $$;
+
+-- teachers whose school isn't in the list (middle schools, homeschool groups) type it in, and the Citenest team checks it
+create or replace function public.cn_teacher_ask(nm text, cty text, st text, nt text) returns uuid language plpgsql security definer set search_path = public as $$
+declare sid uuid; d text := 'other:' || auth.uid();
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if length(trim(coalesce(nm,''))) < 3 then raise exception 'Type your school’s name'; end if;
+  if exists(select 1 from school_members where user_id = auth.uid() and role = 'teacher' and status = 'ok') then raise exception 'You’re already a checked teacher'; end if;
+  select id into sid from schools where dir_id = d;
+  if sid is null then
+    insert into schools(name, dir_id, kind, city, state) values (left(trim(nm),120), d, 'hs', left(trim(coalesce(cty,'')),60), upper(left(trim(coalesce(st,'')),2))) returning id into sid;
+  else
+    update schools set name = left(trim(nm),120), city = left(trim(coalesce(cty,'')),60), state = upper(left(trim(coalesce(st,'')),2)) where id = sid;
+  end if;
+  delete from school_members where user_id = auth.uid();
+  insert into school_members(school_id, user_id, role, status, note) values (sid, auth.uid(), 'teacher', 'pending', left(coalesce(nt,''),300));
+  update profiles set updated_at = updated_at where id = auth.uid();
+  return sid;
+end $$;
+
+-- a checked teacher can't relabel themselves as a student
+create or replace function public.cn_keep_teacher_at() returns trigger language plpgsql security definer set search_path = public as $$
+declare r record;
+begin
+  select s.name, m.role, s.kind into r from school_members m join schools s on s.id = m.school_id where m.user_id = new.id and m.role in ('teacher','ta') and m.status = 'ok' limit 1;
+  new.teacher_at := r.name;
+  new.teach_role := case when r.role = 'ta' then 'ta' when r.role = 'teacher' and r.kind = 'college' then 'professor' when r.role = 'teacher' then 'teacher' else null end;
+  if r.role = 'teacher' and coalesce(new.level,'') not in ('teacher','professor') then new.level := new.teach_role; end if;
+  return new;
+end $$;
+
+-- 31b. Age groups. Saying "middle school" or "high school" isn't enough to see other students or be seen by them:
+-- you also have to be in a class run by a checked middle or high school teacher. If the two don't match, you're in neither group.
+create or replace function public.cn_side(uid uuid) returns text language sql stable security definer set search_path = public as $$
+  select case when p.id is null or not p.over13 or p.level is null then 'none'
+              when k.yes and p.level in ('ms','hs') then 'k12'
+              when k.yes or p.level in ('ms','hs') then 'none'
+              else 'adult' end
+  from (select 1) one left join profiles p on p.id = uid
+  cross join lateral (select not public.cn_teacher_checked(uid) and exists(select 1 from class_members m join classes c on c.id = m.class_id
+      join school_members t on t.user_id = c.teacher_id and t.role = 'teacher' and t.status = 'ok' join schools s on s.id = t.school_id and s.kind = 'hs'
+      where m.user_id = uid and c.teacher_id <> uid) as yes) k $$;
+create or replace function public.cn_my_side() returns text language sql stable security definer set search_path = public as $$
+  select public.cn_side(auth.uid()) $$;
+create or replace function public.cn_can_see(viewer uuid, target uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select coalesce(viewer = auth.uid() and (viewer = target
+    or public.cn_teaches(viewer, target) or public.cn_teaches(target, viewer)
+    or public.cn_connected(viewer, target)
+    or (not public.cn_blocked(viewer, target)
+        and exists(select 1 from profiles t where t.id = target and t.over13 and (t.discoverable or exists(select 1 from posts where author_id = target and open)))
+        and public.cn_side(viewer) <> 'none' and public.cn_side(viewer) = public.cn_side(target))), false) $$;
+drop policy if exists "see posts in your group" on public.posts;
+create policy "see posts in your group" on public.posts for select to authenticated using (
+  author_id = auth.uid() or (open and public.cn_over13(auth.uid()) and not public.cn_blocked(auth.uid(), author_id) and public.cn_can_see(auth.uid(), author_id)));
+drop policy if exists "write own posts" on public.posts;
+create policy "write own posts" on public.posts for insert to authenticated with check (author_id = auth.uid() and public.cn_my_side() <> 'none');
+
+-- 31c. "Can suggest" no longer opens the live paper. Suggestions wait in their own table until someone who can edit uses them.
+create or replace function public.cn_can_edit(pid uuid) returns boolean language sql security definer stable set search_path = public as $$
+  select exists (select 1 from shared_papers where id = pid and (owner = auth.uid() or auth.uid() = any(group_members)))
+      or exists (select 1 from paper_invites where paper_id = pid and role = 'edit' and to_email = lower(coalesce(auth.jwt() ->> 'email', ''))) $$;
+create or replace function public.cn_can_suggest(pid uuid) returns boolean language sql security definer stable set search_path = public as $$
+  select public.cn_can_edit(pid)
+      or exists (select 1 from paper_invites where paper_id = pid and role = 'suggest' and to_email = lower(coalesce(auth.jwt() ->> 'email', ''))) $$;
+create table if not exists public.paper_suggestions(
+  id bigint generated always as identity primary key,
+  paper_id uuid not null references public.shared_papers(id) on delete cascade,
+  author uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  author_name text not null default '',
+  quote text not null check (char_length(quote) between 1 and 2000),
+  before text not null default '' check (char_length(before) <= 200),
+  new_text text check (char_length(new_text) <= 4000),
+  note text not null default '' check (char_length(note) <= 2000),
+  status text not null default 'open' check (status in ('open','used','dismissed')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz,
+  check (new_text is not null or note <> '')
+);
+create index if not exists paper_suggestions_paper on public.paper_suggestions(paper_id, status);
+alter table public.paper_suggestions enable row level security;
+revoke all on public.paper_suggestions from anon;
+grant select, insert, update, delete on public.paper_suggestions to authenticated;
+create or replace function public.cn_guard_suggestion() returns trigger language plpgsql security definer set search_path = public as $$
+declare st text;
+begin
+  if coalesce(auth.jwt() ->> 'role', '') <> 'authenticated' then return new; end if;
+  if tg_op = 'INSERT' then
+    new.author := auth.uid(); new.status := 'open'; new.created_at := now(); new.decided_at := null;
+    new.author_name := left(coalesce(nullif((select name from profiles where id = auth.uid()), ''), split_part(auth.jwt() ->> 'email', '@', 1), 'Someone'), 60);
+    if (select count(*) from paper_suggestions where paper_id = new.paper_id and author = auth.uid() and status = 'open') >= 200 then raise exception 'That’s a lot of suggestions. Wait for the writer to go through some first.'; end if;
+  else
+    st := new.status; new := old; new.status := st; new.decided_at := case when st = 'open' then null else now() end;
+  end if;
+  return new;
+end $$;
+drop trigger if exists cn_guard_suggestion on public.paper_suggestions;
+create trigger cn_guard_suggestion before insert or update on public.paper_suggestions for each row execute function public.cn_guard_suggestion();
+drop policy if exists "suggestions: add" on public.paper_suggestions;
+create policy "suggestions: add" on public.paper_suggestions for insert to authenticated with check (author = auth.uid() and public.cn_can_suggest(paper_id));
+drop policy if exists "suggestions: see" on public.paper_suggestions;
+create policy "suggestions: see" on public.paper_suggestions for select to authenticated using (author = auth.uid() or public.cn_can_edit(paper_id));
+drop policy if exists "suggestions: editors decide" on public.paper_suggestions;
+create policy "suggestions: editors decide" on public.paper_suggestions for update to authenticated using (public.cn_can_edit(paper_id)) with check (public.cn_can_edit(paper_id));
+drop policy if exists "suggestions: take back or clear" on public.paper_suggestions;
+create policy "suggestions: take back or clear" on public.paper_suggestions for delete to authenticated using (author = auth.uid() or public.cn_can_edit(paper_id));
+
+-- 31d. Who can call the new functions
+revoke execute on function public.cn_teacher_checked(uuid), public.cn_side(uuid), public.cn_guard_suggestion() from public, anon, authenticated;
+revoke execute on function public.cn_teacher_ok(), public.cn_my_side(), public.cn_can_suggest(uuid), public.cn_can_edit(uuid), public.cn_teacher_ask(text,text,text,text) from public, anon;
+grant execute on function public.cn_teacher_ok(), public.cn_my_side(), public.cn_can_suggest(uuid), public.cn_can_edit(uuid), public.cn_teacher_ask(text,text,text,text) to authenticated;
