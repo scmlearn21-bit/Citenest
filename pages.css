@@ -589,3 +589,4 @@ form.lead [aria-invalid=true]{outline:2px solid #c0392b;outline-offset:1px}
 @media(max-width:960px){footer.foot .in{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}}
 :root:not([data-theme=dark]){color-scheme:light;background-color:#e9eef2}
 html{overflow-x:hidden}
+:root[data-theme=dark] .note{background:var(--panel);color:var(--ink)}
