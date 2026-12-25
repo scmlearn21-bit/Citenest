@@ -147,15 +147,18 @@ function foldCloud(d){if(!d)return;const keep=[];const live=typeof LIVE!='undefi
   afterFold(pid,pu)}
 /* the open paper changed underneath us: show the new text, or leave if it was deleted */
 function afterFold(pid,pu){if(!pid)return;if(!S.papers.includes(P)){const n=S.papers.find(p=>p.id===pid);if(!n){P=null;location.hash='work';return}P=n;renderApp();return}if(P.updated!==pu){if(TAB=='write')renderWrite();else renderApp()}}
+/* what the account last received, so we only upload when something really changed (version history counts by its size and newest entry) */
+let SENT='';const syncSig=()=>JSON.stringify({...cloudRow().data,papers:S.papers.map(p=>({...p,history:(p.history||[]).length+'|'+((p.history||[])[0]||{}).t}))});
+const needSync=()=>pushing||!SENT||syncSig()!==SENT;
 async function pushCloud(){cloudT=null;if(!dirty||!sb||!USER||!USER.id)return;if(pushing){cloudT=setTimeout(pushCloud,250);return}
   dirty=false;pushing=true;lastCloud=Date.now();const id=USER.id,T=()=>sb.from('user_data'),still=()=>USER&&USER.id===id&&OWNER===id&&ownerOK();
-  try{let ok=false;for(let i=0;i<5&&!ok;i++){if(!still()){pushing=false;return}
+  try{let ok=false,sig='';for(let i=0;i<5&&!ok;i++){if(!still()){pushing=false;return}sig=syncSig();
       if(cloudSeen){const sent=S.papers.map(p=>({id:p.id,updated:p.updated}));const {data,error}=await T().update(cloudRow()).eq('user_id',id).eq('updated_at',cloudSeen).select('updated_at');if(error)throw error;if(data&&data.length){cloudSeen=data[0].updated_at;baseSet(sent);ok=true;break}}
       if(!still()){pushing=false;return}
       const {data,error}=await T().select('data,updated_at').eq('user_id',id).maybeSingle();if(error)throw error;if(!still()){pushing=false;return}
       if(data){cloudSeen=data.updated_at;foldCloud(data.data)}
-      else{const {data:n,error:e2}=await T().insert({user_id:id,...cloudRow()}).select('updated_at');if(e2&&e2.code!=='23505')throw e2;if(n&&n.length){cloudSeen=n[0].updated_at;baseSet(S.papers);ok=true}}}
-    if(!ok)throw new Error('another device keeps saving');setSaved(dirty?'Saving…':'Saved to your account')}
+      else{sig=syncSig();const {data:n,error:e2}=await T().insert({user_id:id,...cloudRow()}).select('updated_at');if(e2&&e2.code!=='23505')throw e2;if(n&&n.length){cloudSeen=n[0].updated_at;baseSet(S.papers);ok=true}}}
+    if(!ok)throw new Error('another device keeps saving');SENT=sig;setSaved(dirty?'Saving…':'Saved to your account')}
   catch(e){dirty=true;setSaved(navigator.onLine===false?'Offline · saved on this device':'Retrying…');console.log('[Citenest] sync error',e&&e.message);if(!cloudT)cloudT=setTimeout(pushCloud,3000)}
   pushing=false;if(dirty&&!cloudT)cloudT=setTimeout(pushCloud,800)}
 /* coming back to this tab: pick up what you wrote on another device before you start typing */
@@ -165,7 +168,7 @@ let lastPull=0;async function cloudPull(){if(!sb||!USER||!USER.id||!cloudSeen||d
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudPull()});addEventListener('focus',cloudPull);
 /* another tab logged out or switched accounts: start clean here too */
 addEventListener('storage',e=>{if(e.key==='cn.owner'&&(e.newValue||'')!==OWNER&&OWNER){dirty=false;if(cloudT){clearTimeout(cloudT);cloudT=null}location.reload()}});
-function flushAll(){flushLocal();if(sb&&USER&&USER.id){dirty=true;if(cloudT){clearTimeout(cloudT);cloudT=null}pushCloud()}}
+function flushAll(){flushLocal();if(sb&&USER&&USER.id&&needSync()){dirty=true;if(cloudT){clearTimeout(cloudT);cloudT=null}pushCloud()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
 addEventListener('pagehide',flushAll);addEventListener('online',()=>{if(sb&&USER&&USER.id){dirty=true;pushCloud()}});
 setInterval(()=>{if(P)flushLocal()},5000);
@@ -222,7 +225,7 @@ function pwCheck(){const p=$('#a-pw').value,p2=$('#a-pw2').value,res=PWR.map(([l
   const m=$('#pwmatch');m.textContent=p2?(p===p2?'✓ Passwords match':'Passwords don’t match yet'):'';m.style.color=p2&&p===p2?'var(--ok)':'var(--mute)';
   $('#pwgo').disabled=!(all&&p===p2)}
 async function sendCode(){const A=AUTH;
-  if(sb){const {error}=await sb.auth.signInWithOtp({email:A.email,options:{shouldCreateUser:A.mode=='signup',...(A.mode=='signup'?{data:{agreed_terms:TERMSV,agreed_at:new Date().toISOString(),says_13_plus:true}}:{}),emailRedirectTo:location.origin+location.pathname}});if(!error)try{localStorage.setItem('cn.pending',JSON.stringify({email:A.email,mode:A.mode,t:Date.now()}))}catch(_){}if(error)throw new Error(/signups not allowed|not found/i.test(error.message)?'There’s no account with that email.':error.message);return}
+  if(sb){try{localStorage.setItem('cn.pending',JSON.stringify({email:A.email,mode:A.mode,t:Date.now()}))}catch(_){}const call=sb.auth.signInWithOtp({email:A.email,options:{shouldCreateUser:A.mode=='signup',...(A.mode=='signup'?{data:{agreed_terms:TERMSV,agreed_at:new Date().toISOString(),says_13_plus:true}}:{}),emailRedirectTo:location.origin+location.pathname}});call.catch(()=>{});const SLOW='The email couldn’t be sent right now. Try again in a few minutes.';const {error}=await Promise.race([call,new Promise((_,no)=>setTimeout(()=>no(new Error(SLOW)),15000))]);if(error){try{localStorage.removeItem('cn.pending')}catch(_){}throw new Error(/signups not allowed|not found/i.test(error.message)?'There’s no account with that email.':!error.status||error.status>=500?SLOW:error.message)}return}
   if(A.mode=='reset'&&!demoUsers()[A.email])throw new Error('There’s no account with that email.');
   A.demoCode=String(Math.floor(100000+Math.random()*900000))}
 /* sign-up needs the 13+ / terms box ticked, for email and for Google */
@@ -4236,9 +4239,10 @@ forgot:()=>{const e=$('#a-email');AUTH={mode:'reset',step:'email',email:(e&&e.va
 resend:async()=>{try{await sendCode();if(!sb)renderAuth();toast('New code sent')}catch(e){setErr(e.message)}},
 showpw:b=>{const i=b.parentNode.querySelector('input');i.type=i.type=='password'?'text':'password';b.textContent=i.type=='password'?'Show':'Hide'},
 logout:async b=>{if(!sb){S.demoUser=null;save();USER=null;paintAcct();toast('Logged out');return}
-  const all=b&&b.dataset.all==='1';flushLocal();if(USER&&USER.id){dirty=true;for(let i=0;i<3&&dirty;i++){if(cloudT){clearTimeout(cloudT);cloudT=null}for(let k=0;pushing&&k<20;k++)await new Promise(r=>setTimeout(r,250));await Promise.race([pushCloud(),new Promise(r=>setTimeout(r,6000))])}
-    if(dirty&&!(b&&b.dataset.sure)){if(b){b.dataset.sure='1';b.textContent='Log out anyway'}toast('Your last changes haven’t saved to your account. Check your internet, or click again to log out and lose them.');return}}
-  const {error}=await sb.auth.signOut({scope:all?'global':'local'});if(error&&all){toast('Couldn’t log out your other devices. Try again.');return}
+  const all=b&&b.dataset.all==='1',was=b?b.textContent:'',undo=()=>{if(b){b.disabled=false;b.textContent=was}};if(b){b.disabled=true;b.textContent='Logging out…'}flushLocal();
+  if(USER&&USER.id&&!(b&&b.dataset.sure)&&needSync()){dirty=true;const end=Date.now()+12000;for(let tries=0;(dirty||pushing)&&Date.now()<end;){if(dirty&&!pushing){if(tries++>=3)break;if(tries>1)await new Promise(r=>setTimeout(r,500));if(cloudT){clearTimeout(cloudT);cloudT=null}pushCloud()}await new Promise(r=>setTimeout(r,60))}
+    if(dirty||pushing){undo();if(b){b.dataset.sure='1';b.textContent='Log out anyway'}toast('Your last changes haven’t saved to your account. Check your internet, or click again to log out and lose them.');return}}
+  const {error}=await sb.auth.signOut({scope:all?'global':'local'});if(error&&all){undo();toast('Couldn’t log out your other devices. Try again.');return}
   try{lvStop()}catch(_){}P=null;USER=null;HINT=null;try{localStorage.removeItem('cn.me')}catch(_){}if(cloudT){clearTimeout(cloudT);cloudT=null}if(saveT){clearTimeout(saveT);saveT=null}localReset(Object.keys(localStorage).filter(k=>k.startsWith('cn.stash.')));lsPut();history.replaceState(null,'',location.pathname);location.reload()},
 ltype:b=>{LT=b.dataset.t;$$('[data-act=ltype]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(LQ)runSrc()},
 lsave:b=>{const p=targetPaper();shelveTo(p,LR[+b.dataset.i]);b.textContent='On the shelf ✓';b.disabled=true;toast('Added to '+(pname(p)))},
